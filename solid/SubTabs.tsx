@@ -1,6 +1,7 @@
 /** Row of tab buttons with optional counts and right-side actions (`.ds-subtabs`).
  * When the row is wider than its box: wheel scrolls it sideways and the mouse can drag it. */
-import { createEffect, For, onCleanup, onMount, Show, type JSX } from "solid-js";
+import { createEffect, For, onSettled, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import { Button } from "./Button";
 
 export interface SubTab<T extends string = string> {
@@ -25,7 +26,7 @@ export interface SubTabsProps<T extends string = string> {
 export function SubTabs<T extends string = string>(props: SubTabsProps<T>) {
   let row: HTMLDivElement | undefined;
 
-  onMount(() => {
+  onSettled(() => {
     const el = row;
     if (!el) return;
     let down = false;
@@ -78,22 +79,25 @@ export function SubTabs<T extends string = string>(props: SubTabsProps<T>) {
     el.addEventListener("pointerup", onUp);
     el.addEventListener("pointercancel", onUp);
     el.addEventListener("click", swallowClick, true);
-    onCleanup(() => {
+    return () => {
       el.removeEventListener("wheel", onWheel);
       el.removeEventListener("pointerdown", onDown);
       el.removeEventListener("pointermove", onMove);
       el.removeEventListener("pointerup", onUp);
       el.removeEventListener("pointercancel", onUp);
       el.removeEventListener("click", swallowClick, true);
-    });
+    };
   });
 
-  createEffect(() => {
-    void props.activeTab;
-    requestAnimationFrame(() => {
-      row?.querySelector<HTMLElement>(".ds-subtab.active")?.scrollIntoView({ block: "nearest", inline: "nearest" });
-    });
-  });
+  createEffect(
+    () => props.activeTab,
+    () => {
+      const frame = requestAnimationFrame(() => {
+        row?.querySelector<HTMLElement>(".ds-subtab.active")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+      });
+      return () => cancelAnimationFrame(frame);
+    },
+  );
 
   return (
     <div class="ds-subtabs">

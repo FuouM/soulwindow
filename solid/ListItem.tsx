@@ -2,7 +2,9 @@
  * List row (`.ds-item`): leading visual, then a fill column (title, body), then actions.
  * Rows with onClick are buttons for the keyboard (Enter / Space).
  */
-import { Show, type JSX } from "solid-js";
+import { Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { ariaBool } from "./aria";
 
 export interface ListItemProps {
   class?: string;
@@ -26,17 +28,20 @@ export interface ListItemProps {
 export function ListItem(props: ListItemProps) {
   return (
     <div
-      class={`ds-item${props.class ? ` ${props.class}` : ""}`}
-      classList={{
-        selected: !!props.selected,
-        "ds-item-read": !!props.read,
-        "ds-item-blacklisted": !!props.blacklisted,
-        "ds-item-followed": !!props.followed,
-      }}
+      class={[
+        "ds-item",
+        props.class,
+        {
+          selected: !!props.selected,
+          "ds-item-read": !!props.read,
+          "ds-item-blacklisted": !!props.blacklisted,
+          "ds-item-followed": !!props.followed,
+        },
+      ]}
       style={props.style}
       role={props.onClick ? "button" : undefined}
-      tabIndex={props.onClick ? 0 : undefined}
-      aria-pressed={props.onClick && props.selected !== undefined ? props.selected : undefined}
+      tabindex={props.onClick ? 0 : undefined}
+      aria-pressed={ariaBool(props.onClick && props.selected !== undefined ? props.selected : undefined)}
       onClick={() => props.onClick?.()}
       onKeyDown={(ev) => {
         if (props.onClick && ev.target === ev.currentTarget && (ev.key === "Enter" || ev.key === " ")) {

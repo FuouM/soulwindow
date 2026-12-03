@@ -1,4 +1,4 @@
-import type { JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 /** A Bootstrap Icons glyph. Needs `bootstrap-icons/font/bootstrap-icons.css` loaded by the app. */
 export interface IconProps {
@@ -25,7 +25,7 @@ export function Icon(props: IconProps) {
       }}
       title={props.title}
       aria-hidden={props.title ? undefined : "true"}
-      onClick={props.onClick}
+      onClick={(ev) => props.onClick?.(ev)}
     />
   );
 }

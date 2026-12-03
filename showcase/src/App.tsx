@@ -1,4 +1,5 @@
-import { createEffect, createSignal, For, on, onCleanup, onMount, type JSX } from "solid-js";
+import { createEffect, createSignal, For, onCleanup, onSettled } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import type { SoulWindow } from "../../runtime/soulwindow";
 import { readTokens } from "../../runtime/index.js";
 import * as v from "../../vanilla/index.js";
@@ -98,14 +99,21 @@ function Timeline(props: { tick: number }) {
     ctx.fillStyle = c.playhead!;
     ctx.fillRect(250, 0, 2, h);
   };
-  onMount(() => {
+  onSettled(() => {
     paint();
     const ro = new ResizeObserver(paint);
     ro.observe(canvas);
-    onCleanup(() => ro.disconnect());
+    return () => ro.disconnect();
   });
   // Repaint when the theme or accent changes.
-  createEffect(on(() => props.tick, () => requestAnimationFrame(paint), { defer: true }));
+  createEffect(
+    () => props.tick,
+    () => {
+      const frame = requestAnimationFrame(paint);
+      return () => cancelAnimationFrame(frame);
+    },
+    { defer: true },
+  );
   return <canvas ref={canvas} style={{ width: "100%", height: "100%", display: "block" }} />;
 }
 
@@ -139,13 +147,13 @@ function Daw(props: { tick: number }) {
           <button class="daw-tbtn" title="Previous frame (Left)" onClick={() => setFrame(Math.max(0, frame() - 1))}>
             <Icon name="caret-left-fill" />
           </button>
-          <button class="daw-tbtn daw-tbtn-play" classList={{ "daw-on": playing() }} onClick={() => setPlaying(!playing())} title="Play">
+          <button class={["daw-tbtn daw-tbtn-play", { "daw-on": playing() }]} onClick={() => setPlaying(!playing())} title="Play">
             <Icon name={playing() ? "pause-fill" : "play-fill"} />
           </button>
           <button class="daw-tbtn" title="Next frame (Right)" onClick={() => setFrame(Math.min(239, frame() + 1))}>
             <Icon name="caret-right-fill" />
           </button>
-          <button class="daw-tbtn" classList={{ "daw-on": loop() }} onClick={() => setLoop(!loop())} title="Loop">
+          <button class={["daw-tbtn", { "daw-on": loop() }]} onClick={() => setLoop(!loop())} title="Loop">
             <Icon name="repeat" />
           </button>
         </div>
@@ -243,7 +251,7 @@ function EditorParts() {
   const timer = setInterval(() => setBeat((b) => (b + 1) % 4), 500);
   onCleanup(() => clearInterval(timer));
   let seekHost!: HTMLDivElement;
-  onMount(() => {
+  onSettled(() => {
     const label = document.createElement("span");
     label.className = "ds-mono";
     const bar = v.seekBar({
@@ -283,7 +291,7 @@ function EditorParts() {
       </div>
       <div class="sc-row">
         <span class="sc-row" role="img" aria-label="Beat indicator">
-          <For each={[0, 1, 2, 3]}>{(i) => <span class="daw-beat-dot" classList={{ "daw-beat-dot--on": beat() === i, "daw-beat-dot--down": i === 0 }} />}</For>
+          <For each={[0, 1, 2, 3]}>{(i) => <span class={["daw-beat-dot", { "daw-beat-dot--on": beat() === i, "daw-beat-dot--down": i === 0 }]} />}</For>
         </span>
         <input class="daw-range sc-range" type="range" min="0" max="100" value="70" aria-label="Volume" />
         <input class="daw-range sc-range" type="range" min="0" max="100" value="30" aria-label="Gain (disabled)" disabled />
@@ -295,7 +303,7 @@ function EditorParts() {
             <div class="cm-scroller">
               <div class="cm-gutters">
                 <div class="cm-gutter cm-lineNumbers">
-                  <For each={[1, 2, 3, 4]}>{(n) => <div class="cm-gutterElement" classList={{ "cm-activeLineGutter": n === 2 }}>{n}</div>}</For>
+                  <For each={[1, 2, 3, 4]}>{(n) => <div class={["cm-gutterElement", { "cm-activeLineGutter": n === 2 }]}>{n}</div>}</For>
                 </div>
               </div>
               <div class="cm-content">
@@ -316,7 +324,7 @@ function EditorParts() {
 
 function VanillaDemo() {
   let host!: HTMLDivElement;
-  onMount(() => {
+  onSettled(() => {
     const box = v.groupBox({ title: "Built with soulwindow/vanilla", icon: "code-slash", actions: [v.button({ text: "Action" })] });
     const row = document.createElement("div");
     row.className = "sc-row";
@@ -378,7 +386,7 @@ export function App(props: { sw: SoulWindow }): JSX.Element {
                 style={{ background: p.hex }}
                 title={p.label}
                 aria-label={p.label}
-                aria-pressed={s.accent() === p.id}
+                aria-pressed={s.accent() === p.id ? "true" : "false"}
                 onClick={() => props.sw.setAccent(p.id)}
               />
             )}

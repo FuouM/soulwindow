@@ -54,10 +54,12 @@ showcase/     every component in every theme and density (npm run dev)
 ## Use it
 
 ```sh
-npm install github:FuouM/soulwindow#v0.5.1     # or: bun add github:FuouM/soulwindow#v0.5.1
+npm install github:FuouM/soulwindow#v1.0.0     # or: bun add github:FuouM/soulwindow#v1.0.0
 ```
 
-CSS, `runtime/` and `vanilla/` are plain files. The Solid components ship as TypeScript sources: types and the `solid` export condition point at `solid/*.ts(x)`, which the app's vite-plugin-solid compiles, so no build step is needed (Bun does not run a git dependency's `prepare` with its devDependencies, and does not need to). npm still runs `prepare`, which builds `dist/esm` for bundlers without the `solid` condition.
+CSS, `runtime/` and `vanilla/` are plain files. The Solid components ship as TypeScript sources: types and the `solid` export condition point at `solid/*.ts(x)`, which the app's `@solidjs/vite-plugin` compiles, so no build step is needed (Bun does not run a git dependency's `prepare` with its devDependencies, and does not need to). npm still runs `prepare`, which builds `dist/esm` for bundlers without the `solid` condition.
+
+The Solid components need **Solid 2** (`solid-js` and `@solidjs/web` ^2.0, `@solidjs/vite-plugin`, Vite 8+). Apps still on Solid 1.x pin `v0.5.2`, the last 1.x release; CSS, `runtime/` and `vanilla/` are the same in both. See [Moving an app to Solid 2](docs/migration.md#moving-an-app-to-solid-2-soulwindow-v100).
 
 ```ts
 // vite.config.ts: paints the saved theme before first paint (no white flash in dark mode)

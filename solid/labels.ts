@@ -1,7 +1,7 @@
 // The few words SoulWindow components say on their own. Apps with i18n call setLabels() once at
 // startup (and again when the language changes) with their translations. The labels live in a
 // store, so components already on screen re-render with the new words.
-import { createStore } from "solid-js/store";
+import { createStore } from "solid-js";
 
 export interface SoulWindowLabels {
   close: string;
@@ -26,7 +26,9 @@ const [labels, setStore] = createStore<SoulWindowLabels>({
 });
 
 export function setLabels(next: Partial<SoulWindowLabels>): void {
-  setStore(next);
+  setStore((s) => {
+    Object.assign(s, next);
+  });
 }
 
 export function label(key: keyof SoulWindowLabels): string {

@@ -18,6 +18,7 @@ These rules apply in this repo **and** in every app that uses SoulWindow (Dynast
 - Themes change colours only; density changes sizes only. A component never has `[data-theme=…]` selectors: if a theme needs a different value, add a component token (`--sw-groupbox-title-bg`) and set it in the theme file. (The one exception is high-contrast focus/hover text that must be pure black or white.)
 - `runtime/color-kit.js` must stay self-contained (it is serialised into the `<head>` boot script). Plain ES5-ish JS, no imports, no outside references.
 - `runtime/*.js` and `vanilla/*.js` are plain JS with hand-written `.d.ts` beside them, so Node can load them (Vite config) without a build. Keep the `.d.ts` in step.
+- Solid components are Solid 2 (`solid-js` / `@solidjs/web` 2.x; read `node_modules/solid-js/CHEATSHEET.md` before writing one). Boolean ARIA on native elements goes through `ariaBool()` (Solid 2 drops a `false` attribute); handler props are forwarded as `onClick={(ev) => props.onClick?.(ev)}` so a changed handler is used. Run the showcase with `npm run dev` and fix every `[CODE]` dev warning in the console.
 - Solid components get no app dependencies: no i18n library (use `label()` / `setLabels()`), no platform stores (use `isTouch()`), no `@solid-primitives`.
 - Class names: keep the shared vocabulary (`win-button`, `group-box`, `input-field`, `tag-pill`, `ds-*`, `daw-*` in pro). New generic utilities use `sw-`.
 - `npm run check` must pass. The test suite rejects hex colours in CSS outside `tokens.css`, `themes/` and the VFD glass in `pro/daw.css`.

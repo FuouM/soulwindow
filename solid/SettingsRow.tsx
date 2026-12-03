@@ -1,5 +1,5 @@
 /** Settings row (`.ds-settings-row`): label and description left, control right. */
-import type { JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import { Switch } from "./Button";
 
 export interface SettingsRowProps {
@@ -14,7 +14,7 @@ export interface SettingsRowProps {
 
 export function SettingsRow(props: SettingsRowProps) {
   return (
-    <div class="ds-settings-row" classList={{ "has-divider": !!props.divider, "is-stacked": !!props.stacked }}>
+    <div class={["ds-settings-row", { "has-divider": !!props.divider, "is-stacked": !!props.stacked }]}>
       <div class="ds-settings-row-label">
         <div class="ds-label">{props.label}</div>
         {props.desc && <div class="ds-muted ds-settings-row-desc">{props.desc}</div>}

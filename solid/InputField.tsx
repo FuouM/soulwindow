@@ -1,7 +1,9 @@
 /** Text input with an inline clear button (`.input-field` inside `.input-wrapper`). */
-import { createEffect, createSignal, type JSX } from "solid-js";
+import { createSignal } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import { Icon } from "./Icon";
 import { label } from "./labels";
+import { ariaBool } from "./aria";
 
 export interface InputFieldProps {
   id?: string;
@@ -41,17 +43,12 @@ export interface InputFieldProps {
 
 export function InputField(props: InputFieldProps) {
   let input: HTMLInputElement | undefined;
-  const [value, setValue] = createSignal(props.value ?? "");
-  createEffect(() => {
-    const next = props.value ?? "";
-    setValue(next);
-    if (input && input.value !== next) input.value = next;
-  });
+  // Local draft that follows `value` whenever the parent changes it, and the typed text in between.
+  const [value, setValue] = createSignal(() => props.value ?? "");
 
   return (
     <div
-      class={`input-wrapper${props.wrapperClass ? ` ${props.wrapperClass}` : ""}`}
-      classList={{ "has-value": !props.noClear && !props.disabled && value().length > 0 }}
+      class={["input-wrapper", props.wrapperClass, { "has-value": !props.noClear && !props.disabled && value().length > 0 }]}
       style={props.wrapperStyle}
     >
       <input
@@ -73,7 +70,7 @@ export function InputField(props: InputFieldProps) {
         aria-label={props["aria-label"] ?? props.placeholder}
         role={props.role}
         aria-autocomplete={props["aria-autocomplete"]}
-        aria-expanded={props["aria-expanded"]}
+        aria-expanded={ariaBool(props["aria-expanded"])}
         aria-controls={props["aria-controls"]}
         aria-activedescendant={props["aria-activedescendant"]}
         value={value()}
@@ -98,7 +95,7 @@ export function InputField(props: InputFieldProps) {
         <button
           type="button"
           class="input-clear-btn"
-          tabIndex={-1}
+          tabindex={-1}
           title={label("clear")}
           aria-label={label("clear")}
           onClick={() => {

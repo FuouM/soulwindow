@@ -1,5 +1,6 @@
 /** Loading, empty, error, banner, progress and drop-target states. */
-import { createEffect, createSignal, onCleanup, Show, type Accessor, type JSX } from "solid-js";
+import { createEffect, createSignal, Show, type Accessor } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import { Button } from "./Button";
 import { Icon } from "./Icon";
 import { label } from "./labels";
@@ -7,14 +8,17 @@ import { label } from "./labels";
 /** True once `loading` has stayed true for `delayMs`; avoids a spinner flash on fast loads. */
 export function useDelayedSpinner(loading: Accessor<boolean>, delayMs = 140): Accessor<boolean> {
   const [show, setShow] = createSignal(false);
-  createEffect(() => {
-    if (!loading()) {
-      setShow(false);
-      return;
-    }
-    const t = setTimeout(() => setShow(true), delayMs);
-    onCleanup(() => clearTimeout(t));
-  });
+  createEffect(
+    () => loading(),
+    (isLoading) => {
+      if (!isLoading) {
+        setShow(false);
+        return;
+      }
+      const t = setTimeout(() => setShow(true), delayMs);
+      return () => clearTimeout(t);
+    },
+  );
   return show;
 }
 
@@ -56,7 +60,7 @@ export function ErrorRetryRow(props: { message: JSX.Element; onRetry: () => void
   return (
     <div class={`ds-error-row${props.class ? ` ${props.class}` : ""}`} role="alert">
       <span class="ds-muted">{props.message}</span>
-      <Button icon={<Icon name="arrow-clockwise" />} text={props.retryText ?? label("retry")} onClick={props.onRetry} />
+      <Button icon={<Icon name="arrow-clockwise" />} text={props.retryText ?? label("retry")} onClick={() => props.onRetry()} />
     </div>
   );
 }
