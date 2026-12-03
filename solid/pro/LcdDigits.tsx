@@ -1,11 +1,11 @@
 /** Seven-segment readout for `.daw-lcd` (pro layer). */
-import { For, Index } from "solid-js";
+import { For } from "solid-js";
 import { LIT, SEGS, SHAPE } from "soulwindow/runtime";
 
 function Digit(props: { ch: string }) {
   return (
     <svg class="daw-seg7" viewBox="0 0 12 20" aria-hidden="true">
-      <For each={SEGS}>{(s) => <polygon points={SHAPE[s]} classList={{ "daw-seg7-on": (LIT[props.ch] ?? "").includes(s) }} />}</For>
+      <For each={SEGS}>{(s) => <polygon points={SHAPE[s]} class={{ "daw-seg7-on": (LIT[props.ch] ?? "").includes(s) }} />}</For>
     </svg>
   );
 }
@@ -21,19 +21,21 @@ function Narrow(props: { dots: number[] }) {
 export function LcdDigits(props: { text: string; class?: string }) {
   return (
     <span class={`daw-seg7-row${props.class ? ` ${props.class}` : ""}`} role="img" aria-label={props.text}>
-      <Index each={[...props.text]}>
-        {(ch) =>
-          ch() === ":" ? (
-            <Narrow dots={[5.5, 12.5]} />
-          ) : ch() === "." ? (
-            <Narrow dots={[18]} />
-          ) : ch() in LIT ? (
-            <Digit ch={ch()} />
-          ) : (
-            <span class="daw-seg7-text">{ch()}</span>
-          )
-        }
-      </Index>
+      <For each={[...props.text]} keyed={false}>
+        {(ch) => (
+          <>
+            {ch() === ":" ? (
+              <Narrow dots={[5.5, 12.5]} />
+            ) : ch() === "." ? (
+              <Narrow dots={[18]} />
+            ) : ch() in LIT ? (
+              <Digit ch={ch()} />
+            ) : (
+              <span class="daw-seg7-text">{ch()}</span>
+            )}
+          </>
+        )}
+      </For>
     </span>
   );
 }

@@ -2,7 +2,7 @@ import "bootstrap-icons/font/bootstrap-icons.css";
 import "../../css/index.css";
 import "../../css/pro/daw.css";
 import "./showcase.css";
-import { render } from "solid-js/web";
+import { render } from "@solidjs/web";
 import { createSoulWindow } from "../../runtime/index.js";
 import { App } from "./App";
 

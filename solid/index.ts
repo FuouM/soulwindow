@@ -20,3 +20,4 @@ export { useSoulWindow } from "./store";
 export type { SoulWindowSignals } from "./store";
 export { setLabels, label, isTouch } from "./labels";
 export type { SoulWindowLabels } from "./labels";
+export { ariaBool } from "./aria";

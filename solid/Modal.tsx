@@ -3,8 +3,9 @@
  * inside, and focus goes back to the opener on close. In touch density it becomes a full-screen
  * sheet (mobile.css); pass `floating` for small prompts that should stay centred.
  */
-import { createEffect, createUniqueId, onCleanup, Show, type JSX } from "solid-js";
-import { Portal } from "solid-js/web";
+import { createEffect, createUniqueId, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { Portal } from "@solidjs/web";
 import { Button } from "./Button";
 import { Icon } from "./Icon";
 import { label } from "./labels";
@@ -44,8 +45,10 @@ export function Modal(props: ModalProps) {
     props.onClose?.();
   };
 
-  createEffect(() => {
-    if (!props.open) return;
+  createEffect(
+    () => !!props.open,
+    (open) => {
+    if (!open) return;
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
 
     const onKeyDown = (ev: KeyboardEvent) => {
@@ -84,12 +87,13 @@ export function Modal(props: ModalProps) {
       (auto ?? focusables(win)[0] ?? win).focus();
     });
 
-    onCleanup(() => {
+    return () => {
       window.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("focusin", onFocusIn);
       if (opener?.isConnected) opener.focus();
-    });
-  });
+    };
+    },
+  );
 
   return (
     <Show when={props.open}>
@@ -108,7 +112,7 @@ export function Modal(props: ModalProps) {
             role="dialog"
             aria-modal="true"
             aria-labelledby={props.title !== undefined ? titleId : undefined}
-            tabIndex={-1}
+            tabindex={-1}
             style={props.width ? { width: `${props.width}px` } : undefined}
           >
             <Show when={props.title !== undefined}>

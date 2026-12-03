@@ -1,6 +1,8 @@
 /** WinForms fieldset: a bordered box with its title sitting on the top edge (`.group-box`). */
-import { createSignal, onCleanup, Show, type JSX } from "solid-js";
+import { createSignal, onCleanup, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import { label } from "./labels";
+import { ariaBool } from "./aria";
 
 export interface GroupBoxProps {
   id?: string;
@@ -18,12 +20,16 @@ export interface GroupBoxProps {
 
 export function GroupBox(props: GroupBoxProps) {
   const [actionsWidth, setActionsWidth] = createSignal(0);
-  // The title shrinks so it never runs under the actions.
+  // The title shrinks so it never runs under the actions. One observer for the component; the ref
+  // (re)points it at the actions box each time <Show> mounts one.
+  const ro = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver((entries) => {
+    const el = entries[entries.length - 1]?.target as HTMLElement | undefined;
+    if (el) setActionsWidth(el.offsetWidth);
+  });
+  onCleanup(() => ro?.disconnect());
   const observeActions = (el: HTMLDivElement) => {
-    if (typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(() => setActionsWidth(el.offsetWidth));
-    ro.observe(el);
-    onCleanup(() => ro.disconnect());
+    ro?.disconnect();
+    ro?.observe(el);
   };
 
   return (
@@ -33,9 +39,10 @@ export function GroupBox(props: GroupBoxProps) {
       style={actionsWidth() > 0 ? { "--ds-group-actions-w": `${actionsWidth() + 12}px` } : undefined}
     >
       <div
-        class="group-box-title"
-        classList={{ "group-box-title--collapsible": !!props.collapsible }}
-        onClick={props.collapsible ? props.onToggle : undefined}
+        class={["group-box-title", { "group-box-title--collapsible": !!props.collapsible }]}
+        onClick={() => {
+          if (props.collapsible) props.onToggle?.();
+        }}
       >
         {props.title}
         <Show when={props.collapsible}>
@@ -43,7 +50,7 @@ export function GroupBox(props: GroupBoxProps) {
             type="button"
             class="group-box-collapse-btn"
             aria-label={props.collapsed ? label("expandSection") : label("collapseSection")}
-            aria-expanded={!props.collapsed}
+            aria-expanded={ariaBool(!props.collapsed)}
             title={props.collapsed ? label("expandSection") : label("collapseSection")}
             onClick={(ev) => {
               ev.stopPropagation();

@@ -53,10 +53,9 @@ export function SeekBar(props: SeekBarProps) {
   return (
     <div
       ref={el}
-      class={`daw-seek${props.class ? ` ${props.class}` : ""}`}
-      classList={{ "is-dragging": dragging() }}
+      class={["daw-seek", props.class, { "is-dragging": dragging() }]}
       role="slider"
-      tabIndex={inert() ? -1 : 0}
+      tabindex={inert() ? -1 : 0}
       aria-label={props["aria-label"]}
       aria-valuemin={0}
       aria-valuemax={props.max}

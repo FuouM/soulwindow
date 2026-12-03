@@ -73,3 +73,27 @@ Before v0.5.1 `reset.css` set `font-family` and `font-size` on every element (`*
 - Add the "In an app" section of SoulWindow's AGENTS.md to each app's AGENTS.md / CLAUDE.md.
 - Add a lint step to each app: no hex in app CSS, no `!important` on sizes, no unlayered rules.
 - Hotkey registry (DR's `src/hotkeys/`) is the next shared piece: Lyric-Sync's spec already wants it.
+
+## Moving an app to Solid 2 (SoulWindow v1.0.0)
+
+v1.0.0 changes no class or token: only `soulwindow/solid` and `soulwindow/solid/pro` move from Solid 1.9 to Solid 2.0. Apps that stay on Solid 1 keep `#v0.5.2`.
+
+1. Port the app itself first: `solid-js` and `@solidjs/web` ^2.0, `vite-plugin-solid` → `@solidjs/vite-plugin` (needs Vite 8+), `"jsxImportSource": "@solidjs/web"`, the `@solid-primitives/*` majors that peer on Solid 2. Solid's own guide: `node_modules/solid-js/CHEATSHEET.md`.
+2. Bump to `#v1.0.0`. Component props are unchanged, with three exceptions:
+   - `Button`'s `ref` is a callback only (`ref={(el) => (btn = el)}`, or a plain `let btn` with `ref={btn}`, which the compiler rewrites).
+   - Boolean ARIA props on components (`aria-expanded`, `aria-pressed` …) stay booleans; on a native element Solid 2 removes an attribute set to `false`, so spell out the state there: `aria-expanded={ariaBool(open())}` (`ariaBool` is exported from `soulwindow/solid`).
+   - `Button` still takes `classList` (now merged into `class`), so call sites can move to `class={["x", { on: on() }]}` at their own pace.
+3. Handler props are read when the event fires, so `onClick={cond() ? a : b}` on a SoulWindow component follows `cond()`; on a native element Solid 2 binds it once.
+4. `Loading` from `soulwindow/solid` is the spinner screen, and Solid 2 now has its own `<Loading>` boundary: import one of them under another name (`import { Loading as Spinner } from "soulwindow/solid"`).
+
+### Traps found porting DynastyReader
+
+Things the type checker does not catch. All of them show up at runtime in a dev build, most as a `[CODE]` console diagnostic.
+
+- **Reads lag writes, stores included.** A write is queued until the next flush, so `set(1); get()` still returns the old value, and so does a store read right after a store write. Event handlers and `async` code written against 1.x that write and then read back need `flush()` (it does nothing inside an effect, where a flush is already running) or a restructure. Imperative state objects can flush after each write outside a component; DynastyReader's `src/reader/reader-state.ts` does this.
+- **No writes during component setup.** Writing a signal in a component body throws `REACTIVE_WRITE_IN_OWNED_SCOPE`, even for a signal the same component created. Look for subscriptions that call back at once with the current value (`onCleanup(subscribe(cb))` in the body): start them in `onSettled(() => subscribe(cb))`, which takes the unsubscribe as its return value. State that is seeded imperatively can opt out with `createSignal(v, { ownedWrite: true })`.
+- **An effect's compute runs when the effect is created**, not after the first render. An effect that calls a `const` helper declared further down the component now fails with "Cannot access … before initialization".
+- **No `onCleanup` in `onSettled` or an effect's apply phase** (`CLEANUP_IN_FORBIDDEN_SCOPE`). That includes primitives that register one: `makeEventListener`, `createResizeObserver` and similar. Call them in the component body, or use the plain DOM API and return the cleanup.
+- **A keyed store write of `undefined` keeps the key.** `Object.keys(store)` still counts it; `delete draft[key]` removes it.
+- **`createMemo(fn, initial)` is gone**: `prev` is `undefined` on the first run.
+- **Vite 8's `build.rollupOptions.output.manualChunks` must be a function**, not an object.

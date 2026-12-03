@@ -2,18 +2,21 @@
  * Buttons: Button (`.win-button`), ConfirmDeleteButton (two clicks), IconText, SegmentedSwitch,
  * Switch, Select and StatCard. Ported from DynastyReader's Button.tsx.
  */
-import { createEffect, createSignal, For, onCleanup, type JSX } from "solid-js";
+import { createEffect, createSignal, For, onCleanup } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import { Icon } from "./Icon";
 import { isTouch, label } from "./labels";
+import { ariaBool } from "./aria";
 
 export type ButtonSize = "compact" | "sm" | "xs" | "icon" | "icon-sm";
 
 export interface ButtonProps {
-  ref?: HTMLButtonElement | ((el: HTMLButtonElement) => void);
+  ref?: (el: HTMLButtonElement) => void;
   id?: string;
   /** Extra classes. A ds-btn-* size class here overrides `size`. */
   class?: string;
-  classList?: Record<string, boolean>;
+  /** Classes toggled by truthiness, merged after `class`. */
+  classList?: Record<string, boolean | undefined>;
   style?: string | JSX.CSSProperties;
   /** Default: "icon" for icon-only buttons, "compact" otherwise. */
   size?: ButtonSize;
@@ -71,20 +74,19 @@ export function Button(props: ButtonProps) {
       type={props.type ?? "button"}
       ref={props.ref}
       id={props.id}
-      class={cls()}
-      classList={{ active: !!props.active, "ds-btn-loading": !!props.loading, ...props.classList }}
+      class={[cls(), { active: !!props.active, "ds-btn-loading": !!props.loading }, props.classList ?? {}]}
       style={props.style}
       title={isTouch() ? undefined : props.title}
       aria-label={props["aria-label"] ?? (typeof props.text === "string" && props.text ? props.text : props.title)}
       role={props.role}
-      aria-checked={props["aria-checked"]}
-      aria-pressed={props["aria-pressed"]}
-      aria-selected={props["aria-selected"]}
-      aria-expanded={props["aria-expanded"]}
+      aria-checked={ariaBool(props["aria-checked"])}
+      aria-pressed={ariaBool(props["aria-pressed"])}
+      aria-selected={ariaBool(props["aria-selected"])}
+      aria-expanded={ariaBool(props["aria-expanded"])}
       aria-haspopup={props["aria-haspopup"]}
-      aria-busy={props.loading ? true : undefined}
+      aria-busy={ariaBool(props.loading || undefined)}
       disabled={props.disabled || props.loading}
-      onClick={props.onClick}
+      onClick={(ev) => props.onClick?.(ev)}
     >
       {props.reverse ? (
         <>
@@ -119,17 +121,23 @@ export function ConfirmDeleteButton(props: ConfirmDeleteButtonProps) {
   };
   onCleanup(() => clearTimeout(timer));
 
-  createEffect(() => {
-    if (!armed()) return;
-    const outside = (ev: Event) => {
-      if (el && !el.contains(ev.target as Node)) disarm();
-    };
-    document.addEventListener("pointerdown", outside);
-    onCleanup(() => document.removeEventListener("pointerdown", outside));
-  });
-  createEffect(() => {
-    if (props.disabled) disarm();
-  });
+  createEffect(
+    () => armed(),
+    (isArmed) => {
+      if (!isArmed) return;
+      const outside = (ev: Event) => {
+        if (el && !el.contains(ev.target as Node)) disarm();
+      };
+      document.addEventListener("pointerdown", outside);
+      return () => document.removeEventListener("pointerdown", outside);
+    },
+  );
+  createEffect(
+    () => !!props.disabled,
+    (disabled) => {
+      if (disabled) disarm();
+    },
+  );
 
   const iconOnly = () => !props.text && !props.children;
   const click = async (ev: MouseEvent) => {
@@ -244,7 +252,7 @@ export function Switch(props: SwitchProps) {
       id={props.id}
       class={`ds-switch${props.checked ? " checked" : ""}${props.class ? ` ${props.class}` : ""}`}
       role="switch"
-      aria-checked={props.checked}
+      aria-checked={ariaBool(props.checked)}
       aria-label={props["aria-label"] ?? (typeof props.label === "string" ? props.label : undefined)}
       disabled={props.disabled}
       title={props.title}

@@ -2,7 +2,7 @@
 // export condition. One module per source file so apps tree-shake unused components.
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
-import solid from "vite-plugin-solid";
+import solid from "@solidjs/vite-plugin";
 
 const src = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 
@@ -19,7 +19,7 @@ export default defineConfig({
       formats: ["es"],
     },
     rollupOptions: {
-      external: [/^solid-js(\/|$)/, /^soulwindow(\/|$)/],
+      external: [/^solid-js(\/|$)/, /^@solidjs\/web(\/|$)/, /^soulwindow(\/|$)/],
       output: { preserveModules: true, preserveModulesRoot: src("./solid"), entryFileNames: "[name].js" },
     },
   },

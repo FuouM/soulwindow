@@ -3,7 +3,9 @@
  * Click opens a menu; while one is open, hovering another switches to it. Escape closes; arrow
  * keys move between items and menus.
  */
-import { createSignal, For, onCleanup, onMount, Show, type JSX } from "solid-js";
+import { createSignal, For, onFlush, onSettled, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { ariaBool } from "../aria";
 
 export type MenuItemDef =
   | { label: string; shortcut?: string; action: () => void; disabled?: boolean; checked?: boolean }
@@ -30,8 +32,10 @@ export function MenuBar(props: MenuBarProps) {
   const onDocDown = (e: PointerEvent) => {
     if (!root.contains(e.target as Node)) setOpen(null);
   };
-  onMount(() => document.addEventListener("pointerdown", onDocDown));
-  onCleanup(() => document.removeEventListener("pointerdown", onDocDown));
+  onSettled(() => {
+    document.addEventListener("pointerdown", onDocDown);
+    return () => document.removeEventListener("pointerdown", onDocDown);
+  });
 
   const items = () => Array.from(root.querySelectorAll<HTMLButtonElement>(".daw-menu-pop .daw-menu-item:not(:disabled)"));
   const openAt = (i: number, focusFirst: boolean) => {
@@ -74,10 +78,9 @@ export function MenuBar(props: MenuBarProps) {
           <div class="daw-menu">
             <button
               ref={(el) => (buttons[mi()] = el)}
-              class="daw-menu-btn"
-              classList={{ "daw-menu-btn--open": open() === mi() }}
+              class={["daw-menu-btn", { "daw-menu-btn--open": open() === mi() }]}
               aria-haspopup="menu"
-              aria-expanded={open() === mi()}
+              aria-expanded={ariaBool(open() === mi())}
               onClick={() => setOpen(open() === mi() ? null : mi())}
               onPointerEnter={() => open() !== null && setOpen(mi())}
             >
@@ -93,10 +96,11 @@ export function MenuBar(props: MenuBarProps) {
                       <button
                         class="daw-menu-item"
                         role={it.checked !== undefined ? "menuitemcheckbox" : "menuitem"}
-                        aria-checked={it.checked}
+                        aria-checked={ariaBool(it.checked)}
                         disabled={it.disabled}
                         onClick={() => {
-                          setOpen(null);
+                          // Close now even if the action starts async work that holds its writes.
+                          onFlush(() => setOpen(null));
                           it.action();
                         }}
                       >
