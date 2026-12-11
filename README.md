@@ -93,6 +93,7 @@ solid/        Solid components: Button, GroupBox, InputField, SubTabs, Modal, Li
 solid/pro/    MenuBar, LcdDigits, SeekBar
 vanilla/      DOM factories with the same markup, for apps without a framework (button, groupBox, toggle, segmented, banner, progressBar, dropZone, seekBar, layoutSwitch, appBar, bottomNav …)
 showcase/     every component in every theme and density (npm run dev)
+site/         components site: a page per component with live examples and their code (npm run site)
 ```
 
 ## Use it
@@ -197,6 +198,8 @@ Put app styles in `@layer app { … }`. Unlayered CSS beats every layer, so it o
 ```sh
 npm install
 npm run dev              # showcase on localhost
+npm run site             # components site on localhost
+npm run build:site       # static components site into site/dist (relative paths, ready for GitHub Pages)
 npm run build            # dist/esm: compiled Solid, for consumers without the `solid` export condition
 npm run check            # typecheck + tests + build (tests include: no hex colours outside tokens/themes)
 npm run build:showcase && npm run screenshots   # PNGs of every theme × density into screenshots/
