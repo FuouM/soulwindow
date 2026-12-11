@@ -4,7 +4,7 @@
  *   (no attribute)           desktop default (DynastyReader desktop, Curator)
  *   data-density="touch"     phones and tablets (DynastyReader mobile)
  * The runtime's layout switch sets data-layout: "mobile-dense" takes the touch sizes, and
- * "mobile" brings its own, larger set below: Apple HIG sizes (44px targets, 17px titles, 16px gutters).
+ * "mobile" brings its own set below: Apple HIG sizes (44px touch targets, 44px bars and rows, 16px gutters).
  * Only sizes change here; colours come from themes. */
 @layer density {
   [data-density="compact"] {
@@ -37,30 +37,34 @@
     --sw-progress-h: 12px;
   }
 
-  /* Mobile layout: what Apple's Human Interface Guidelines ask of a phone UI, in the same flat
-   * WinForms chrome. Every tappable control is at least 44px; text is one step larger (15px body,
-   * 17px titles; inputs get 16px in mobile.css so iOS does not zoom); content keeps 16px from the
-   * edges. A container can still opt back into compact (an editor panel) with data-density. */
+  /* Mobile layout: Apple's Human Interface Guidelines in the same flat WinForms chrome.
+   * iOS draws its own controls smaller than the 44pt it asks for (a regular button is about 34pt,
+   * a segmented control 32pt) and lets the touch area spill past the frame. SoulWindow does the
+   * same: controls are drawn at 36px (28px for the small ones in group-box headers) and
+   * mobile.css stretches every button's touch area to 44px. Text is one step up from desktop
+   * (13px secondary, 14px body, 16px titles; inputs get 16px so iOS does not zoom), bars and list
+   * rows are 44px, and content keeps 16px from the edges. A container can still opt back into
+   * compact (an editor panel) with data-density. */
   [data-layout="mobile"] {
     --font-xs: 11px;
     --font-sm: 13px;
-    --font-md: 15px;
-    --font-lg: 17px;
-    --sw-control-h: 44px;
-    --sw-control-h-sm: 36px;
-    --sw-icon-btn: 44px;
-    --sw-row-action: 44px;
-    --sw-control-pad-x: 14px;
+    --font-md: 14px;
+    --font-lg: 16px;
+    --sw-control-h: 36px;
+    --sw-control-h-sm: 28px;
+    --sw-icon-btn: 36px;
+    --sw-row-action: 36px;
+    --sw-control-pad-x: 12px;
     --sw-header-h: 44px;
     --sw-menubar-h: 44px;
     --sw-menu-item-h: 44px;
-    --sw-tab-h: 44px;
-    --sw-statusbar-h: 28px;
-    --sw-row-pad: 10px 16px;
-    --sw-progress-h: 12px;
+    --sw-tab-h: 36px;
+    --sw-statusbar-h: 24px;
+    --sw-row-pad: 8px 12px;
+    --sw-progress-h: 10px;
     --sw-appbar-h: 44px;
     --sw-bottom-nav-h: 49px;
-    --sw-bottom-nav-icon: 22px;
+    --sw-bottom-nav-icon: 20px;
     --sw-gutter: 16px;
   }
 }

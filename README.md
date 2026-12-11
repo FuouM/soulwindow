@@ -53,8 +53,9 @@ Auto follows the screen (narrow windows, phones held sideways, touch tablets up 
 
 The `mobile` layout keeps the WinForms chrome (flat, 1px borders, Segoe UI, group boxes) and applies Apple's Human Interface Guidelines for size and placement:
 
-- every control is at least 44px tall or wide; switches are 50 × 30
-- text one step larger (15px body, 17px titles) and 16px in inputs, so iOS does not zoom the page
+- every tap target is at least 44 × 44px: buttons are drawn at 36px (28px for small ones) like iOS controls, and an invisible touch area stretches each one to 44px; list rows, settings rows, menu items and bars are 44px tall, and switches are 46 × 28
+- iOS text sizes (14px body, 13px secondary, 16px titles) and 16px in inputs, so iOS does not zoom the page
+- long list titles wrap to two lines instead of being cut off, and dialog footers use full-width 44px buttons
 - 16px side gutters, and bars that pad for the notch, status bar and home indicator
 - a top app bar (`AppBar`: title, back, actions) and a bottom tab bar (`BottomNav`) for the top-level views
 - dialogs open full screen; `<Modal sheet>` opens a bottom sheet sized to its content that the user pulls down to close
