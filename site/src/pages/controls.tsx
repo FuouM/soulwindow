@@ -1,0 +1,452 @@
+import { createSignal, onSettled } from "solid-js";
+import { Button, ConfirmDeleteButton, Icon, IconText, InputField, SegmentedSwitch, Select, Switch } from "../../../solid";
+import { ClassTable, Example, P, PropsTable, type PageDef } from "../ui";
+import { regions } from "../snippet";
+import source from "./controls.tsx?raw";
+
+const code = regions(source);
+
+// #region button-variants
+function ButtonVariants() {
+  return (
+    <div class="site-row">
+      <Button text="Default" />
+      <Button variant="primary" icon={<Icon name="save" />} text="Save" />
+      <Button variant="danger" icon={<Icon name="trash" />} text="Delete" />
+      <Button active text="Active" />
+      <Button disabled text="Disabled" />
+      <Button variant="primary" disabled text="Disabled primary" />
+    </div>
+  );
+}
+// #endregion
+
+// #region button-sizes
+function ButtonSizes() {
+  return (
+    <div class="site-row">
+      <Button text="Compact (default)" />
+      <Button size="sm" text="Small" />
+      <Button size="xs" text="Extra small" />
+      <Button icon={<Icon name="gear" />} title="Icon button" />
+      <Button size="icon-sm" icon={<Icon name="x-lg" />} title="Small icon button" />
+      <Button icon={<Icon name="box-arrow-up-right" />} text="Icon after" reverse />
+    </div>
+  );
+}
+// #endregion
+
+// #region button-loading
+function ButtonLoading() {
+  const [busy, setBusy] = createSignal(false);
+  const download = () => {
+    setBusy(true);
+    setTimeout(() => setBusy(false), 1500);
+  };
+  return (
+    <div class="site-row">
+      <Button loading={busy()} icon={<Icon name="cloud-arrow-down" />} text={busy() ? "Downloading" : "Download"} onClick={download} />
+      <Button icon={<Icon name="arrow-clockwise" spin />} text="Checking" />
+    </div>
+  );
+}
+// #endregion
+
+// #region confirm-delete
+function ConfirmDelete() {
+  const [count, setCount] = createSignal(3);
+  return (
+    <div class="site-row">
+      <ConfirmDeleteButton icon={<Icon name="trash" />} text="Delete" disabled={count() === 0} onConfirm={() => void setCount(count() - 1)} />
+      <ConfirmDeleteButton icon={<Icon name="trash" />} title="Delete" disabled={count() === 0} onConfirm={() => void setCount(count() - 1)} />
+      <span class="ds-muted">{count()} items left</span>
+      <Button size="xs" text="Reset" onClick={() => setCount(3)} />
+    </div>
+  );
+}
+// #endregion
+
+// #region icon-text
+function IconTextDemo() {
+  return (
+    <div class="site-row">
+      <IconText icon={<Icon name="folder2-open" />}>Library</IconText>
+      <IconText icon={<Icon name="clock-history" />}>History</IconText>
+    </div>
+  );
+}
+// #endregion
+
+// #region segmented-text
+function SegmentedText() {
+  const [dir, setDir] = createSignal<"ltr" | "rtl" | "ttb">("rtl");
+  return (
+    <div class="site-row">
+      <SegmentedSwitch
+        aria-label="Reading direction"
+        value={dir()}
+        onChange={setDir}
+        options={[
+          { value: "ltr", text: "LTR" },
+          { value: "rtl", text: "RTL" },
+          { value: "ttb", text: "Vertical" },
+        ]}
+      />
+      <span class="ds-muted">value: {dir()}</span>
+    </div>
+  );
+}
+// #endregion
+
+// #region segmented-icons
+function SegmentedIcons() {
+  const [view, setView] = createSignal<"grid" | "list" | "table">("grid");
+  return (
+    <div class="site-row">
+      <SegmentedSwitch
+        aria-label="View"
+        value={view()}
+        onChange={setView}
+        options={[
+          { value: "grid", icon: <Icon name="grid" />, title: "Grid" },
+          { value: "list", icon: <Icon name="list" />, title: "List" },
+          { value: "table", icon: <Icon name="table" />, title: "Table (not available)", disabled: true },
+        ]}
+      />
+    </div>
+  );
+}
+// #endregion
+
+// #region segmented-fill
+function SegmentedFill() {
+  const [view, setView] = createSignal<"grid" | "list">("list");
+  return (
+    <SegmentedSwitch
+      fill
+      aria-label="View"
+      value={view()}
+      onChange={setView}
+      options={[
+        { value: "grid", icon: <Icon name="grid" />, text: "Grid" },
+        { value: "list", icon: <Icon name="list" />, text: "List" },
+      ]}
+    />
+  );
+}
+// #endregion
+
+// #region switch-basic
+function SwitchBasic() {
+  const [on, setOn] = createSignal(true);
+  return (
+    <div class="site-row">
+      <Switch checked={on()} onChange={setOn} label="Open chapters in the reader" />
+      <Switch checked={false} disabled label="Disabled" />
+      <Switch checked={on()} onChange={setOn} aria-label="No visible label" title="No visible label" />
+    </div>
+  );
+}
+// #endregion
+
+// #region select-basic
+function SelectBasic() {
+  const [lang, setLang] = createSignal("ja");
+  return (
+    <div class="site-row">
+      <Select
+        aria-label="Language"
+        value={lang()}
+        onChange={setLang}
+        options={[
+          { value: "en", label: "English" },
+          { value: "ja", label: "日本語" },
+          { value: "vi", label: "Tiếng Việt" },
+        ]}
+      />
+      <Select aria-label="Disabled" value="a" disabled options={[{ value: "a", label: "Disabled" }]} />
+      <span class="ds-muted">value: {lang()}</span>
+    </div>
+  );
+}
+// #endregion
+
+// #region select-async
+function SelectAsync() {
+  // The value is set before its option exists; the select still shows it once the list arrives.
+  const [folder, setFolder] = createSignal("archive");
+  const [options, setOptions] = createSignal<{ value: string; label: string }[]>([]);
+  const load = () => {
+    setOptions([]);
+    setTimeout(
+      () =>
+        setOptions([
+          { value: "inbox", label: "Inbox" },
+          { value: "archive", label: "Archive" },
+          { value: "trash", label: "Trash" },
+        ]),
+      800,
+    );
+  };
+  onSettled(load);
+  return (
+    <div class="site-row">
+      <Select aria-label="Folder" value={folder()} onChange={setFolder} options={options()} />
+      <Button size="sm" icon={<Icon name="arrow-clockwise" />} text="Reload list" onClick={load} />
+    </div>
+  );
+}
+// #endregion
+
+// #region input-basic
+function InputBasic() {
+  const [query, setQuery] = createSignal("");
+  const [last, setLast] = createSignal("nothing yet");
+  return (
+    <div class="site-col">
+      <InputField
+        placeholder="Search titles"
+        value={query()}
+        onInput={setQuery}
+        onEnter={() => setLast(`Enter: "${query()}"`)}
+        onEscape={() => setLast("Escape")}
+        onClear={() => setLast("Cleared")}
+        enterkeyhint="search"
+      />
+      <span class="ds-muted">Last key: {last()}</span>
+    </div>
+  );
+}
+// #endregion
+
+// #region input-variants
+function InputVariants() {
+  return (
+    <div class="site-col">
+      <InputField placeholder="No clear button" noClear />
+      <InputField type="number" placeholder="Offset (s)" value="0.120" inputmode="decimal" noClear wrapperStyle={{ width: "140px" }} />
+      <InputField placeholder="Disabled" value="Read only here" disabled />
+    </div>
+  );
+}
+// #endregion
+
+const imports = `import { Button, ConfirmDeleteButton, IconText, Icon } from "soulwindow/solid";`;
+
+export const pages: PageDef[] = [
+  {
+    id: "button",
+    title: "Button",
+    group: "controls",
+    icon: "hand-index",
+    summary: "The .win-button: flat, 1px border, default / primary / danger, five sizes, a loading state and a two-click delete.",
+    imports,
+    render: () => (
+      <>
+        <Example title="Variants" code={code("button-variants")}>
+          <ButtonVariants />
+        </Example>
+        <Example title="Sizes" desc="Icon-only buttons are square. Sizes come from the density, so the same size grows in touch density and the mobile layout." code={code("button-sizes")}>
+          <ButtonSizes />
+        </Example>
+        <Example title="Loading and busy" desc="loading shows a spinner, sets aria-busy and disables the button. Click Download." code={code("button-loading")}>
+          <ButtonLoading />
+        </Example>
+        <Example title="ConfirmDeleteButton" desc="The first click arms it (red, with a check); a second click within 3 seconds runs onConfirm. Clicking elsewhere disarms it." code={code("confirm-delete")}>
+          <ConfirmDelete />
+        </Example>
+        <Example title="IconText" desc="An icon and a label inline, for group-box titles and labels." code={code("icon-text")}>
+          <IconTextDemo />
+        </Example>
+        <PropsTable
+          title="ButtonProps"
+          rows={[
+            ["text", "JSX.Element", "", "The label. Children work too."],
+            ["icon", "JSX.Element", "", <>Usually <code>{"<Icon name=… />"}</code>. Without text the button is square.</>],
+            ["variant", '"default" | "primary" | "danger"', '"default"', "Primary takes the accent colour."],
+            ["size", '"compact" | "sm" | "xs" | "icon" | "icon-sm"', '"compact" / "icon"', "Icon-only buttons default to icon."],
+            ["active", "boolean", "false", "Pressed / selected look."],
+            ["loading", "boolean", "false", "Spinner in place of the icon; disables the button."],
+            ["disabled", "boolean", "false", ""],
+            ["reverse", "boolean", "false", "Icon after the text."],
+            ["title", "string", "", "Tooltip (not shown on touch screens) and the accessible name of icon-only buttons."],
+            ["aria-label", "string", "", "Accessible name when text and title are not enough."],
+            ["onClick", "(ev: MouseEvent) => void", "", ""],
+            ["type", '"button" | "submit" | "reset"', '"button"', ""],
+            ["class / classList / style", "", "", "Extra classes and styles. A ds-btn-* class in class replaces size."],
+            ["textClass", "string", '"ds-btn-text"', "Class of the text span."],
+            ["role, aria-checked, aria-pressed, aria-selected, aria-expanded, aria-haspopup", "", "", "Passed to the <button>."],
+          ]}
+        />
+        <PropsTable
+          title="ConfirmDeleteButtonProps"
+          rows={[
+            ["onConfirm", "() => void | Promise<void>", "", "Runs on the second click; the button shows a spinner while a promise is pending."],
+            ["confirmText", "string", '"Delete?"', "Text while armed (text buttons only)."],
+            ["…", "ButtonProps", "", "Everything else from Button except onClick and variant."],
+          ]}
+        />
+        <ClassTable
+          rows={[
+            ["win-button", "The button itself; works on any <button> or <a>."],
+            ["primary / ds-btn-danger / active", "Variant and pressed state."],
+            ["ds-btn-compact, ds-btn-sm, ds-btn-xs, ds-btn-icon, ds-btn-icon-sm", "Sizes."],
+            ["ds-btn-loading, ds-btn-spinner", "Loading state and its spinner."],
+            ["ds-icon-text", "IconText."],
+          ]}
+        />
+      </>
+    ),
+  },
+  {
+    id: "segmented-switch",
+    title: "SegmentedSwitch",
+    group: "controls",
+    icon: "toggles",
+    summary: "One choice out of a few, as joined buttons (a radio group). Text, icons or both.",
+    imports: `import { SegmentedSwitch, Icon } from "soulwindow/solid";`,
+    render: () => (
+      <>
+        <Example title="Text options" code={code("segmented-text")}>
+          <SegmentedText />
+        </Example>
+        <Example title="Icon options" desc="Give icon-only options a title: it is the tooltip and the accessible name. Options can be disabled." code={code("segmented-icons")}>
+          <SegmentedIcons />
+        </Example>
+        <Example title="Fill the width" code={code("segmented-fill")}>
+          <SegmentedFill />
+        </Example>
+        <PropsTable
+          title="SegmentedSwitchProps<T>"
+          rows={[
+            ["value", "T", "", "The selected option's value."],
+            ["options", "SegmentedOption<T>[]", "", "{ value, text?, icon?, title?, disabled?, id? }"],
+            ["onChange", "(value: T) => void", "", ""],
+            ["fill", "boolean", "false", "Stretch to the container with equal segments."],
+            ["aria-label", "string", "", "Name of the group."],
+            ["id", "string", "", ""],
+          ]}
+        />
+        <ClassTable
+          rows={[
+            ["ds-segmented-switch", 'The group (role="radiogroup").'],
+            ["ds-segmented-switch--fill", "Equal segments across the width."],
+            ["ds-segmented-btn (.active)", 'Each option (role="radio").'],
+          ]}
+        />
+      </>
+    ),
+  },
+  {
+    id: "switch",
+    title: "Switch",
+    group: "controls",
+    icon: "toggle-on",
+    summary: "An on/off toggle with a square WinForms track. For settings, see also SettingsToggleRow.",
+    imports: `import { Switch } from "soulwindow/solid";`,
+    render: () => (
+      <>
+        <Example title="Switch" code={code("switch-basic")}>
+          <SwitchBasic />
+        </Example>
+        <PropsTable
+          title="SwitchProps"
+          rows={[
+            ["checked", "boolean", "", ""],
+            ["onChange", "(next: boolean) => void", "", "Called with the new value."],
+            ["label", "JSX.Element", "", "Text after the track; a string label is also the accessible name."],
+            ["aria-label", "string", "", "Accessible name without a visible label."],
+            ["disabled", "boolean", "false", ""],
+            ["title", "string", "", "Tooltip."],
+            ["id / class", "string", "", ""],
+          ]}
+        />
+        <ClassTable
+          rows={[
+            ["ds-switch (.checked)", 'The button (role="switch").'],
+            ["ds-switch-track, ds-switch-thumb, ds-switch-label", "Its parts."],
+          ]}
+        />
+      </>
+    ),
+  },
+  {
+    id: "select",
+    title: "Select",
+    group: "controls",
+    icon: "menu-down",
+    summary: "A native <select> in the input style. Keeps its value when the options arrive later.",
+    imports: `import { Select } from "soulwindow/solid";`,
+    render: () => (
+      <>
+        <Example title="Select" code={code("select-basic")}>
+          <SelectBasic />
+        </Example>
+        <Example
+          title="Options that arrive later"
+          desc="The value is set before its option exists. Each option carries selected, so the select still shows Archive once the list loads (a plain value would show the first option)."
+          code={code("select-async")}
+        >
+          <SelectAsync />
+        </Example>
+        <PropsTable
+          title="SelectProps<T>"
+          rows={[
+            ["value", "T", "", ""],
+            ["options", "{ value: T; label: string }[]", "", "May change or arrive after value."],
+            ["onChange", "(value: T) => void", "", ""],
+            ["disabled", "boolean", "false", ""],
+            ["aria-label / title", "string", "", ""],
+            ["id / class / style", "", "", ""],
+          ]}
+        />
+        <ClassTable rows={[["input-field ds-select", "The <select>; any native select with these classes matches."]]} />
+      </>
+    ),
+  },
+  {
+    id: "input-field",
+    title: "InputField",
+    group: "controls",
+    icon: "input-cursor-text",
+    summary: "Text input with an inline clear button, Enter / Escape handlers and a slot for a typeahead list.",
+    imports: `import { InputField } from "soulwindow/solid";`,
+    render: () => (
+      <>
+        <Example title="Search field" desc="Type, then press Enter or Escape, or click the clear button." code={code("input-basic")}>
+          <InputBasic />
+        </Example>
+        <Example title="Variants" code={code("input-variants")}>
+          <InputVariants />
+        </Example>
+        <P>In the mobile layout inputs use 16px text, so iOS does not zoom the page when one gets focus.</P>
+        <PropsTable
+          title="InputFieldProps"
+          rows={[
+            ["value", "string", '""', "Follows the parent; typing updates it locally in between."],
+            ["onInput", "(value: string) => void", "", "Every keystroke, and \"\" on clear."],
+            ["onEnter / onEscape", "() => void", "", "Enter (not while composing IME text) and Escape."],
+            ["onClear", "() => void", "", "After the clear button empties the field."],
+            ["placeholder", "string", "", "Also the accessible name unless aria-label is given."],
+            ["noClear", "boolean", "false", "No clear button."],
+            ["type", "string", '"text"', ""],
+            ["disabled / autofocus", "boolean", "false", ""],
+            ["inputmode / enterkeyhint / autocomplete", "string", "", "Passed to the <input>; pick the phone keyboard."],
+            ["dropdown", "JSX.Element", "", "Rendered inside the wrapper, e.g. a typeahead list."],
+            ["onKeyDown / onFocus / onBlur", "", "", ""],
+            ["role, aria-autocomplete, aria-expanded, aria-controls, aria-activedescendant", "", "", "For combobox use."],
+            ["class / style / wrapperClass / wrapperStyle", "", "", "The input and its .input-wrapper."],
+            ["ref", "(el: HTMLInputElement) => void", "", ""],
+          ]}
+        />
+        <ClassTable
+          rows={[
+            ["input-wrapper (.has-value)", "The box around the input and its clear button."],
+            ["input-field (.has-clear)", "The input; usable on any <input>, <select> or <textarea>."],
+            ["input-clear-btn", "The clear button."],
+          ]}
+        />
+      </>
+    ),
+  },
+];

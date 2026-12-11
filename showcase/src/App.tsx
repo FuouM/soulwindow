@@ -50,6 +50,7 @@ function Swatch(props: { name: string; tick: number }) {
   );
 }
 
+// #region daw (the components site shows this as the source of its editor example)
 function Timeline(props: { tick: number }) {
   let canvas!: HTMLCanvasElement;
   const paint = () => {
@@ -120,7 +121,7 @@ function Timeline(props: { tick: number }) {
   return <canvas ref={canvas} style={{ width: "100%", height: "100%", display: "block" }} />;
 }
 
-function Daw(props: { tick: number }) {
+export function Daw(props: { tick: number }) {
   const [playing, setPlaying] = createSignal(false);
   const [loop, setLoop] = createSignal(true);
   const [frame, setFrame] = createSignal(40);
@@ -247,6 +248,8 @@ function Daw(props: { tick: number }) {
     </div>
   );
 }
+
+// #endregion
 
 /** The smaller pro primitives: tone buttons, beat dots, range, a CodeMirror host mock, vanilla seekBar(). */
 function EditorParts() {
