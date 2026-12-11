@@ -46,6 +46,28 @@
     outline: 2px solid var(--sys-control-text);
     outline-offset: 1px;
   }
+  .sc-note {
+    margin-bottom: var(--space-4);
+  }
+  /* A phone-sized frame around the app bar / list / bottom nav demo. */
+  .sc-phone {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 390px;
+    height: 520px;
+    border: 1px solid var(--sys-border-dark);
+    background: var(--sys-control-bg);
+    overflow: hidden;
+  }
+  .sc-phone-main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+  .sc-phone-main .ds-item {
+    margin-bottom: 0;
+  }
   .sc-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));

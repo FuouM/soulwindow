@@ -13,6 +13,14 @@ export interface ThemeDef {
 
 export type Density = "compact" | "comfortable" | "touch";
 
+/**
+ * What is on screen now (`data-layout` on <html>): the desktop UI, the phone UI (Apple HIG sizes),
+ * or the desktop UI made tappable ("mobile-dense", touch density: the older mobile mode).
+ */
+export type Layout = "desktop" | "mobile" | "mobile-dense";
+/** What the user picked: follow the screen ("auto"), or force one layout. */
+export type LayoutPref = "auto" | Layout;
+
 export interface SoulWindowOptions {
   /** localStorage key prefix. Default "sw-". DynastyReader passes "ds-" to keep its saved settings. */
   storagePrefix?: string;
@@ -22,6 +30,23 @@ export interface SoulWindowOptions {
   defaultTheme?: string;
   /** "auto" picks touch on coarse pointers, comfortable otherwise. Default "comfortable". */
   density?: Density | "auto";
+  /**
+   * Turns on the desktop / mobile layout switch and sets the default choice when nothing is saved.
+   * "auto" (the usual value) follows `mobileQuery`. Left out, the controller never writes
+   * `data-layout`, so apps that have not adopted the mobile layout are unchanged.
+   */
+  layout?: LayoutPref;
+  /** Media query that makes the "auto" layout mobile. Default MOBILE_QUERY. */
+  mobileQuery?: string;
+  /** Which mobile layout "auto" picks on a phone. Default "mobile". */
+  autoMobile?: "mobile" | "mobile-dense";
+  /** Storage key (after storagePrefix) for the saved layout choice. Default "layout". */
+  layoutKey?: string;
+  /**
+   * Older key read when nothing is saved under `layoutKey`, where "mobile" meant the dense mode.
+   * Default "ui-mode" (DynastyReader's `ds-ui-mode`): its "mobile" becomes "mobile-dense". null: none.
+   */
+  legacyLayoutKey?: string | null;
   /** id of the <meta name="theme-color"> to update. Default "sw-theme-color-meta". */
   metaId?: string;
   /** Also toggle `<prefix><theme>` and `<prefix>dark` classes on <body> (for old selectors). Off by default. */
@@ -33,6 +58,11 @@ export interface ResolvedOptions {
   themes: Record<string, ThemeDef>;
   defaultTheme: string;
   density: Density | "auto";
+  layout: LayoutPref | null;
+  mobileQuery: string;
+  autoMobile: "mobile" | "mobile-dense";
+  layoutKey: string;
+  legacyLayoutKey: string | null;
   metaId: string;
   legacyClassPrefix: string | null;
 }
@@ -40,4 +70,6 @@ export interface ResolvedOptions {
 export type CoreThemeId = "light" | "dark" | "high-contrast";
 export const DEFAULT_THEMES: Readonly<Record<CoreThemeId, ThemeDef>>;
 export const DENSITIES: readonly Density[];
+export const LAYOUTS: readonly LayoutPref[];
+export const MOBILE_QUERY: string;
 export function resolveOptions(o?: SoulWindowOptions): ResolvedOptions;

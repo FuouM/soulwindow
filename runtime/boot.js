@@ -1,5 +1,5 @@
 // SoulWindow runtime — boot.js: the synchronous pre-paint <head> script.
-// It applies the saved theme, accent and density before first paint, so there is no light flash in
+// It applies the saved theme, accent, density and layout before first paint, so there is no light flash in
 // dark mode. Use the Vite plugin (soulwindow/vite) or paste bootScript(options) into a <script> in <head>.
 import { createColorKit } from "./color-kit.js";
 import { resolveOptions } from "./config.js";
@@ -43,6 +43,16 @@ function bootMain(createKit, cfg) {
     }
     var density = cfg.density === "auto" ? (mq("(pointer: coarse)") ? "touch" : "comfortable") : cfg.density;
     if (density && density !== "comfortable") root.setAttribute("data-density", density);
+    if (cfg.layout) {
+      var prefs = ["auto", "desktop", "mobile", "mobile-dense"];
+      var pref = read(cfg.layoutKey);
+      if (prefs.indexOf(pref) < 0) {
+        var old = cfg.legacyLayoutKey ? read(cfg.legacyLayoutKey) : null;
+        pref = old === "mobile" ? "mobile-dense" : old === "auto" || old === "desktop" ? old : cfg.layout;
+      }
+      var layout = pref === "auto" ? (mq(cfg.mobileQuery) ? cfg.autoMobile : "desktop") : pref;
+      root.setAttribute("data-layout", layout);
+    }
     var accent = read("accent-color");
     if (typeof accent === "string" && accent && accent !== "default") {
       var pal = createKit().accentPalette(accent, t.family);
@@ -62,6 +72,11 @@ export function bootScript(options) {
     themes: cfg.themes,
     defaultTheme: cfg.defaultTheme,
     density: cfg.density,
+    layout: cfg.layout,
+    mobileQuery: cfg.mobileQuery,
+    autoMobile: cfg.autoMobile,
+    layoutKey: cfg.layoutKey,
+    legacyLayoutKey: cfg.legacyLayoutKey,
     metaId: cfg.metaId,
   };
   return "(" + bootMain.toString() + ")(" + createColorKit.toString() + "," + JSON.stringify(data) + ");";

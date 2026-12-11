@@ -4,7 +4,9 @@ import type { SoulWindow } from "../../runtime/soulwindow";
 import { readTokens } from "../../runtime/index.js";
 import * as v from "../../vanilla/index.js";
 import {
+  AppBar,
   Banner,
+  BottomNav,
   Button,
   ConfirmDeleteButton,
   DropZone,
@@ -14,6 +16,7 @@ import {
   Icon,
   IconText,
   InputField,
+  LayoutSwitch,
   ListItem,
   Loading,
   Modal,
@@ -356,6 +359,8 @@ export function App(props: { sw: SoulWindow }): JSX.Element {
   const [modal, setModal] = createSignal(false);
   const [query, setQuery] = createSignal("");
   const [dropping, setDropping] = createSignal(false);
+  const [navTab, setNavTab] = createSignal<"browse" | "library" | "downloads" | "settings">("library");
+  const [sheet, setSheet] = createSignal(false);
   const tick = () => `${s.theme()}|${s.accent()}|${s.density()}`.length + Math.random();
 
   return (
@@ -378,6 +383,7 @@ export function App(props: { sw: SoulWindow }): JSX.Element {
             { value: "touch", text: "Touch" },
           ]}
         />
+        <LayoutSwitch sw={props.sw} id="sc-layout" />
         <span class="sc-swatches" role="group" aria-label="Accent colour">
           <For each={props.sw.kit.PRESETS}>
             {(p) => (
@@ -562,6 +568,62 @@ export function App(props: { sw: SoulWindow }): JSX.Element {
           </GroupBox>
         </div>
 
+        <GroupBox
+          title={<IconText icon={<Icon name="phone" />}>Mobile layout: app bar, bottom nav, sheet ({s.layout()} now)</IconText>}
+        >
+          <p class="ds-muted sc-note">
+            The layout switch in the toolbar sets <code>data-layout</code> on the page. Auto follows the screen. Mobile keeps the WinForms
+            chrome and applies Apple HIG sizes: 44px targets, 17px titles, 16px gutters, a tab bar and bottom sheets. Mobile dense is the
+            desktop UI made tappable (touch density), for those who want more on screen.
+          </p>
+          <div class="sc-phone">
+            <AppBar
+              title="Library"
+              onBack={() => setNavTab("browse")}
+              backText="Browse"
+              actions={
+                <>
+                  <Button icon={<Icon name="search" />} title="Search" />
+                  <Button icon={<Icon name="three-dots" />} title="More" onClick={() => setSheet(true)} />
+                </>
+              }
+            />
+            <div class="sw-app-main sc-phone-main">
+              <SegmentedSwitch
+                fill
+                value={view()}
+                onChange={setView}
+                options={[
+                  { value: "grid", icon: <Icon name="grid" />, text: "Grid" },
+                  { value: "list", icon: <Icon name="list" />, text: "List" },
+                ]}
+              />
+              <For each={["Chapter 12", "Chapter 11", "Chapter 10", "Chapter 9"]}>
+                {(c) => (
+                  <ListItem
+                    title={<div class="ds-item-title">{c}</div>}
+                    body={<div class="ds-item-meta">Read 2 days ago</div>}
+                    onClick={() => setSheet(true)}
+                    actions={<Button icon={<Icon name="download" />} title="Download" />}
+                  />
+                )}
+              </For>
+              <Button variant="primary" text="Open sheet" onClick={() => setSheet(true)} />
+            </div>
+            <BottomNav
+              aria-label="Sections"
+              value={navTab()}
+              onChange={setNavTab}
+              items={[
+                { value: "browse", icon: <Icon name="compass" />, text: "Browse" },
+                { value: "library", icon: <Icon name="collection" />, text: "Library" },
+                { value: "downloads", icon: <Icon name="download" />, text: "Downloads", badge: 3 },
+                { value: "settings", icon: <Icon name="gear" />, text: "Settings" },
+              ]}
+            />
+          </div>
+        </GroupBox>
+
         <GroupBox title={<IconText icon={<Icon name="soundwave" />}>Pro layer (DAW / NLE), compact density</IconText>}>
           <Daw tick={tick()} />
         </GroupBox>
@@ -604,6 +666,25 @@ export function App(props: { sw: SoulWindow }): JSX.Element {
         <SettingsToggleRow label="Example setting" desc="Dialogs become full-screen sheets in touch density." checked={toggle()} onChange={setToggle} />
         <SettingsRow label="Name" divider stacked>
           <InputField placeholder="Name" autofocus />
+        </SettingsRow>
+      </Modal>
+
+      <Modal
+        sheet
+        open={sheet()}
+        title="Chapter 12"
+        width={360}
+        onClose={() => setSheet(false)}
+        footer={
+          <>
+            <Button text="Cancel" onClick={() => setSheet(false)} />
+            <Button variant="primary" text="Read" onClick={() => setSheet(false)} />
+          </>
+        }
+      >
+        <SettingsToggleRow label="Mark as read" desc="On a phone this is a bottom sheet: pull the header down to close it." checked={toggle()} onChange={setToggle} />
+        <SettingsRow label="Layout" divider stacked>
+          <LayoutSwitch sw={props.sw} fill />
         </SettingsRow>
       </Modal>
     </>

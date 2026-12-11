@@ -9,13 +9,14 @@ These rules apply in this repo **and** in every app that uses SoulWindow (Dynast
 - **Sizes come from density.** Use `var(--sw-control-h)`, `var(--sw-icon-btn)`, `var(--sw-row-action)` etc. Do not write per-context `!important` size overrides (`#app[data-mobile] .x .win-button { width: 32px !important }`); change density or add a token upstream.
 - **App CSS goes in `@layer app`.** No unlayered rules, no `!important` to win a specificity fight.
 - **z-index only from `--z-*`.**
+- **One layout switch.** Turn on the runtime's layout (`layout: "auto"`) and read `sw.isMobile()` / `useSoulWindow(sw).isMobile()` (true in both `mobile` and `mobile-dense`); style phones with `[data-layout^="mobile"]`, or one of the two with `[data-layout="mobile"]` / `[data-layout="mobile-dense"]`. Do not keep an app-own `data-mobile` flag, media query or saved "UI mode" beside it. Use `LayoutSwitch`, `AppBar`, `BottomNav` and `<Modal sheet>` before building your own.
 - **Use the existing primitive** before making a new one: `.win-button` (not `.daw-btn`, not `.nle-modal-btn`), `.group-box` (not cards), `.ds-modal-*` (not a custom dialog), `.ds-segmented-switch` (not a custom radio row).
 - **Missing something?** Add it here first (component + tokens + showcase entry), tag a release, then bump the app. If that is not possible right now, put it in the app's `@layer app` with a `TODO(soulwindow):` comment so it can be moved up.
 
 ## In this repo
 
-- Every component works in all three themes and all three densities; check the showcase in each (`npm run screenshots`).
-- Themes change colours only; density changes sizes only. A component never has `[data-theme=…]` selectors: if a theme needs a different value, add a component token (`--sw-groupbox-title-bg`) and set it in the theme file. (The one exception is high-contrast focus/hover text that must be pure black or white.)
+- Every component works in all three themes, all three densities and all three layouts; check the showcase in each (`npm run screenshots`).
+- Themes change colours only; density changes sizes only; the `mobile` layout sets its sizes in density.css and its arrangement in mobile.css, following Apple's HIG (44px targets) with the WinForms look unchanged; `mobile-dense` is touch density and stays the dense mode. A component never has `[data-theme=…]` selectors: if a theme needs a different value, add a component token (`--sw-groupbox-title-bg`) and set it in the theme file. (The one exception is high-contrast focus/hover text that must be pure black or white.)
 - `runtime/color-kit.js` must stay self-contained (it is serialised into the `<head>` boot script). Plain ES5-ish JS, no imports, no outside references.
 - `runtime/*.js` and `vanilla/*.js` are plain JS with hand-written `.d.ts` beside them, so Node can load them (Vite config) without a build. Keep the `.d.ts` in step.
 - Solid components are Solid 2 (`solid-js` / `@solidjs/web` 2.x; read `node_modules/solid-js/CHEATSHEET.md` before writing one). Boolean ARIA on native elements goes through `ariaBool()` (Solid 2 drops a `false` attribute); handler props are forwarded as `onClick={(ev) => props.onClick?.(ev)}` so a changed handler is used. Run the showcase with `npm run dev` and fix every `[CODE]` dev warning in the console.

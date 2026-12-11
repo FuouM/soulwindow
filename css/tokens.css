@@ -57,6 +57,10 @@
     --sw-row-pad: 6px 8px;     /* list rows */
     --sw-progress-h: 10px;     /* .ds-progress-track */
     --sw-checker-size: 8px;    /* one square of .sw-checker */
+    --sw-appbar-h: 32px;       /* .sw-appbar, without the safe area */
+    --sw-bottom-nav-h: 44px;   /* .sw-bottom-nav items, without the safe area */
+    --sw-bottom-nav-icon: 16px;
+    --sw-gutter: 8px;          /* side margin of .sw-app-main content */
 
     /* ── colours: light ─────────────────────────────────────── */
     --sys-accent: #0078d4; /* the raw accent; the runtime overrides it with the chosen colour */

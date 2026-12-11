@@ -39,15 +39,59 @@ One colour (a preset or any hex) drives primary buttons, selection, toggles, foc
 
 ![The showcase at phone width in light and dark, and a dialog shown as a full-screen sheet](docs/images/mobile.png)
 
-To try it yourself: `npm install && npm run dev` opens the showcase, with switches for theme, density and accent at the top.
+### Mobile layouts, with a layout switch
+
+Turn the switch on with `layout: "auto"` and the runtime sets `data-layout` on `<html>` to one of three layouts:
+
+| Layout | What it is |
+|---|---|
+| `desktop` | the desktop UI |
+| `mobile` | a phone UI: Apple HIG sizes in the WinForms look (below) |
+| `mobile-dense` | the desktop UI made tappable (touch density sizes and the touch rules in `mobile.css`): the older, denser mobile mode, for people who want more on screen |
+
+Auto follows the screen (narrow windows, phones held sideways, touch tablets up to 1024px) and picks `mobile` there, or `mobile-dense` with `autoMobile: "mobile-dense"`. The user can force any of the three with the `LayoutSwitch` (Auto / Desktop / Mobile / Mobile dense). The choice is saved (`<storagePrefix>layout`), applied before first paint by the boot script, and kept in step across windows. An older `<storagePrefix>ui-mode` setting (DynastyReader's) is read when nothing newer is saved, and its "mobile" becomes Mobile dense, since that is what it meant.
+
+The `mobile` layout keeps the WinForms chrome (flat, 1px borders, Segoe UI, group boxes) and applies Apple's Human Interface Guidelines for size and placement:
+
+- every control is at least 44px tall or wide; switches are 50 × 30
+- text one step larger (15px body, 17px titles) and 16px in inputs, so iOS does not zoom the page
+- 16px side gutters, and bars that pad for the notch, status bar and home indicator
+- a top app bar (`AppBar`: title, back, actions) and a bottom tab bar (`BottomNav`) for the top-level views
+- dialogs open full screen; `<Modal sheet>` opens a bottom sheet sized to its content that the user pulls down to close
+- no tap flash or 300ms tap delay, and hover colours only for real pointers
+
+```ts
+export const sw = createSoulWindow({ storagePrefix: "myapp-", layout: "auto" }); // and the same in soulwindow({ … }) in vite.config.ts
+```
+
+```tsx
+import { AppBar, BottomNav, LayoutSwitch, useSoulWindow } from "soulwindow/solid";
+
+const s = useSoulWindow(sw);         // s.layout() "desktop" | "mobile" | "mobile-dense", s.layoutPref() "auto" | …, s.isMobile() (either mobile layout)
+
+<SettingsRow label="Layout"><LayoutSwitch sw={sw} /></SettingsRow>   // Auto / Desktop / Mobile / Mobile dense
+
+<div class="sw-app">
+  <AppBar title="Library" onBack={goBack} backText="Browse" actions={<Button icon={<Icon name="search" />} title="Search" />} />
+  <main class="sw-app-main">…</main>
+  <BottomNav class="sw-mobile-only" value={view()} onChange={navigate} items={[
+    { value: "browse", icon: <Icon name="compass" />, text: "Browse" },
+    { value: "library", icon: <Icon name="collection" />, text: "Library", badge: 3 },
+  ]} />
+</div>
+```
+
+Without Solid: `layoutSwitch(sw)`, `appBar({ … })` and `bottomNav({ … })` in `soulwindow/vanilla` build the same markup. In CSS, target a layout with `[data-layout="mobile"] …` (or `[data-layout^="mobile"]` for both mobile layouts) in `@layer app`, and show a part on phones or desktop only with `.sw-mobile-only` / `.sw-desktop-only` (both mobile layouts count as phones). Apps that leave `layout` out never get `data-layout`, so they look exactly as before.
+
+To try it yourself: `npm install && npm run dev` opens the showcase, with switches for theme, density, layout and accent at the top.
 
 ```
 css/          tokens, themes, density, reset, base, components, mobile, utilities   (framework-free)
 css/pro/      daw.css: menu bar, transport, VFD readout, seek bar, docks, tabs, splitter, timeline frame, status bar, chips, tone buttons, beat dots, range, CodeMirror host
-runtime/      theme / accent / density controller, pre-paint boot script, Vite plugin, readTokens(), seg7Html() / seg7Set(), isPointOver() (drag-drop hit test)
-solid/        Solid components: Button, GroupBox, InputField, SubTabs, Modal, ListItem, SettingsRow, Feedback (Loading, Banner, ProgressBar, DropZone …)
+runtime/      theme / accent / density / layout controller, pre-paint boot script, Vite plugin, readTokens(), seg7Html() / seg7Set(), isPointOver() (drag-drop hit test)
+solid/        Solid components: Button, GroupBox, InputField, SubTabs, Modal, ListItem, SettingsRow, Feedback (Loading, Banner, ProgressBar, DropZone …), Mobile (LayoutSwitch, AppBar, BottomNav)
 solid/pro/    MenuBar, LcdDigits, SeekBar
-vanilla/      DOM factories with the same markup, for apps without a framework (button, groupBox, toggle, segmented, banner, progressBar, dropZone, seekBar …)
+vanilla/      DOM factories with the same markup, for apps without a framework (button, groupBox, toggle, segmented, banner, progressBar, dropZone, seekBar, layoutSwitch, appBar, bottomNav …)
 showcase/     every component in every theme and density (npm run dev)
 ```
 
@@ -113,8 +157,9 @@ sw.subscribe(() => (tl = readTokens("--tl-"), repaint()));
 | Theme | `data-theme` on `<html>` | colours only | `light`, `dark`, `high-contrast` |
 | Accent | inline custom properties from the runtime | `--sys-accent`, `--sys-primary`, highlight, focus, link, primary buttons | 10 presets or any hex |
 | Density | `data-density` on `<html>` or any container | sizes only | `compact` (DAW), none (desktop), `touch` (phones) |
+| Layout | `data-layout` on `<html>`, from the runtime (opt in with `layout: "auto"`) | phone sizes and arrangement | `desktop`, `mobile`, `mobile-dense` (the user picks Auto or one of them) |
 
-They are independent: any theme with any accent at any density.
+They are independent: any theme with any accent at any density. The mobile layouts bring their own sizes (`mobile-dense` uses touch density's), so they also stand in for touch density; a container inside one can still set `data-density="compact"`.
 
 ### Add-on themes
 

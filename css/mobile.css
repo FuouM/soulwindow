@@ -1,15 +1,22 @@
-/* SoulWindow — mobile.css: layout changes for data-density="touch" (sizes live in density.css).
- *   - dialogs become full-screen sheets that respect the safe area
+/* SoulWindow — mobile.css: layout changes for data-density="touch" and for the two mobile
+ * layouts (data-layout="mobile" and "mobile-dense"). Sizes live in density.css.
+ * All of them:
+ *   - dialogs become full-screen sheets that respect the safe area (.ds-modal--sheet: bottom sheet)
  *   - sub-tab rows scroll sideways instead of wrapping
  *   - row actions drop their text and become square touch targets
- *   - settings rows stack */
+ *   - settings rows stack
+ *   - (mobile layouts) no text inflation, no tap flash or 300ms tap delay
+ * The "mobile" layout only (Apple HIG, WinForms look kept); "mobile-dense" stops at the list above:
+ *   - 16px text in inputs (iOS zooms the page on anything smaller)
+ *   - larger switch, list rows at least 44px tall
+ *   - dialog footer buttons share the width */
 @layer mobile {
-  [data-density="touch"] .ds-modal-backdrop {
+  :is([data-density="touch"], [data-layout^="mobile"]) .ds-modal-backdrop {
     padding: 0;
     align-items: stretch;
     justify-content: stretch;
   }
-  [data-density="touch"] .ds-modal-window {
+  :is([data-density="touch"], [data-layout^="mobile"]) .ds-modal-window {
     width: 100% !important; /* beats the inline width the Modal component sets on desktop */
     max-width: 100%;
     height: 100%;
@@ -18,80 +25,80 @@
     border-radius: 0;
     box-shadow: none;
   }
-  [data-density="touch"] .ds-modal-header {
+  :is([data-density="touch"], [data-layout^="mobile"]) .ds-modal-header {
     height: calc(var(--sw-header-h) + env(safe-area-inset-top, 0px));
     padding: calc(4px + env(safe-area-inset-top, 0px)) calc(8px + env(safe-area-inset-right, 0px)) 4px
       calc(8px + env(safe-area-inset-left, 0px));
   }
-  [data-density="touch"] .ds-modal-header .win-button.ds-btn-icon {
-    width: 32px;
-    min-width: 32px;
-    height: 32px;
+  :is([data-density="touch"], [data-layout^="mobile"]) .ds-modal-header .win-button.ds-btn-icon {
+    width: var(--sw-row-action);
+    min-width: var(--sw-row-action);
+    height: var(--sw-row-action);
     font-size: 14px;
   }
-  [data-density="touch"] .ds-modal-footer {
+  :is([data-density="touch"], [data-layout^="mobile"]) .ds-modal-footer {
     padding: 6px max(14px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px))
       max(14px, env(safe-area-inset-left, 0px));
   }
   /* Opt out per dialog for small confirm prompts that should stay centred. */
-  [data-density="touch"] .ds-modal-backdrop.ds-modal--floating {
+  :is([data-density="touch"], [data-layout^="mobile"]) .ds-modal-backdrop.ds-modal--floating {
     padding: 12px;
     align-items: center;
     justify-content: center;
   }
-  [data-density="touch"] .ds-modal--floating .ds-modal-window {
+  :is([data-density="touch"], [data-layout^="mobile"]) .ds-modal--floating .ds-modal-window {
     height: auto;
     border: 1px solid var(--sys-border-dark);
     border-radius: var(--radius-2);
   }
 
-  [data-density="touch"] .ds-subtabs {
+  :is([data-density="touch"], [data-layout^="mobile"]) .ds-subtabs {
     flex-wrap: nowrap;
     flex-direction: column;
     align-items: stretch;
   }
-  [data-density="touch"] .ds-subtabs-left {
+  :is([data-density="touch"], [data-layout^="mobile"]) .ds-subtabs-left {
     flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: none;
     padding-right: 16px;
   }
-  [data-density="touch"] .ds-subtabs-left::-webkit-scrollbar {
+  :is([data-density="touch"], [data-layout^="mobile"]) .ds-subtabs-left::-webkit-scrollbar {
     display: none;
   }
-  [data-density="touch"] .ds-subtab {
+  :is([data-density="touch"], [data-layout^="mobile"]) .ds-subtab {
     flex-shrink: 0;
   }
-  [data-density="touch"] .ds-subtabs-right {
+  :is([data-density="touch"], [data-layout^="mobile"]) .ds-subtabs-right {
     width: 100%;
   }
 
-  [data-density="touch"] .ds-item-actions .win-button {
+  :is([data-density="touch"], [data-layout^="mobile"]) .ds-item-actions .win-button {
     width: var(--sw-row-action);
     min-width: var(--sw-row-action);
     padding: 0;
     font-size: 14px;
   }
-  [data-density="touch"] .ds-item-actions .win-button .ds-btn-text {
+  :is([data-density="touch"], [data-layout^="mobile"]) .ds-item-actions .win-button .ds-btn-text {
     display: none;
   }
 
-  [data-density="touch"] .ds-settings-row:not(:has(.ds-switch)) {
+  :is([data-density="touch"], [data-layout^="mobile"]) .ds-settings-row:not(:has(.ds-switch)) {
     flex-direction: column;
     align-items: stretch;
     gap: 6px;
   }
-  [data-density="touch"] .ds-settings-row:not(:has(.ds-switch)) .ds-settings-row-label {
+  :is([data-density="touch"], [data-layout^="mobile"]) .ds-settings-row:not(:has(.ds-switch)) .ds-settings-row-label {
     min-width: 0;
   }
-  [data-density="touch"] .ds-settings-row:not(:has(.ds-switch)) .ds-settings-row-control {
+  :is([data-density="touch"], [data-layout^="mobile"]) .ds-settings-row:not(:has(.ds-switch)) .ds-settings-row-control {
     margin-left: 0;
   }
-  [data-density="touch"] .ds-settings-row:not(:has(.ds-switch)) .ds-segmented-switch {
+  :is([data-density="touch"], [data-layout^="mobile"]) .ds-settings-row:not(:has(.ds-switch)) .ds-segmented-switch {
     display: flex;
     width: 100%;
   }
-  [data-density="touch"] .ds-settings-row:not(:has(.ds-switch)) .ds-segmented-btn {
+  :is([data-density="touch"], [data-layout^="mobile"]) .ds-settings-row:not(:has(.ds-switch)) .ds-segmented-btn {
     flex: 1 1 0;
     min-width: 0;
     padding: 0 6px;
@@ -99,9 +106,105 @@
 
   /* Hover colours stick after a tap on touch screens; only show them for real pointers. */
   @media (hover: none) {
-    [data-density="touch"] .ds-item[role="button"]:hover {
+    :is([data-density="touch"], [data-layout^="mobile"]) .ds-item[role="button"]:hover {
       background: var(--sys-card-bg);
       border-color: var(--sys-border-light);
     }
+  }
+
+  /* ── Bottom sheet: .ds-modal--sheet (Modal `sheet`) ─────── */
+  :is([data-density="touch"], [data-layout^="mobile"]) .ds-modal-backdrop.ds-modal--sheet {
+    align-items: flex-end;
+  }
+  :is([data-density="touch"], [data-layout^="mobile"]) .ds-modal--sheet .ds-modal-window {
+    position: relative;
+    height: auto;
+    max-height: calc(100dvh - var(--sw-appbar-h) - env(safe-area-inset-top, 0px));
+    border-top: 1px solid var(--sys-border-dark);
+    border-radius: var(--radius-3) var(--radius-3) 0 0;
+    animation: sw-sheet-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition: transform 0.18s ease; /* snaps back after a short pull */
+  }
+  /* The grabber: tells the eye the sheet can be pulled down. */
+  :is([data-density="touch"], [data-layout^="mobile"]) .ds-modal--sheet .ds-modal-window::before {
+    content: "";
+    position: absolute;
+    top: 5px;
+    left: 50%;
+    width: 36px;
+    height: 5px;
+    margin-left: -18px;
+    border-radius: 3px;
+    background: var(--sys-border-dark);
+    opacity: 0.6;
+  }
+  :is([data-density="touch"], [data-layout^="mobile"]) .ds-modal--sheet .ds-modal-header {
+    height: calc(var(--sw-header-h) + 8px);
+    padding: 10px 8px 2px 16px;
+    touch-action: none;
+  }
+  :is([data-density="touch"], [data-layout^="mobile"]) .ds-modal--sheet .ds-modal-window.sw-dragging {
+    transition: none; /* follow the finger */
+  }
+  @keyframes sw-sheet-in {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :is([data-density="touch"], [data-layout^="mobile"]) .ds-modal--sheet .ds-modal-window {
+      animation: none;
+      transition: none;
+    }
+  }
+
+  /* ── Both mobile layouts: no text inflation, no tap flash or 300ms tap delay ── */
+  [data-layout^="mobile"] {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  [data-layout^="mobile"] :is(button, [role="button"], a, select, .win-button, .ds-switch) {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* ── The "mobile" layout only ───────────────────────────── */
+  [data-layout="mobile"] :is(.input-field, input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea) {
+    font-size: 16px;
+  }
+  [data-layout="mobile"] .ds-switch {
+    min-height: var(--sw-control-h);
+    gap: 10px;
+    font-size: var(--font-md);
+  }
+  [data-layout="mobile"] .ds-switch-track {
+    width: 50px;
+    min-width: 50px;
+    height: 30px;
+  }
+  [data-layout="mobile"] .ds-switch-thumb {
+    width: 26px;
+    height: 26px;
+  }
+  [data-layout="mobile"] .ds-switch.checked .ds-switch-thumb {
+    transform: translateX(20px);
+  }
+  [data-layout="mobile"] .ds-item {
+    min-height: 44px;
+    align-items: center;
+  }
+  [data-layout="mobile"] .ds-segmented-btn,
+  [data-layout="mobile"] .ds-subtab.win-button,
+  [data-layout="mobile"] .ds-btn-compact,
+  [data-layout="mobile"] .ds-btn-sm {
+    font-size: var(--font-md);
+  }
+  [data-layout="mobile"] .ds-settings-row {
+    min-height: 44px;
+  }
+  [data-layout="mobile"] .ds-modal-footer {
+    gap: 8px;
+  }
+  [data-layout="mobile"] .ds-modal-footer > .win-button {
+    flex: 1 1 0;
   }
 }

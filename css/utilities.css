@@ -9,6 +9,10 @@
   .sw-gap-4 { gap: var(--space-4); }
   .sw-gap-5 { gap: var(--space-5); }
   .sw-hidden { display: none !important; }
+  /* Show a part on desktop or on phones only (both mobile layouts count as phones). Without the
+   * layout switch, everything counts as desktop. */
+  [data-layout^="mobile"] .sw-desktop-only { display: none !important; }
+  :root:not([data-layout^="mobile"]) .sw-mobile-only { display: none !important; }
   .sw-truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
   .sw-tabular { font-variant-numeric: tabular-nums; }
   /* Transparency checkerboard behind images with alpha. Squares: --sw-checker-a/-b, --sw-checker-size. */

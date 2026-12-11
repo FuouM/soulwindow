@@ -9,5 +9,6 @@
 @import "./reset.css";
 @import "./base.css";
 @import "./components.css";
+@import "./layout.css";
 @import "./utilities.css";
 @import "./mobile.css";
