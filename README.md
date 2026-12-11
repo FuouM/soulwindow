@@ -199,7 +199,7 @@ Put app styles in `@layer app { … }`. Unlayered CSS beats every layer, so it o
 npm install
 npm run dev              # showcase on localhost
 npm run site             # components site on localhost
-npm run build:site       # static components site into site/dist (relative paths, ready for GitHub Pages)
+npm run build:site       # static components site into site/dist; .github/workflows/pages.yml publishes it to https://fuoum.github.io/soulwindow/ on every push to main
 npm run build            # dist/esm: compiled Solid, for consumers without the `solid` export condition
 npm run check            # typecheck + tests + build (tests include: no hex colours outside tokens/themes)
 npm run build:showcase && npm run screenshots   # PNGs of every theme × density into screenshots/
