@@ -326,3 +326,101 @@ export function seekBar(opts) {
   d.setMarks(opts.marks);
   return d;
 }
+
+/**
+ * The desktop / mobile toggle bound to a controller: Auto / Desktop / Mobile. Follows changes made
+ * elsewhere (another window, the app); call `destroy()` when removing it.
+ */
+export function layoutSwitch(sw, opts) {
+  opts = opts || {};
+  var labels = opts.labels || {};
+  var text = function (key, fallback) {
+    return opts.iconsOnly ? undefined : labels[key] || fallback;
+  };
+  var g = segmented({
+    value: sw.layoutPref(),
+    fill: opts.fill,
+    ariaLabel: labels.layout || "Layout",
+    options: [
+      { value: "auto", icon: "display", text: text("auto", "Auto"), title: labels.auto || "Auto" },
+      { value: "desktop", icon: "pc-display", text: text("desktop", "Desktop"), title: labels.desktop || "Desktop" },
+      { value: "mobile", icon: "phone", text: text("mobile", "Mobile"), title: labels.mobile || "Mobile" },
+    ],
+    onChange: function (v) {
+      sw.setLayout(v);
+      if (opts.onChange) opts.onChange(v);
+    },
+  });
+  g.destroy = sw.subscribe(function (s) {
+    g.set(s.layoutPref);
+  });
+  return g;
+}
+
+/** Top bar of a screen (`.sw-appbar`): title, optional back button and actions. `setTitle()` changes the title. */
+export function appBar(opts) {
+  var h = el("header", "sw-appbar" + (opts.class ? " " + opts.class : ""));
+  var lead = el("div", "sw-appbar-leading");
+  if (opts.onBack) {
+    lead.appendChild(button({ icon: "chevron-left", text: opts.backText || "Back", size: "sm", class: "sw-appbar-back", onClick: opts.onBack }));
+  } else if (opts.leading) {
+    opts.leading.forEach(function (n) {
+      lead.appendChild(n);
+    });
+  }
+  var title = el("h1", "sw-appbar-title");
+  append(title, opts.title);
+  var actions = el("div", "sw-appbar-actions");
+  (opts.actions || []).forEach(function (n) {
+    actions.appendChild(n);
+  });
+  h.append(lead, title, actions);
+  h.setTitle = function (t) {
+    title.textContent = "";
+    append(title, t);
+  };
+  return h;
+}
+
+/** Tab bar for the top-level views (`.sw-bottom-nav`). `set(value)` moves the highlight, `setBadge(value, n)` sets a count. */
+export function bottomNav(opts) {
+  var nav = el("nav", "sw-bottom-nav" + (opts.class ? " " + opts.class : ""), { "aria-label": opts.ariaLabel });
+  var items = opts.items.map(function (it) {
+    var b = el("button", "sw-bottom-nav-item", { type: "button", id: it.id });
+    b.disabled = !!it.disabled;
+    b.dataset.value = it.value;
+    var ic = el("span", "sw-bottom-nav-icon");
+    append(ic, typeof it.icon === "string" ? icon(it.icon) : it.icon);
+    var badge = el("span", "sw-bottom-nav-badge");
+    ic.appendChild(badge);
+    var tx = el("span", "sw-bottom-nav-text");
+    append(tx, it.text);
+    b.append(ic, tx);
+    b.addEventListener("click", function () {
+      if (opts.onChange) opts.onChange(it.value);
+    });
+    nav.appendChild(b);
+    return { value: it.value, btn: b, badge: badge };
+  });
+  nav.set = function (v) {
+    items.forEach(function (i) {
+      var on = i.value === v;
+      i.btn.classList.toggle("active", on);
+      if (on) i.btn.setAttribute("aria-current", "page");
+      else i.btn.removeAttribute("aria-current");
+    });
+  };
+  nav.setBadge = function (v, n) {
+    items.forEach(function (i) {
+      if (i.value !== v) return;
+      var show = n != null && n !== 0 && n !== "";
+      i.badge.textContent = show ? String(n) : "";
+      i.badge.hidden = !show;
+    });
+  };
+  opts.items.forEach(function (it) {
+    nav.setBadge(it.value, it.badge);
+  });
+  nav.set(opts.value == null ? null : opts.value);
+  return nav;
+}

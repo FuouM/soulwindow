@@ -3,6 +3,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createColorKit } from "../runtime/color-kit.js";
 import { bootScript } from "../runtime/boot.js";
+import { createSoulWindow } from "../runtime/soulwindow.js";
+import { MOBILE_QUERY } from "../runtime/config.js";
 import { seg7Html, seg7Set } from "../runtime/seg7.js";
 import { isPointOver } from "../runtime/drop.js";
 import { seekBar } from "../vanilla/index.js";
@@ -224,4 +226,106 @@ test("CSS has no hex colours outside the token and theme files", () => {
   };
   walk(fileURLToPath(new URL("../css", import.meta.url)));
   assert.deepEqual(offenders, []);
+});
+
+/** Runs the boot script against a fake page; `mobile` says whether MOBILE_QUERY matches. */
+function bootLayout(options, store, mobile) {
+  const attrs = {};
+  const root = { setAttribute: (k, v) => (attrs[k] = v), style: { setProperty() {} } };
+  const window = { localStorage: { getItem: (k) => store[k] ?? null }, matchMedia: (q) => ({ matches: mobile && q === MOBILE_QUERY }) };
+  const document = { documentElement: root, getElementById: () => null };
+  new Function("window", "document", bootScript(options))(window, document);
+  return attrs["data-layout"];
+}
+
+test("the boot script sets data-layout only when the app turns the layout switch on", () => {
+  assert.equal(bootLayout({ storagePrefix: "x-" }, {}, true), undefined);
+  assert.equal(bootLayout({ storagePrefix: "x-", layout: "auto" }, {}, true), "mobile");
+  assert.equal(bootLayout({ storagePrefix: "x-", layout: "auto" }, {}, false), "desktop");
+  assert.equal(bootLayout({ storagePrefix: "x-", layout: "auto" }, { "x-ui-mode": JSON.stringify("desktop") }, true), "desktop");
+  assert.equal(bootLayout({ storagePrefix: "x-", layout: "auto" }, { "x-ui-mode": "mobile" }, false), "mobile", "raw (unquoted) values still read");
+  assert.equal(bootLayout({ storagePrefix: "x-", layout: "auto" }, { "x-ui-mode": JSON.stringify("tablet") }, true), "mobile", "unknown value falls back to the default");
+});
+
+/** Installs a fake window / document for createSoulWindow and returns its handles. */
+function fakePage(store = {}) {
+  const attrs = {};
+  const media = {};
+  const root = {
+    style: { setProperty() {}, removeProperty() {} },
+    classList: { add() {}, remove() {} },
+    offsetHeight: 0,
+    setAttribute: (k, v) => (attrs[k] = v),
+    removeAttribute: (k) => delete attrs[k],
+  };
+  const mql = (q) => (media[q] ??= { matches: false, fns: [], addEventListener: (_e, fn) => media[q].fns.push(fn) });
+  globalThis.document = { documentElement: root, getElementById: () => null, body: null };
+  globalThis.window = {
+    localStorage: { getItem: (k) => store[k] ?? null, setItem: (k, v) => (store[k] = v) },
+    matchMedia: mql,
+    addEventListener() {},
+  };
+  globalThis.requestAnimationFrame = () => 0;
+  return {
+    attrs,
+    store,
+    setMobile(on) {
+      const m = mql(MOBILE_QUERY);
+      m.matches = on;
+      m.fns.forEach((fn) => fn());
+    },
+    cleanup() {
+      delete globalThis.document;
+      delete globalThis.window;
+      delete globalThis.requestAnimationFrame;
+    },
+  };
+}
+
+test("the controller leaves data-layout alone unless the app opts in", () => {
+  const page = fakePage();
+  try {
+    const sw = createSoulWindow({ storagePrefix: "x-" });
+    assert.equal(page.attrs["data-layout"], undefined);
+    assert.equal(sw.layout(), "desktop");
+    assert.equal(sw.layoutPref(), "auto");
+  } finally {
+    page.cleanup();
+  }
+});
+
+test("auto layout follows the screen; a manual choice is saved and wins", () => {
+  const page = fakePage();
+  try {
+    const sw = createSoulWindow({ storagePrefix: "x-", layout: "auto" });
+    const seen = [];
+    sw.subscribe((s) => seen.push(`${s.layoutPref}:${s.layout}`));
+    assert.equal(page.attrs["data-layout"], "desktop");
+    page.setMobile(true);
+    assert.equal(page.attrs["data-layout"], "mobile");
+    assert.equal(sw.isMobile(), true);
+    sw.setLayout("desktop");
+    assert.equal(page.attrs["data-layout"], "desktop");
+    assert.equal(JSON.parse(page.store["x-ui-mode"]), "desktop");
+    page.setMobile(false);
+    page.setMobile(true); // manual choice: the screen no longer matters
+    assert.equal(sw.layout(), "desktop");
+    sw.setLayout("auto");
+    assert.equal(sw.layout(), "mobile");
+    sw.setLayout("tablet");
+    assert.deepEqual(seen, ["auto:mobile", "desktop:desktop", "auto:mobile"]);
+  } finally {
+    page.cleanup();
+  }
+});
+
+test("a saved layout choice is read back on the next start", () => {
+  const page = fakePage({ "x-ui-mode": JSON.stringify("mobile") });
+  try {
+    const sw = createSoulWindow({ storagePrefix: "x-", layout: "auto" });
+    assert.equal(sw.layoutPref(), "mobile");
+    assert.equal(page.attrs["data-layout"], "mobile");
+  } finally {
+    page.cleanup();
+  }
 });

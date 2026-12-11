@@ -1,14 +1,15 @@
 /**
  * Dialog (`.ds-modal-*`), rendered into <body>. Escape and a backdrop click close it, Tab stays
- * inside, and focus goes back to the opener on close. In touch density it becomes a full-screen
- * sheet (mobile.css); pass `floating` for small prompts that should stay centred.
+ * inside, and focus goes back to the opener on close. In touch density and the mobile layout it
+ * becomes a full-screen sheet (mobile.css); pass `sheet` for a bottom sheet that can be pulled down
+ * to close, or `floating` for small prompts that should stay centred.
  */
 import { createEffect, createUniqueId, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { Portal } from "@solidjs/web";
 import { Button } from "./Button";
 import { Icon } from "./Icon";
-import { label } from "./labels";
+import { isTouch, label } from "./labels";
 
 export interface ModalProps {
   open: boolean;
@@ -21,6 +22,8 @@ export interface ModalProps {
   class?: string;
   /** Keep the centred window in touch density. */
   floating?: boolean;
+  /** On phones, slide up from the bottom as a sheet sized to its content; pull the header down to close. A centred dialog on desktop. */
+  sheet?: boolean;
   /** Return false to keep the dialog open (unsaved changes…). */
   canClose?: () => boolean;
   onClose?: () => void;
@@ -35,6 +38,9 @@ function focusables(root: HTMLElement): HTMLElement[] {
   );
 }
 
+/** Pulled further than this (px), or flicked down, a sheet closes. */
+const SHEET_CLOSE_PX = 80;
+
 export function Modal(props: ModalProps) {
   let backdrop: HTMLDivElement | undefined;
   let win: HTMLDivElement | undefined;
@@ -43,6 +49,36 @@ export function Modal(props: ModalProps) {
   const close = () => {
     if (props.canClose && !props.canClose()) return;
     props.onClose?.();
+  };
+
+  // Pull-to-close for sheets: drag the header down; past SHEET_CLOSE_PX (or a quick flick) closes.
+  const onHeaderPointerDown = (ev: PointerEvent) => {
+    if (!props.sheet || !isTouch() || !win || ev.button !== 0) return;
+    if ((ev.target as HTMLElement).closest("button")) return;
+    const startY = ev.clientY;
+    const startT = ev.timeStamp;
+    const header = ev.currentTarget as HTMLElement;
+    let dy = 0;
+    header.setPointerCapture(ev.pointerId);
+    win.classList.add("sw-dragging");
+    const move = (e: PointerEvent) => {
+      dy = Math.max(0, e.clientY - startY);
+      if (win) win.style.transform = dy ? `translateY(${dy}px)` : "";
+    };
+    const end = (e: PointerEvent) => {
+      header.removeEventListener("pointermove", move);
+      header.removeEventListener("pointerup", end);
+      header.removeEventListener("pointercancel", end);
+      const fast = dy > 24 && dy / Math.max(1, e.timeStamp - startT) > 0.6;
+      if (win) {
+        win.classList.remove("sw-dragging");
+        win.style.transform = "";
+      }
+      if (e.type === "pointerup" && (dy > SHEET_CLOSE_PX || fast)) close();
+    };
+    header.addEventListener("pointermove", move);
+    header.addEventListener("pointerup", end);
+    header.addEventListener("pointercancel", end);
   };
 
   createEffect(
@@ -100,7 +136,7 @@ export function Modal(props: ModalProps) {
       <Portal mount={document.body}>
         <div
           ref={backdrop}
-          class={`ds-modal-backdrop${props.floating ? " ds-modal--floating" : ""}${props.class ? ` ${props.class}` : ""}`}
+          class={`ds-modal-backdrop${props.floating ? " ds-modal--floating" : ""}${props.sheet ? " ds-modal--sheet" : ""}${props.class ? ` ${props.class}` : ""}`}
           id={props.id}
           onClick={(ev) => {
             if (ev.target === backdrop) close();
@@ -116,7 +152,7 @@ export function Modal(props: ModalProps) {
             style={props.width ? { width: `${props.width}px` } : undefined}
           >
             <Show when={props.title !== undefined}>
-              <div class="ds-modal-header">
+              <div class="ds-modal-header" onPointerDown={onHeaderPointerDown}>
                 <span class="ds-modal-title" id={titleId}>
                   {props.title}
                 </span>

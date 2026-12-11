@@ -1,10 +1,12 @@
 import type { ColorKit } from "./color-kit";
-import type { Density, SoulWindowOptions, ThemeDef } from "./config";
+import type { Density, Layout, LayoutPref, SoulWindowOptions, ThemeDef } from "./config";
 
 export interface SoulWindowState {
   theme: string;
   accent: string;
   density: Density;
+  layout: Layout;
+  layoutPref: LayoutPref;
 }
 
 export interface SoulWindow {
@@ -22,6 +24,13 @@ export interface SoulWindow {
   density(): Density;
   /** Not saved: the app decides density from the platform on each start. */
   setDensity(d: Density): void;
+  /** The layout on screen: "mobile" or "desktop". Always "desktop" while the layout switch is off. */
+  layout(): Layout;
+  /** The saved choice: "auto" (follow the screen), "desktop" or "mobile". */
+  layoutPref(): LayoutPref;
+  isMobile(): boolean;
+  /** Saves the choice and sets `data-layout` on <html>. Turns the layout switch on if it was off. */
+  setLayout(pref: LayoutPref): void;
   subscribe(fn: (state: SoulWindowState) => void): () => void;
 }
 

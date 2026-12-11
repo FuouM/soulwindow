@@ -1,7 +1,7 @@
-// SoulWindow runtime — soulwindow.js: the live theme / accent / density controller. Framework-free;
+// SoulWindow runtime — soulwindow.js: the live theme / accent / density / layout controller. Framework-free;
 // solid/ wraps it in signals, plain-TS apps call it directly.
 import { createColorKit } from "./color-kit.js";
-import { resolveOptions, DENSITIES } from "./config.js";
+import { resolveOptions, DENSITIES, LAYOUTS } from "./config.js";
 
 var kit = createColorKit();
 
@@ -35,6 +35,17 @@ export function createSoulWindow(options) {
   function systemDark() {
     return !!(typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
   }
+  function mobileMatches() {
+    return !!(typeof window !== "undefined" && window.matchMedia && window.matchMedia(cfg.mobileQuery).matches);
+  }
+  function savedLayoutPref() {
+    var v = storageGet(cfg.layoutKey);
+    return typeof v === "string" && LAYOUTS.indexOf(v) >= 0 ? v : cfg.layout || "auto";
+  }
+  function resolveLayout(pref) {
+    if (pref === "mobile" || pref === "desktop") return pref;
+    return mobileMatches() ? "mobile" : "desktop";
+  }
   function fallbackTheme() {
     if (cfg.defaultTheme !== "system") return cfg.defaultTheme;
     return systemDark() && cfg.themes.dark ? "dark" : cfg.themes.light ? "light" : ids[0];
@@ -55,7 +66,11 @@ export function createSoulWindow(options) {
       }
       return d;
     })(),
+    // Off (null) until the app opts in with the `layout` option or calls setLayout().
+    layoutPref: cfg.layout ? savedLayoutPref() : null,
+    layout: "desktop",
   };
+  if (state.layoutPref) state.layout = resolveLayout(state.layoutPref);
 
   function def() {
     return cfg.themes[state.theme];
@@ -65,7 +80,13 @@ export function createSoulWindow(options) {
     return f === "dark" || f === "high-contrast";
   }
   function emit() {
-    var snap = { theme: state.theme, accent: state.accent, density: state.density };
+    var snap = {
+      theme: state.theme,
+      accent: state.accent,
+      density: state.density,
+      layout: state.layout,
+      layoutPref: state.layoutPref || "auto",
+    };
     listeners.forEach(function (fn) {
       fn(snap);
     });
@@ -131,9 +152,28 @@ export function createSoulWindow(options) {
     else root.setAttribute("data-density", state.density);
   }
 
+  function applyLayout() {
+    if (!root || !state.layoutPref) return;
+    root.setAttribute("data-layout", state.layout);
+  }
+  /** Recompute the auto layout; emit only when what is on screen changed. */
+  function refreshLayout() {
+    if (!state.layoutPref) return;
+    var next = resolveLayout(state.layoutPref);
+    if (next === state.layout) return;
+    state.layout = next;
+    applyLayout();
+    emit();
+  }
+
   if (hasDom) {
     applyTheme();
     applyDensity();
+    applyLayout();
+    if (window.matchMedia) {
+      var mobileMql = window.matchMedia(cfg.mobileQuery);
+      if (mobileMql.addEventListener) mobileMql.addEventListener("change", refreshLayout);
+    }
     if (window.matchMedia) {
       var mql = window.matchMedia("(prefers-color-scheme: dark)");
       var onSystem = function () {
@@ -155,6 +195,11 @@ export function createSoulWindow(options) {
         }
         state.accent = typeof ac === "string" && ac ? ac : "default";
         applyTheme();
+        emit();
+      } else if (ev.key === cfg.storagePrefix + cfg.layoutKey && state.layoutPref) {
+        state.layoutPref = savedLayoutPref();
+        state.layout = resolveLayout(state.layoutPref);
+        applyLayout();
         emit();
       }
     });
@@ -195,6 +240,23 @@ export function createSoulWindow(options) {
       if (DENSITIES.indexOf(d) < 0) return;
       state.density = d;
       applyDensity();
+      emit();
+    },
+    layout: function () {
+      return state.layout;
+    },
+    layoutPref: function () {
+      return state.layoutPref || "auto";
+    },
+    isMobile: function () {
+      return state.layout === "mobile";
+    },
+    setLayout: function (pref) {
+      if (LAYOUTS.indexOf(pref) < 0) return;
+      state.layoutPref = pref;
+      state.layout = resolveLayout(pref);
+      storageSet(cfg.layoutKey, pref);
+      applyLayout();
       emit();
     },
     subscribe: function (fn) {

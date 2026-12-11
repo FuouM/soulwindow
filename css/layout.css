@@ -1,0 +1,171 @@
+/* SoulWindow — layout.css: the app shell pieces a phone layout needs, in the WinForms look.
+ *   .sw-app            full-height column: app bar, scrolling main, bottom nav
+ *   .sw-appbar         top bar (title, back, actions); pads for the notch / status bar
+ *   .sw-app-main       the one scrolling region
+ *   .sw-bottom-nav     tab bar for the top-level views; pads for the home indicator
+ * They work in either layout; sizes come from tokens, so the mobile layout makes them HIG-sized.
+ * Use .sw-mobile-only / .sw-desktop-only (utilities.css) to show the bottom nav on phones only. */
+@layer components {
+  .sw-app {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .sw-app-main {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: var(--sw-gutter) max(var(--sw-gutter), env(safe-area-inset-right, 0px)) var(--sw-gutter)
+      max(var(--sw-gutter), env(safe-area-inset-left, 0px));
+  }
+  .sw-app-main--flush {
+    padding: 0;
+  }
+
+  /* ── App bar ────────────────────────────────────────────── */
+  .sw-appbar {
+    position: relative;
+    z-index: var(--z-topbar);
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex-shrink: 0;
+    height: calc(var(--sw-appbar-h) + env(safe-area-inset-top, 0px));
+    padding: env(safe-area-inset-top, 0px) max(var(--space-2), env(safe-area-inset-right, 0px)) 0
+      max(var(--space-2), env(safe-area-inset-left, 0px));
+    background: var(--sys-menu-bg);
+    border-bottom: 1px solid var(--sys-border-medium);
+    color: var(--sys-control-text);
+  }
+  .sw-appbar-leading,
+  .sw-appbar-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    flex-shrink: 0;
+  }
+  .sw-appbar-actions {
+    margin-left: auto;
+  }
+  .sw-appbar-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--font-lg);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .sw-appbar-leading:empty,
+  .sw-appbar-actions:empty {
+    display: none;
+  }
+  .sw-appbar-leading:empty + .sw-appbar-title {
+    padding-left: var(--space-2);
+  }
+  /* Back: chevron plus the previous screen's name, like a navigation bar. */
+  .sw-appbar-back.win-button {
+    padding: 0 var(--space-3) 0 var(--space-1);
+    max-width: 40vw;
+  }
+  .sw-appbar-back .ds-btn-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* ── Bottom nav (tab bar) ───────────────────────────────── */
+  .sw-bottom-nav {
+    position: relative;
+    z-index: var(--z-bottom-nav);
+    display: flex;
+    flex-shrink: 0;
+    background: var(--sys-menu-bg);
+    border-top: 1px solid var(--sys-border-medium);
+    padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  }
+  .sw-bottom-nav-item {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    height: var(--sw-bottom-nav-h);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    color: var(--sys-text-muted);
+    font-size: var(--font-xs);
+    cursor: pointer;
+    user-select: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .sw-bottom-nav-item + .sw-bottom-nav-item {
+    border-left: 1px solid var(--sys-border-light);
+  }
+  .sw-bottom-nav-item:focus-visible {
+    outline: 1px dotted var(--sw-focus-ring);
+    outline-offset: -3px;
+  }
+  .sw-bottom-nav-item:active {
+    background: var(--sys-bg-active);
+  }
+  .sw-bottom-nav-item.active {
+    color: var(--sys-link);
+    background: var(--sys-bg-active);
+    box-shadow: inset 0 2px 0 var(--sys-highlight-bg);
+  }
+  .sw-bottom-nav-item:disabled {
+    opacity: var(--sw-disabled-opacity);
+    cursor: default;
+  }
+  .sw-bottom-nav-icon {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--sw-bottom-nav-icon);
+    line-height: 1;
+  }
+  .sw-bottom-nav-icon svg {
+    width: 1em;
+    height: 1em;
+  }
+  .sw-bottom-nav-text {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 500;
+  }
+  .sw-bottom-nav-badge {
+    position: absolute;
+    top: -4px;
+    left: calc(100% - 6px);
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 8px;
+    background: var(--sys-highlight-bg);
+    color: var(--sys-highlight-text);
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 16px;
+    text-align: center;
+  }
+  @media (hover: hover) {
+    .sw-bottom-nav-item:hover:not(:disabled):not(.active) {
+      background: var(--sys-hover-bg);
+      color: var(--sys-control-text);
+    }
+  }
+}

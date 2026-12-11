@@ -1,4 +1,4 @@
-// Screenshots of the built showcase in every theme × density (and one accent), for review and
+// Screenshots of the built showcase in every theme × density (and one accent, and the mobile layout), for review and
 // before/after comparison. Usage: npm run build:showcase && npm run screenshots
 import { createRequire } from "node:module";
 import { createServer } from "node:http";
@@ -28,24 +28,33 @@ const cases = [
   ["dark", "comfortable", "pink", { width: 1280, height: 900 }],
   ["light", "touch", null, { width: 390, height: 844 }],
   ["dark", "touch", null, { width: 390, height: 844 }],
+  ["light", "comfortable", null, { width: 390, height: 844 }, "mobile"],
+  ["dark", "comfortable", null, { width: 390, height: 844 }, "mobile"],
 ];
 
 await mkdir(out, { recursive: true });
 const browser = await chromium.launch();
 const errors = [];
-for (const [theme, density, accent, viewport] of cases) {
+for (const [theme, density, accent, viewport, layout = "desktop"] of cases) {
   const page = await browser.newPage({ viewport, deviceScaleFactor: 1 });
   page.on("pageerror", (e) => errors.push(`${theme}/${density}: ${e.message}`));
   page.on("console", (m) => m.type() === "error" && errors.push(`${theme}/${density}: ${m.text()}`));
-  const q = new URLSearchParams({ theme, density, ...(accent ? { accent } : { accent: "default" }) });
+  const q = new URLSearchParams({ theme, density, layout, ...(accent ? { accent } : { accent: "default" }) });
   await page.goto(base + "?" + q);
   await page.waitForTimeout(400);
-  const name = [theme, density, accent].filter(Boolean).join("-");
+  const name = [theme, layout === "mobile" ? "mobile" : density, accent].filter(Boolean).join("-");
   await page.screenshot({ path: join(out, `${name}.png`), fullPage: true });
   if (density === "touch") {
     await page.getByRole("button", { name: "Open dialog" }).click();
     await page.waitForTimeout(200);
     await page.screenshot({ path: join(out, `${name}-dialog.png`) });
+  }
+  if (layout === "mobile") {
+    await page.locator(".sc-phone").scrollIntoViewIfNeeded();
+    await page.locator(".sc-phone").screenshot({ path: join(out, `${name}-shell.png`) });
+    await page.getByRole("button", { name: "Open sheet" }).click();
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: join(out, `${name}-sheet.png`) });
   }
   await page.close();
 }

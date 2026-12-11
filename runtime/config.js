@@ -13,6 +13,13 @@ export const DEFAULT_THEMES = {
 
 export const DENSITIES = /** @type {const} */ (["compact", "comfortable", "touch"]);
 
+/** Layout preferences: "auto" follows MOBILE_QUERY, the other two are a manual override. */
+export const LAYOUTS = /** @type {const} */ (["auto", "desktop", "mobile"]);
+
+/** When the "auto" layout picks mobile: narrow windows, phones held sideways, and touch tablets up to 1024px. */
+export const MOBILE_QUERY =
+  "(max-width: 768px), (max-height: 550px) and (orientation: landscape), (pointer: coarse) and (max-width: 1024px)";
+
 /** @param {import("./config").SoulWindowOptions} [o] @returns {import("./config").ResolvedOptions} */
 export function resolveOptions(o) {
   o = o || {};
@@ -22,6 +29,9 @@ export function resolveOptions(o) {
     themes: themes,
     defaultTheme: o.defaultTheme && (o.defaultTheme === "system" || themes[o.defaultTheme]) ? o.defaultTheme : "system",
     density: o.density || "comfortable",
+    layout: o.layout && LAYOUTS.indexOf(o.layout) >= 0 ? o.layout : null,
+    mobileQuery: o.mobileQuery || MOBILE_QUERY,
+    layoutKey: o.layoutKey || "ui-mode",
     metaId: o.metaId || "sw-theme-color-meta",
     legacyClassPrefix: o.legacyClassPrefix || null,
   };

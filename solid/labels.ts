@@ -12,6 +12,11 @@ export interface SoulWindowLabels {
   expandSection: string;
   collapseSection: string;
   loading: string;
+  layout: string;
+  layoutAuto: string;
+  layoutDesktop: string;
+  layoutMobile: string;
+  back: string;
 }
 
 const [labels, setStore] = createStore<SoulWindowLabels>({
@@ -23,6 +28,11 @@ const [labels, setStore] = createStore<SoulWindowLabels>({
   expandSection: "Expand section",
   collapseSection: "Collapse section",
   loading: "Loading",
+  layout: "Layout",
+  layoutAuto: "Auto",
+  layoutDesktop: "Desktop",
+  layoutMobile: "Mobile",
+  back: "Back",
 });
 
 export function setLabels(next: Partial<SoulWindowLabels>): void {
@@ -35,7 +45,12 @@ export function label(key: keyof SoulWindowLabels): string {
   return labels[key];
 }
 
-/** True while the document is in touch density (tooltips are suppressed, sheets go full screen). */
+/**
+ * True while the document is in touch density or the mobile layout (tooltips are suppressed, sheets
+ * go full screen).
+ */
 export function isTouch(): boolean {
-  return typeof document !== "undefined" && document.documentElement.getAttribute("data-density") === "touch";
+  if (typeof document === "undefined") return false;
+  const root = document.documentElement;
+  return root.getAttribute("data-density") === "touch" || root.getAttribute("data-layout") === "mobile";
 }

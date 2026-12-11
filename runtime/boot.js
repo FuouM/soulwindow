@@ -1,5 +1,5 @@
 // SoulWindow runtime — boot.js: the synchronous pre-paint <head> script.
-// It applies the saved theme, accent and density before first paint, so there is no light flash in
+// It applies the saved theme, accent, density and layout before first paint, so there is no light flash in
 // dark mode. Use the Vite plugin (soulwindow/vite) or paste bootScript(options) into a <script> in <head>.
 import { createColorKit } from "./color-kit.js";
 import { resolveOptions } from "./config.js";
@@ -43,6 +43,12 @@ function bootMain(createKit, cfg) {
     }
     var density = cfg.density === "auto" ? (mq("(pointer: coarse)") ? "touch" : "comfortable") : cfg.density;
     if (density && density !== "comfortable") root.setAttribute("data-density", density);
+    if (cfg.layout) {
+      var pref = read(cfg.layoutKey);
+      if (pref !== "auto" && pref !== "desktop" && pref !== "mobile") pref = cfg.layout;
+      var layout = pref === "auto" ? (mq(cfg.mobileQuery) ? "mobile" : "desktop") : pref;
+      root.setAttribute("data-layout", layout);
+    }
     var accent = read("accent-color");
     if (typeof accent === "string" && accent && accent !== "default") {
       var pal = createKit().accentPalette(accent, t.family);
@@ -62,6 +68,9 @@ export function bootScript(options) {
     themes: cfg.themes,
     defaultTheme: cfg.defaultTheme,
     density: cfg.density,
+    layout: cfg.layout,
+    mobileQuery: cfg.mobileQuery,
+    layoutKey: cfg.layoutKey,
     metaId: cfg.metaId,
   };
   return "(" + bootMain.toString() + ")(" + createColorKit.toString() + "," + JSON.stringify(data) + ");";

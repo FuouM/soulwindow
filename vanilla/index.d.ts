@@ -1,3 +1,4 @@
+import type { LayoutPref, SoulWindow } from "../runtime/index";
 export type ButtonSize = "compact" | "sm" | "xs" | "icon" | "icon-sm";
 
 export function icon(name: string): HTMLElement;
@@ -68,3 +69,30 @@ export function seekBar(opts: {
   setMarks(marks: SeekBarMark[]): void;
   setDisabled(on: boolean): void;
 };
+
+/** Auto / Desktop / Mobile toggle bound to a controller. `destroy()` stops following it. */
+export function layoutSwitch(
+  sw: SoulWindow,
+  opts?: {
+    fill?: boolean;
+    iconsOnly?: boolean;
+    /** Translations: layout (the group's name), auto, desktop, mobile. */
+    labels?: { layout?: string; auto?: string; desktop?: string; mobile?: string };
+    onChange?: (pref: LayoutPref) => void;
+  },
+): HTMLDivElement & { set(value: LayoutPref): void; destroy(): void };
+export function appBar(opts: {
+  title?: string | Node;
+  onBack?: (ev: MouseEvent) => void;
+  backText?: string;
+  leading?: HTMLElement[];
+  actions?: HTMLElement[];
+  class?: string;
+}): HTMLElement & { setTitle(title: string | Node): void };
+export function bottomNav<T extends string>(opts: {
+  items: { value: T; icon: string | Node; text: string | Node; badge?: number | string; id?: string; disabled?: boolean }[];
+  value?: T | null;
+  onChange?: (value: T) => void;
+  ariaLabel?: string;
+  class?: string;
+}): HTMLElement & { set(value: T | null): void; setBadge(value: T, count?: number | string): void };
