@@ -44,9 +44,13 @@ function bootMain(createKit, cfg) {
     var density = cfg.density === "auto" ? (mq("(pointer: coarse)") ? "touch" : "comfortable") : cfg.density;
     if (density && density !== "comfortable") root.setAttribute("data-density", density);
     if (cfg.layout) {
+      var prefs = ["auto", "desktop", "mobile", "mobile-dense"];
       var pref = read(cfg.layoutKey);
-      if (pref !== "auto" && pref !== "desktop" && pref !== "mobile") pref = cfg.layout;
-      var layout = pref === "auto" ? (mq(cfg.mobileQuery) ? "mobile" : "desktop") : pref;
+      if (prefs.indexOf(pref) < 0) {
+        var old = cfg.legacyLayoutKey ? read(cfg.legacyLayoutKey) : null;
+        pref = old === "mobile" ? "mobile-dense" : old === "auto" || old === "desktop" ? old : cfg.layout;
+      }
+      var layout = pref === "auto" ? (mq(cfg.mobileQuery) ? cfg.autoMobile : "desktop") : pref;
       root.setAttribute("data-layout", layout);
     }
     var accent = read("accent-color");
@@ -70,7 +74,9 @@ export function bootScript(options) {
     density: cfg.density,
     layout: cfg.layout,
     mobileQuery: cfg.mobileQuery,
+    autoMobile: cfg.autoMobile,
     layoutKey: cfg.layoutKey,
+    legacyLayoutKey: cfg.legacyLayoutKey,
     metaId: cfg.metaId,
   };
   return "(" + bootMain.toString() + ")(" + createColorKit.toString() + "," + JSON.stringify(data) + ");";

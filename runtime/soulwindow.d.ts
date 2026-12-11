@@ -24,10 +24,11 @@ export interface SoulWindow {
   density(): Density;
   /** Not saved: the app decides density from the platform on each start. */
   setDensity(d: Density): void;
-  /** The layout on screen: "mobile" or "desktop". Always "desktop" while the layout switch is off. */
+  /** The layout on screen: "desktop", "mobile" or "mobile-dense". Always "desktop" while the layout switch is off. */
   layout(): Layout;
-  /** The saved choice: "auto" (follow the screen), "desktop" or "mobile". */
+  /** The saved choice: "auto" (follow the screen), "desktop", "mobile" or "mobile-dense". */
   layoutPref(): LayoutPref;
+  /** True in either mobile layout ("mobile" or "mobile-dense"). */
   isMobile(): boolean;
   /** Saves the choice and sets `data-layout` on <html>. Turns the layout switch on if it was off. */
   setLayout(pref: LayoutPref): void;

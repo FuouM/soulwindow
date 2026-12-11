@@ -39,11 +39,19 @@ One colour (a preset or any hex) drives primary buttons, selection, toggles, foc
 
 ![The showcase at phone width in light and dark, and a dialog shown as a full-screen sheet](docs/images/mobile.png)
 
-### Mobile layout, with a desktop / mobile switch
+### Mobile layouts, with a layout switch
 
-Touch density makes the desktop UI tappable; the **mobile layout** is a phone UI. Turn it on with `layout: "auto"` and the runtime sets `data-layout="mobile"` or `"desktop"` on `<html>`: Auto follows the screen (narrow windows, phones held sideways, touch tablets up to 1024px), and the user can force either one with the `LayoutSwitch`. The choice is saved (`<storagePrefix>ui-mode`, the key DynastyReader already uses), applied before first paint by the boot script, and kept in step across windows.
+Turn the switch on with `layout: "auto"` and the runtime sets `data-layout` on `<html>` to one of three layouts:
 
-The mobile layout keeps the WinForms chrome (flat, 1px borders, Segoe UI, group boxes) and applies Apple's Human Interface Guidelines for size and placement:
+| Layout | What it is |
+|---|---|
+| `desktop` | the desktop UI |
+| `mobile` | a phone UI: Apple HIG sizes in the WinForms look (below) |
+| `mobile-dense` | the desktop UI made tappable (touch density sizes and the touch rules in `mobile.css`): the older, denser mobile mode, for people who want more on screen |
+
+Auto follows the screen (narrow windows, phones held sideways, touch tablets up to 1024px) and picks `mobile` there, or `mobile-dense` with `autoMobile: "mobile-dense"`. The user can force any of the three with the `LayoutSwitch` (Auto / Desktop / Mobile / Mobile dense). The choice is saved (`<storagePrefix>layout`), applied before first paint by the boot script, and kept in step across windows. An older `<storagePrefix>ui-mode` setting (DynastyReader's) is read when nothing newer is saved, and its "mobile" becomes Mobile dense, since that is what it meant.
+
+The `mobile` layout keeps the WinForms chrome (flat, 1px borders, Segoe UI, group boxes) and applies Apple's Human Interface Guidelines for size and placement:
 
 - every control is at least 44px tall or wide; switches are 50 × 30
 - text one step larger (15px body, 17px titles) and 16px in inputs, so iOS does not zoom the page
@@ -59,9 +67,9 @@ export const sw = createSoulWindow({ storagePrefix: "myapp-", layout: "auto" });
 ```tsx
 import { AppBar, BottomNav, LayoutSwitch, useSoulWindow } from "soulwindow/solid";
 
-const s = useSoulWindow(sw);         // s.layout() "mobile" | "desktop", s.layoutPref() "auto" | …, s.isMobile()
+const s = useSoulWindow(sw);         // s.layout() "desktop" | "mobile" | "mobile-dense", s.layoutPref() "auto" | …, s.isMobile() (either mobile layout)
 
-<SettingsRow label="Layout"><LayoutSwitch sw={sw} /></SettingsRow>   // Auto / Desktop / Mobile
+<SettingsRow label="Layout"><LayoutSwitch sw={sw} /></SettingsRow>   // Auto / Desktop / Mobile / Mobile dense
 
 <div class="sw-app">
   <AppBar title="Library" onBack={goBack} backText="Browse" actions={<Button icon={<Icon name="search" />} title="Search" />} />
@@ -73,7 +81,7 @@ const s = useSoulWindow(sw);         // s.layout() "mobile" | "desktop", s.layou
 </div>
 ```
 
-Without Solid: `layoutSwitch(sw)`, `appBar({ … })` and `bottomNav({ … })` in `soulwindow/vanilla` build the same markup. In CSS, target the layout with `[data-layout="mobile"] …` in `@layer app`, and show a part in one layout only with `.sw-mobile-only` / `.sw-desktop-only`. Apps that leave `layout` out never get `data-layout`, so they look exactly as before.
+Without Solid: `layoutSwitch(sw)`, `appBar({ … })` and `bottomNav({ … })` in `soulwindow/vanilla` build the same markup. In CSS, target a layout with `[data-layout="mobile"] …` (or `[data-layout^="mobile"]` for both mobile layouts) in `@layer app`, and show a part on phones or desktop only with `.sw-mobile-only` / `.sw-desktop-only` (both mobile layouts count as phones). Apps that leave `layout` out never get `data-layout`, so they look exactly as before.
 
 To try it yourself: `npm install && npm run dev` opens the showcase, with switches for theme, density, layout and accent at the top.
 
@@ -149,9 +157,9 @@ sw.subscribe(() => (tl = readTokens("--tl-"), repaint()));
 | Theme | `data-theme` on `<html>` | colours only | `light`, `dark`, `high-contrast` |
 | Accent | inline custom properties from the runtime | `--sys-accent`, `--sys-primary`, highlight, focus, link, primary buttons | 10 presets or any hex |
 | Density | `data-density` on `<html>` or any container | sizes only | `compact` (DAW), none (desktop), `touch` (phones) |
-| Layout | `data-layout` on `<html>`, from the runtime (opt in with `layout: "auto"`) | phone sizes and arrangement | `desktop`, `mobile` (the user picks Auto, Desktop or Mobile) |
+| Layout | `data-layout` on `<html>`, from the runtime (opt in with `layout: "auto"`) | phone sizes and arrangement | `desktop`, `mobile`, `mobile-dense` (the user picks Auto or one of them) |
 
-They are independent: any theme with any accent at any density. The mobile layout brings its own sizes, so it also replaces touch density; a container inside it can still set `data-density="compact"`.
+They are independent: any theme with any accent at any density. The mobile layouts bring their own sizes (`mobile-dense` uses touch density's), so they also stand in for touch density; a container inside one can still set `data-density="compact"`.
 
 ### Add-on themes
 

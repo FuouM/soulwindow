@@ -3,7 +3,8 @@
  *   .sw-appbar         top bar (title, back, actions); pads for the notch / status bar
  *   .sw-app-main       the one scrolling region
  *   .sw-bottom-nav     tab bar for the top-level views; pads for the home indicator
- * They work in either layout; sizes come from tokens, so the mobile layout makes them HIG-sized.
+ * They work in every layout; sizes come from tokens, so the "mobile" layout makes them HIG-sized
+ * and "mobile-dense" keeps them compact.
  * Use .sw-mobile-only / .sw-desktop-only (utilities.css) to show the bottom nav on phones only. */
 @layer components {
   .sw-app {

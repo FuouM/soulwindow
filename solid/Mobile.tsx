@@ -1,5 +1,5 @@
 /**
- * Mobile layout pieces: LayoutSwitch (Auto / Desktop / Mobile), AppBar (`.sw-appbar`) and
+ * Mobile layout pieces: LayoutSwitch (Auto / Desktop / Mobile / Mobile dense), AppBar (`.sw-appbar`) and
  * BottomNav (`.sw-bottom-nav`). Styles are in css/layout.css and css/mobile.css; sizes follow the
  * layout, so the same markup is compact on desktop and HIG-sized on a phone.
  */
@@ -22,10 +22,13 @@ export interface LayoutSwitchProps {
   onChange?: (pref: LayoutPref) => void;
 }
 
-/** The desktop / mobile toggle: Auto follows the screen, the other two are a saved override. */
+/**
+ * The layout toggle: Auto follows the screen; Desktop, Mobile (Apple HIG sizes) and Mobile dense
+ * (the desktop UI made tappable) are saved overrides.
+ */
 export function LayoutSwitch(props: LayoutSwitchProps) {
   const s = useSoulWindow(props.sw);
-  const opt = (value: LayoutPref, icon: string, key: "layoutAuto" | "layoutDesktop" | "layoutMobile") => ({
+  const opt = (value: LayoutPref, icon: string, key: "layoutAuto" | "layoutDesktop" | "layoutMobile" | "layoutMobileDense") => ({
     value,
     id: props.id ? `${props.id}-${value}` : undefined,
     icon: <Icon name={icon} />,
@@ -42,7 +45,12 @@ export function LayoutSwitch(props: LayoutSwitchProps) {
         props.sw.setLayout(v);
         props.onChange?.(v);
       }}
-      options={[opt("auto", "display", "layoutAuto"), opt("desktop", "pc-display", "layoutDesktop"), opt("mobile", "phone", "layoutMobile")]}
+      options={[
+        opt("auto", "display", "layoutAuto"),
+        opt("desktop", "pc-display", "layoutDesktop"),
+        opt("mobile", "phone", "layoutMobile"),
+        opt("mobile-dense", "grid-3x3-gap", "layoutMobileDense"),
+      ]}
     />
   );
 }

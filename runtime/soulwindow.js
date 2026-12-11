@@ -40,11 +40,16 @@ export function createSoulWindow(options) {
   }
   function savedLayoutPref() {
     var v = storageGet(cfg.layoutKey);
-    return typeof v === "string" && LAYOUTS.indexOf(v) >= 0 ? v : cfg.layout || "auto";
+    if (typeof v === "string" && LAYOUTS.indexOf(v) >= 0) return v;
+    // The older "UI mode" setting, where "mobile" was the dense mode.
+    var old = cfg.legacyLayoutKey ? storageGet(cfg.legacyLayoutKey) : null;
+    if (old === "mobile") return "mobile-dense";
+    if (old === "auto" || old === "desktop") return old;
+    return cfg.layout || "auto";
   }
   function resolveLayout(pref) {
-    if (pref === "mobile" || pref === "desktop") return pref;
-    return mobileMatches() ? "mobile" : "desktop";
+    if (pref !== "auto") return pref;
+    return mobileMatches() ? cfg.autoMobile : "desktop";
   }
   function fallbackTheme() {
     if (cfg.defaultTheme !== "system") return cfg.defaultTheme;
@@ -249,7 +254,7 @@ export function createSoulWindow(options) {
       return state.layoutPref || "auto";
     },
     isMobile: function () {
-      return state.layout === "mobile";
+      return state.layout !== "desktop";
     },
     setLayout: function (pref) {
       if (LAYOUTS.indexOf(pref) < 0) return;

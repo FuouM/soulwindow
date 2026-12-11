@@ -239,12 +239,23 @@ function bootLayout(options, store, mobile) {
 }
 
 test("the boot script sets data-layout only when the app turns the layout switch on", () => {
+  const on = { storagePrefix: "x-", layout: "auto" };
   assert.equal(bootLayout({ storagePrefix: "x-" }, {}, true), undefined);
-  assert.equal(bootLayout({ storagePrefix: "x-", layout: "auto" }, {}, true), "mobile");
-  assert.equal(bootLayout({ storagePrefix: "x-", layout: "auto" }, {}, false), "desktop");
-  assert.equal(bootLayout({ storagePrefix: "x-", layout: "auto" }, { "x-ui-mode": JSON.stringify("desktop") }, true), "desktop");
-  assert.equal(bootLayout({ storagePrefix: "x-", layout: "auto" }, { "x-ui-mode": "mobile" }, false), "mobile", "raw (unquoted) values still read");
-  assert.equal(bootLayout({ storagePrefix: "x-", layout: "auto" }, { "x-ui-mode": JSON.stringify("tablet") }, true), "mobile", "unknown value falls back to the default");
+  assert.equal(bootLayout(on, {}, true), "mobile");
+  assert.equal(bootLayout(on, {}, false), "desktop");
+  assert.equal(bootLayout({ ...on, autoMobile: "mobile-dense" }, {}, true), "mobile-dense");
+  assert.equal(bootLayout(on, { "x-layout": JSON.stringify("desktop") }, true), "desktop");
+  assert.equal(bootLayout(on, { "x-layout": JSON.stringify("mobile-dense") }, false), "mobile-dense");
+  assert.equal(bootLayout(on, { "x-layout": JSON.stringify("tablet") }, true), "mobile", "unknown value falls back to the default");
+});
+
+test("the older UI-mode setting carries over, its mobile as mobile dense", () => {
+  const on = { storagePrefix: "x-", layout: "auto" };
+  assert.equal(bootLayout(on, { "x-ui-mode": JSON.stringify("mobile") }, false), "mobile-dense");
+  assert.equal(bootLayout(on, { "x-ui-mode": "mobile" }, false), "mobile-dense", "raw (unquoted) values still read");
+  assert.equal(bootLayout(on, { "x-ui-mode": JSON.stringify("desktop") }, true), "desktop");
+  assert.equal(bootLayout(on, { "x-ui-mode": JSON.stringify("mobile"), "x-layout": JSON.stringify("mobile") }, false), "mobile", "the new key wins");
+  assert.equal(bootLayout({ ...on, legacyLayoutKey: null }, { "x-ui-mode": JSON.stringify("mobile") }, false), "desktop");
 });
 
 /** Installs a fake window / document for createSoulWindow and returns its handles. */
@@ -306,25 +317,40 @@ test("auto layout follows the screen; a manual choice is saved and wins", () => 
     assert.equal(sw.isMobile(), true);
     sw.setLayout("desktop");
     assert.equal(page.attrs["data-layout"], "desktop");
-    assert.equal(JSON.parse(page.store["x-ui-mode"]), "desktop");
+    assert.equal(JSON.parse(page.store["x-layout"]), "desktop");
     page.setMobile(false);
     page.setMobile(true); // manual choice: the screen no longer matters
     assert.equal(sw.layout(), "desktop");
     sw.setLayout("auto");
     assert.equal(sw.layout(), "mobile");
+    sw.setLayout("mobile-dense");
+    assert.equal(page.attrs["data-layout"], "mobile-dense");
+    assert.equal(sw.isMobile(), true);
+    assert.equal(JSON.parse(page.store["x-layout"]), "mobile-dense");
     sw.setLayout("tablet");
-    assert.deepEqual(seen, ["auto:mobile", "desktop:desktop", "auto:mobile"]);
+    assert.deepEqual(seen, ["auto:mobile", "desktop:desktop", "auto:mobile", "mobile-dense:mobile-dense"]);
   } finally {
     page.cleanup();
   }
 });
 
 test("a saved layout choice is read back on the next start", () => {
-  const page = fakePage({ "x-ui-mode": JSON.stringify("mobile") });
+  const page = fakePage({ "x-layout": JSON.stringify("mobile") });
   try {
     const sw = createSoulWindow({ storagePrefix: "x-", layout: "auto" });
     assert.equal(sw.layoutPref(), "mobile");
     assert.equal(page.attrs["data-layout"], "mobile");
+  } finally {
+    page.cleanup();
+  }
+});
+
+test("the controller reads the older UI-mode setting, its mobile as mobile dense", () => {
+  const page = fakePage({ "x-ui-mode": JSON.stringify("mobile") });
+  try {
+    const sw = createSoulWindow({ storagePrefix: "x-", layout: "auto" });
+    assert.equal(sw.layoutPref(), "mobile-dense");
+    assert.equal(page.attrs["data-layout"], "mobile-dense");
   } finally {
     page.cleanup();
   }

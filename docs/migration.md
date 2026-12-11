@@ -100,16 +100,16 @@ Things the type checker does not catch. All of them show up at runtime in a dev 
 
 ## Mobile layout (SoulWindow v1.1.0)
 
-v1.1.0 adds a fourth axis, the desktop / mobile layout, so every app shares one switch instead of keeping its own. Nothing changes until an app passes `layout`.
+v1.1.0 adds a fourth axis, the layout (`desktop`, `mobile`, `mobile-dense`), so every app shares one switch instead of keeping its own. `mobile` is the new HIG-sized phone UI; `mobile-dense` is the old mobile mode (the desktop UI in touch density), kept as a choice. Nothing changes until an app passes `layout`.
 
-1. Bump to `#v1.1.0` and add `layout: "auto"` to the options given to both `soulwindow()` in `vite.config.ts` and `createSoulWindow()`. Pass `mobileQuery` if the app's idea of "phone" differs from `MOBILE_QUERY`.
+1. Bump to `#v1.1.0` and add `layout: "auto"` to the options given to both `soulwindow()` in `vite.config.ts` and `createSoulWindow()`. Pass `mobileQuery` if the app's idea of "phone" differs from `MOBILE_QUERY`, and `autoMobile: "mobile-dense"` if Auto should keep picking the dense mode on phones.
 2. Put a `LayoutSwitch` (or `layoutSwitch(sw)`) in the app's display settings.
 3. Read the layout from the controller: `useSoulWindow(sw).isMobile()` in Solid, `sw.isMobile()` plus `sw.subscribe()` elsewhere. Style phone-only rules as `[data-layout="mobile"] …` in `@layer app`.
 4. Replace app-own shell pieces with `AppBar`, `BottomNav`, `.sw-app` / `.sw-app-main`, `<Modal sheet>` and `.sw-mobile-only` / `.sw-desktop-only`, then delete the size overrides the mobile tokens now cover (44px targets, 16px inputs, larger switches).
 
 For DynastyReader:
 
-- `stores/platform.ts`: `uiMode` / `setUiMode` / `isMobile` become `s.layoutPref` / `sw.setLayout` / `s.isMobile` from the existing `sw`. The saved choice carries over, because the layout is stored under `ds-ui-mode` (`storagePrefix` + the default `layoutKey`, `ui-mode`). DR's native-device check (Android bridge, iPad UA) can go into `mobileQuery` only as far as a media query can say it; keep `sw.setLayout("mobile")` at startup on Android if that check still matters.
+- `stores/platform.ts`: `uiMode` / `setUiMode` / `isMobile` become `s.layoutPref` / `sw.setLayout` / `s.isMobile` from the existing `sw`. The saved choice carries over: with nothing under `ds-layout` yet, SoulWindow reads `ds-ui-mode`, and a saved "mobile" there becomes Mobile dense, the mode it meant. Views written for the old mobile mode should key off `[data-layout^="mobile"]` until they get a `mobile` design, so both layouts keep working. DR's native-device check (Android bridge, iPad UA) can go into `mobileQuery` only as far as a media query can say it; keep `sw.setLayout("mobile")` at startup on Android if that check still matters.
 - `App.tsx` stops writing `data-mobile` on `<html>` and `<body>`; `styles/mobile.css` moves from `#ds-root[data-mobile]` / `[data-mobile]` to `[data-layout="mobile"]`.
-- The Display settings' Auto / Desktop / Mobile segmented switch becomes `<LayoutSwitch sw={sw} />` (labels through `setLabels({ layout, layoutAuto, layoutDesktop, layoutMobile })`).
+- The Display settings' Auto / Desktop / Mobile segmented switch becomes `<LayoutSwitch sw={sw} />`, which adds Mobile dense (labels through `setLabels({ layout, layoutAuto, layoutDesktop, layoutMobile, layoutMobileDense })`).
 - `components/BottomNav.tsx` becomes `BottomNav` from `soulwindow/solid`, and the reader's controls sheet (`.ds-reader-sheet-*`) becomes `<Modal sheet>`.

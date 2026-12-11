@@ -13,8 +13,13 @@ export const DEFAULT_THEMES = {
 
 export const DENSITIES = /** @type {const} */ (["compact", "comfortable", "touch"]);
 
-/** Layout preferences: "auto" follows MOBILE_QUERY, the other two are a manual override. */
-export const LAYOUTS = /** @type {const} */ (["auto", "desktop", "mobile"]);
+/**
+ * Layout preferences: "auto" follows MOBILE_QUERY, the others are a manual override.
+ *   desktop        the desktop UI
+ *   mobile         the phone UI: Apple HIG sizes in the WinForms look
+ *   mobile-dense   the desktop UI made tappable (touch density): the older, denser mobile mode
+ */
+export const LAYOUTS = /** @type {const} */ (["auto", "desktop", "mobile", "mobile-dense"]);
 
 /** When the "auto" layout picks mobile: narrow windows, phones held sideways, and touch tablets up to 1024px. */
 export const MOBILE_QUERY =
@@ -31,7 +36,9 @@ export function resolveOptions(o) {
     density: o.density || "comfortable",
     layout: o.layout && LAYOUTS.indexOf(o.layout) >= 0 ? o.layout : null,
     mobileQuery: o.mobileQuery || MOBILE_QUERY,
-    layoutKey: o.layoutKey || "ui-mode",
+    autoMobile: o.autoMobile === "mobile-dense" ? "mobile-dense" : "mobile",
+    layoutKey: o.layoutKey || "layout",
+    legacyLayoutKey: o.legacyLayoutKey === undefined ? "ui-mode" : o.legacyLayoutKey,
     metaId: o.metaId || "sw-theme-color-meta",
     legacyClassPrefix: o.legacyClassPrefix || null,
   };

@@ -7,10 +7,11 @@ export interface SoulWindowSignals {
   accent: Accessor<string>;
   density: Accessor<Density>;
   isDark: Accessor<boolean>;
-  /** "mobile" or "desktop": what is on screen now. */
+  /** "desktop", "mobile" or "mobile-dense": what is on screen now. */
   layout: Accessor<Layout>;
-  /** "auto", "desktop" or "mobile": the saved choice. */
+  /** "auto", "desktop", "mobile" or "mobile-dense": the saved choice. */
   layoutPref: Accessor<LayoutPref>;
+  /** True in either mobile layout. */
   isMobile: Accessor<boolean>;
 }
 
@@ -36,6 +37,6 @@ export function useSoulWindow(sw: SoulWindow): SoulWindowSignals {
     isDark: () => (theme(), sw.isDark()),
     layout,
     layoutPref,
-    isMobile: () => layout() === "mobile",
+    isMobile: () => layout() !== "desktop",
   };
 }

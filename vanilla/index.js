@@ -328,7 +328,7 @@ export function seekBar(opts) {
 }
 
 /**
- * The desktop / mobile toggle bound to a controller: Auto / Desktop / Mobile. Follows changes made
+ * The layout toggle bound to a controller: Auto / Desktop / Mobile / Mobile dense. Follows changes made
  * elsewhere (another window, the app); call `destroy()` when removing it.
  */
 export function layoutSwitch(sw, opts) {
@@ -345,6 +345,7 @@ export function layoutSwitch(sw, opts) {
       { value: "auto", icon: "display", text: text("auto", "Auto"), title: labels.auto || "Auto" },
       { value: "desktop", icon: "pc-display", text: text("desktop", "Desktop"), title: labels.desktop || "Desktop" },
       { value: "mobile", icon: "phone", text: text("mobile", "Mobile"), title: labels.mobile || "Mobile" },
+      { value: "mobile-dense", icon: "grid-3x3-gap", text: text("mobileDense", "Mobile dense"), title: labels.mobileDense || "Mobile dense" },
     ],
     onChange: function (v) {
       sw.setLayout(v);

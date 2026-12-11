@@ -16,6 +16,6 @@ if (qAccent) sw.setAccent(qAccent);
 const qDensity = params.get("density");
 if (qDensity === "compact" || qDensity === "comfortable" || qDensity === "touch") sw.setDensity(qDensity);
 const qLayout = params.get("layout");
-if (qLayout === "auto" || qLayout === "desktop" || qLayout === "mobile") sw.setLayout(qLayout);
+if (qLayout === "auto" || qLayout === "desktop" || qLayout === "mobile" || qLayout === "mobile-dense") sw.setLayout(qLayout);
 
 render(() => <App sw={sw} />, document.getElementById("app")!);

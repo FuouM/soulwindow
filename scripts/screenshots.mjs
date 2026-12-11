@@ -30,6 +30,7 @@ const cases = [
   ["dark", "touch", null, { width: 390, height: 844 }],
   ["light", "comfortable", null, { width: 390, height: 844 }, "mobile"],
   ["dark", "comfortable", null, { width: 390, height: 844 }, "mobile"],
+  ["light", "comfortable", null, { width: 390, height: 844 }, "mobile-dense"],
 ];
 
 await mkdir(out, { recursive: true });
@@ -42,7 +43,7 @@ for (const [theme, density, accent, viewport, layout = "desktop"] of cases) {
   const q = new URLSearchParams({ theme, density, layout, ...(accent ? { accent } : { accent: "default" }) });
   await page.goto(base + "?" + q);
   await page.waitForTimeout(400);
-  const name = [theme, layout === "mobile" ? "mobile" : density, accent].filter(Boolean).join("-");
+  const name = [theme, layout === "desktop" ? density : layout, accent].filter(Boolean).join("-");
   await page.screenshot({ path: join(out, `${name}.png`), fullPage: true });
   if (density === "touch") {
     await page.getByRole("button", { name: "Open dialog" }).click();

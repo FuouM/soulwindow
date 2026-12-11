@@ -13,10 +13,13 @@ export interface ThemeDef {
 
 export type Density = "compact" | "comfortable" | "touch";
 
-/** What the user picked: follow the screen, or force one layout. */
-export type LayoutPref = "auto" | "desktop" | "mobile";
-/** What is on screen now (`data-layout` on <html>). */
-export type Layout = "desktop" | "mobile";
+/**
+ * What is on screen now (`data-layout` on <html>): the desktop UI, the phone UI (Apple HIG sizes),
+ * or the desktop UI made tappable ("mobile-dense", touch density: the older mobile mode).
+ */
+export type Layout = "desktop" | "mobile" | "mobile-dense";
+/** What the user picked: follow the screen ("auto"), or force one layout. */
+export type LayoutPref = "auto" | Layout;
 
 export interface SoulWindowOptions {
   /** localStorage key prefix. Default "sw-". DynastyReader passes "ds-" to keep its saved settings. */
@@ -35,8 +38,15 @@ export interface SoulWindowOptions {
   layout?: LayoutPref;
   /** Media query that makes the "auto" layout mobile. Default MOBILE_QUERY. */
   mobileQuery?: string;
-  /** Storage key (after storagePrefix) for the saved layout choice. Default "ui-mode" (DynastyReader's `ds-ui-mode`). */
+  /** Which mobile layout "auto" picks on a phone. Default "mobile". */
+  autoMobile?: "mobile" | "mobile-dense";
+  /** Storage key (after storagePrefix) for the saved layout choice. Default "layout". */
   layoutKey?: string;
+  /**
+   * Older key read when nothing is saved under `layoutKey`, where "mobile" meant the dense mode.
+   * Default "ui-mode" (DynastyReader's `ds-ui-mode`): its "mobile" becomes "mobile-dense". null: none.
+   */
+  legacyLayoutKey?: string | null;
   /** id of the <meta name="theme-color"> to update. Default "sw-theme-color-meta". */
   metaId?: string;
   /** Also toggle `<prefix><theme>` and `<prefix>dark` classes on <body> (for old selectors). Off by default. */
@@ -50,7 +60,9 @@ export interface ResolvedOptions {
   density: Density | "auto";
   layout: LayoutPref | null;
   mobileQuery: string;
+  autoMobile: "mobile" | "mobile-dense";
   layoutKey: string;
+  legacyLayoutKey: string | null;
   metaId: string;
   legacyClassPrefix: string | null;
 }

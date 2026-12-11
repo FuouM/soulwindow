@@ -16,6 +16,7 @@ export interface SoulWindowLabels {
   layoutAuto: string;
   layoutDesktop: string;
   layoutMobile: string;
+  layoutMobileDense: string;
   back: string;
 }
 
@@ -32,6 +33,7 @@ const [labels, setStore] = createStore<SoulWindowLabels>({
   layoutAuto: "Auto",
   layoutDesktop: "Desktop",
   layoutMobile: "Mobile",
+  layoutMobileDense: "Mobile dense",
   back: "Back",
 });
 
@@ -46,11 +48,11 @@ export function label(key: keyof SoulWindowLabels): string {
 }
 
 /**
- * True while the document is in touch density or the mobile layout (tooltips are suppressed, sheets
- * go full screen).
+ * True while the document is in touch density or either mobile layout (tooltips are suppressed,
+ * sheets go full screen).
  */
 export function isTouch(): boolean {
   if (typeof document === "undefined") return false;
   const root = document.documentElement;
-  return root.getAttribute("data-density") === "touch" || root.getAttribute("data-layout") === "mobile";
+  return root.getAttribute("data-density") === "touch" || (root.getAttribute("data-layout") ?? "").startsWith("mobile");
 }

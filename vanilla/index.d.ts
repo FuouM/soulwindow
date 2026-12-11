@@ -70,14 +70,14 @@ export function seekBar(opts: {
   setDisabled(on: boolean): void;
 };
 
-/** Auto / Desktop / Mobile toggle bound to a controller. `destroy()` stops following it. */
+/** Auto / Desktop / Mobile / Mobile dense toggle bound to a controller. `destroy()` stops following it. */
 export function layoutSwitch(
   sw: SoulWindow,
   opts?: {
     fill?: boolean;
     iconsOnly?: boolean;
-    /** Translations: layout (the group's name), auto, desktop, mobile. */
-    labels?: { layout?: string; auto?: string; desktop?: string; mobile?: string };
+    /** Translations: layout (the group's name), auto, desktop, mobile, mobileDense. */
+    labels?: { layout?: string; auto?: string; desktop?: string; mobile?: string; mobileDense?: string };
     onChange?: (pref: LayoutPref) => void;
   },
 ): HTMLDivElement & { set(value: LayoutPref): void; destroy(): void };

@@ -569,11 +569,12 @@ export function App(props: { sw: SoulWindow }): JSX.Element {
         </div>
 
         <GroupBox
-          title={<IconText icon={<Icon name="phone" />}>Mobile layout: app bar, bottom nav, sheet ({s.isMobile() ? "mobile" : "desktop"} now)</IconText>}
+          title={<IconText icon={<Icon name="phone" />}>Mobile layout: app bar, bottom nav, sheet ({s.layout()} now)</IconText>}
         >
           <p class="ds-muted sc-note">
             The layout switch in the toolbar sets <code>data-layout</code> on the page. Auto follows the screen. Mobile keeps the WinForms
-            chrome and applies Apple HIG sizes: 44px targets, 17px titles, 16px gutters, a tab bar and bottom sheets.
+            chrome and applies Apple HIG sizes: 44px targets, 17px titles, 16px gutters, a tab bar and bottom sheets. Mobile dense is the
+            desktop UI made tappable (touch density), for those who want more on screen.
           </p>
           <div class="sc-phone">
             <AppBar

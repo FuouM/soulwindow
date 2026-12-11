@@ -3,8 +3,8 @@
  *   data-density="compact"   DAW / NLE panels (Lyric-Sync, probable-video-editor)
  *   (no attribute)           desktop default (DynastyReader desktop, Curator)
  *   data-density="touch"     phones and tablets (DynastyReader mobile)
- * The mobile layout (data-layout="mobile", set by the runtime's layout switch) brings its own,
- * larger set below: Apple HIG sizes (44px touch targets, 17px titles, 16px gutters).
+ * The runtime's layout switch sets data-layout: "mobile-dense" takes the touch sizes, and
+ * "mobile" brings its own, larger set below: Apple HIG sizes (44px targets, 17px titles, 16px gutters).
  * Only sizes change here; colours come from themes. */
 @layer density {
   [data-density="compact"] {
@@ -24,8 +24,10 @@
   }
 
   /* Touch keeps the 24px toolbar chrome DynastyReader uses on phones, and enlarges what a thumb
-   * actually aims at: row actions, sheet close buttons, settings rows. */
-  [data-density="touch"] {
+   * actually aims at: row actions, sheet close buttons, settings rows. The "mobile-dense" layout
+   * (the desktop UI on a phone) uses these sizes. */
+  [data-density="touch"],
+  [data-layout="mobile-dense"] {
     --sw-control-h: 24px;
     --sw-icon-btn: 24px;
     --sw-row-action: 32px;
