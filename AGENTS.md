@@ -11,7 +11,7 @@ These rules apply in this repo **and** in every app that uses SoulWindow (Dynast
 - **z-index only from `--z-*`.**
 - **One layout switch.** Turn on the runtime's layout (`layout: "auto"`) and read `sw.isMobile()` / `useSoulWindow(sw).isMobile()` (true in both `mobile` and `mobile-dense`); style phones with `[data-layout^="mobile"]`, or one of the two with `[data-layout="mobile"]` / `[data-layout="mobile-dense"]`. Do not keep an app-own `data-mobile` flag, media query or saved "UI mode" beside it. Use `LayoutSwitch`, `AppBar`, `BottomNav` and `<Modal sheet>` before building your own.
 - **Use the existing primitive** before making a new one: `.win-button` (not `.daw-btn`, not `.nle-modal-btn`), `.group-box` (not cards), `.ds-modal-*` (not a custom dialog), `.ds-segmented-switch` (not a custom radio row).
-- **Missing something?** Add it here first (component + tokens + showcase entry), tag a release, then bump the app. If that is not possible right now, put it in the app's `@layer app` with a `TODO(soulwindow):` comment so it can be moved up.
+- **Missing something?** Add it here first (component + tokens + showcase entry + a page in `site/src/pages/`), tag a release, then bump the app. If that is not possible right now, put it in the app's `@layer app` with a `TODO(soulwindow):` comment so it can be moved up.
 
 ## In this repo
 

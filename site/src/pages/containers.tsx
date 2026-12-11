@@ -1,0 +1,458 @@
+import { createSignal, For } from "solid-js";
+import { Button, GroupBox, Icon, IconText, InputField, ListItem, Modal, SegmentedSwitch, SettingsRow, SettingsToggleRow, SubTabs } from "../../../solid";
+import { ClassTable, Example, P, PropsTable, type PageDef } from "../ui";
+import { regions } from "../snippet";
+import source from "./containers.tsx?raw";
+
+const code = regions(source);
+
+// #region groupbox-basic
+function GroupBoxBasic() {
+  return (
+    <GroupBox title={<IconText icon={<Icon name="folder2" />}>Library</IconText>}>
+      <p class="site-p">A bordered box with its title on the top edge, the WinForms way. SoulWindow uses these instead of cards.</p>
+    </GroupBox>
+  );
+}
+// #endregion
+
+// #region groupbox-actions
+function GroupBoxActions() {
+  const [count, setCount] = createSignal(0);
+  return (
+    <GroupBox
+      title={<IconText icon={<Icon name="download" />}>Downloads with a very long title that gets cut before the buttons</IconText>}
+      actions={
+        <>
+          <Button size="xs" text="Clear" onClick={() => setCount(0)} />
+          <Button size="xs" variant="primary" text="Add" onClick={() => setCount(count() + 1)} />
+        </>
+      }
+    >
+      <span class="ds-muted">{count()} downloads</span>
+    </GroupBox>
+  );
+}
+// #endregion
+
+// #region groupbox-collapsible
+function GroupBoxCollapsible() {
+  const [collapsed, setCollapsed] = createSignal(false);
+  return (
+    <GroupBox title="Advanced" collapsible collapsed={collapsed()} onToggle={() => setCollapsed(!collapsed())}>
+      <SettingsToggleRow label="Prefetch next chapter" checked={true} onChange={() => {}} />
+    </GroupBox>
+  );
+}
+// #endregion
+
+// #region subtabs-basic
+function SubTabsBasic() {
+  const [tab, setTab] = createSignal<"all" | "reading" | "done" | "dropped">("all");
+  const [view, setView] = createSignal<"grid" | "list">("grid");
+  return (
+    <SubTabs
+      aria-label="Shelves"
+      tabs={[
+        { id: "all", label: "All", icon: "bi-collection", count: 128 },
+        { id: "reading", label: "Reading", icon: "bi-book", count: 7 },
+        { id: "done", label: "Finished", icon: "bi-check2-all", count: 42 },
+        { id: "dropped", label: "Dropped", icon: "bi-x-circle" },
+      ]}
+      activeTab={tab()}
+      onSwitch={setTab}
+      right={
+        <SegmentedSwitch
+          aria-label="View"
+          value={view()}
+          onChange={setView}
+          options={[
+            { value: "grid", icon: <Icon name="grid" />, title: "Grid" },
+            { value: "list", icon: <Icon name="list" />, title: "List" },
+          ]}
+        />
+      }
+    />
+  );
+}
+// #endregion
+
+// #region subtabs-compact
+function SubTabsCompact() {
+  const [tab, setTab] = createSignal("history");
+  return (
+    <SubTabs
+      compact
+      tabs={[
+        { id: "history", label: "Reading history", shortLabel: "History", count: 31 },
+        { id: "bookmarks", label: "Bookmarked chapters", shortLabel: "Bookmarks", count: 4 },
+        { id: "notes", label: "Notes and highlights", shortLabel: "Notes" },
+      ]}
+      activeTab={tab()}
+      onSwitch={setTab}
+    />
+  );
+}
+// #endregion
+
+// #region listitem-basic
+function ListItemBasic() {
+  const [selected, setSelected] = createSignal(1);
+  const rows = ["Chapter 12: The rain", "Chapter 11: Paper cranes", "Chapter 10: Lanterns"];
+  return (
+    <div class="site-col">
+      <For each={rows}>
+        {(title, i) => (
+          <ListItem
+            selected={selected() === i()}
+            leading={<div class="site-cover" />}
+            title={<div class="ds-item-title">{title}</div>}
+            body={<div class="ds-item-meta">24 pages · added {i() + 2} days ago</div>}
+            actions={
+              <>
+                <Button icon={<Icon name="bookmark" />} title="Bookmark" />
+                <Button icon={<Icon name="download" />} text="Get" />
+              </>
+            }
+            onClick={() => setSelected(i())}
+          />
+        )}
+      </For>
+    </div>
+  );
+}
+// #endregion
+
+// #region listitem-states
+function ListItemStates() {
+  return (
+    <div class="site-col">
+      <ListItem
+        followed
+        followedTitle="Followed"
+        title={<div class="ds-item-title">Followed series</div>}
+        body={
+          <div class="site-row">
+            <span class="tag-pill tag-character">character</span>
+            <span class="tag-pill tag-artist">artist</span>
+            <span class="tag-pill tag-status">ongoing</span>
+          </div>
+        }
+      />
+      <ListItem read title={<div class="ds-item-title">Read chapter</div>} body={<div class="ds-item-meta">Read 2 days ago</div>} />
+      <ListItem blacklisted title={<div class="ds-item-title">Hidden by a blacklisted tag</div>} />
+    </div>
+  );
+}
+// #endregion
+
+// #region settings-rows
+function SettingsRows() {
+  const [reader, setReader] = createSignal(true);
+  const [dir, setDir] = createSignal("rtl");
+  return (
+    <>
+      <SettingsToggleRow label="Open chapters in the reader" desc="Otherwise they open in the browser." checked={reader()} onChange={setReader} />
+      <SettingsRow label="Reading direction" desc="Right to left for manga." divider>
+        <SegmentedSwitch
+          aria-label="Reading direction"
+          value={dir()}
+          onChange={setDir}
+          options={[
+            { value: "ltr", text: "LTR" },
+            { value: "rtl", text: "RTL" },
+            { value: "ttb", text: "Vertical" },
+          ]}
+        />
+      </SettingsRow>
+      <SettingsRow label="Download folder" desc="Where finished chapters are saved." divider stacked>
+        <InputField value="~/Manga" noClear />
+      </SettingsRow>
+    </>
+  );
+}
+// #endregion
+
+// #region modal-basic
+function ModalBasic() {
+  const [open, setOpen] = createSignal(false);
+  const [name, setName] = createSignal("Untitled");
+  return (
+    <>
+      <Button variant="primary" text="Rename…" onClick={() => setOpen(true)} />
+      <span class="ds-muted">Name: {name()}</span>
+      <Modal
+        open={open()}
+        title={<IconText icon={<Icon name="pencil" />}>Rename</IconText>}
+        width={380}
+        onClose={() => setOpen(false)}
+        footer={
+          <>
+            <Button text="Cancel" onClick={() => setOpen(false)} />
+            <Button variant="primary" text="OK" onClick={() => setOpen(false)} />
+          </>
+        }
+      >
+        <SettingsRow label="Name" stacked>
+          <InputField value={name()} onInput={setName} autofocus />
+        </SettingsRow>
+      </Modal>
+    </>
+  );
+}
+// #endregion
+
+// #region modal-canclose
+function ModalCanClose() {
+  const [open, setOpen] = createSignal(false);
+  const [dirty, setDirty] = createSignal(true);
+  return (
+    <>
+      <Button text="Open editor" onClick={() => setOpen(true)} />
+      <Modal
+        open={open()}
+        title="Unsaved changes"
+        width={380}
+        canClose={() => !dirty()}
+        onClose={() => setOpen(false)}
+        footer={<Button variant="primary" text="Save" onClick={() => setDirty(false)} />}
+      >
+        <SettingsToggleRow label="Has unsaved changes" desc="While on, Escape, the backdrop and × do nothing." checked={dirty()} onChange={setDirty} />
+      </Modal>
+    </>
+  );
+}
+// #endregion
+
+// #region modal-kinds
+function ModalKinds() {
+  const [kind, setKind] = createSignal<"floating" | "sheet" | null>(null);
+  return (
+    <>
+      <Button text="Floating prompt" onClick={() => setKind("floating")} />
+      <Button text="Bottom sheet" onClick={() => setKind("sheet")} />
+      <Modal
+        floating
+        open={kind() === "floating"}
+        title="Delete 3 chapters?"
+        width={320}
+        onClose={() => setKind(null)}
+        footer={
+          <>
+            <Button text="Cancel" onClick={() => setKind(null)} />
+            <Button variant="danger" text="Delete" onClick={() => setKind(null)} />
+          </>
+        }
+      >
+        <p class="site-p">Stays a small centred window on phones too.</p>
+      </Modal>
+      <Modal sheet open={kind() === "sheet"} title="Chapter 12" width={360} onClose={() => setKind(null)}>
+        <p class="site-p">On a phone this slides up from the bottom, sized to its content. Pull the header down to close it.</p>
+      </Modal>
+    </>
+  );
+}
+// #endregion
+
+export const pages: PageDef[] = [
+  {
+    id: "group-box",
+    title: "GroupBox",
+    group: "containers",
+    icon: "bounding-box",
+    summary: "The WinForms fieldset: a bordered box with the title on its top edge, optional actions and collapse.",
+    imports: `import { GroupBox, IconText, Icon } from "soulwindow/solid";`,
+    render: () => (
+      <>
+        <Example title="Group box" code={code("groupbox-basic")}>
+          <GroupBoxBasic />
+        </Example>
+        <Example title="With actions" desc="Small buttons sit on the right of the top edge. The title shrinks so it never runs under them." code={code("groupbox-actions")}>
+          <GroupBoxActions />
+        </Example>
+        <Example title="Collapsible" desc="Click the title or the chevron." code={code("groupbox-collapsible")}>
+          <GroupBoxCollapsible />
+        </Example>
+        <PropsTable
+          title="GroupBoxProps"
+          rows={[
+            ["title", "JSX.Element", "", <>Usually <code>{"<IconText icon={…}>Title</IconText>"}</code>.</>],
+            ["actions", "JSX.Element", "", "Buttons on the top edge; use size xs."],
+            ["collapsible", "boolean", "false", "Adds the chevron and makes the title clickable."],
+            ["collapsed", "boolean", "false", "Controlled by the app."],
+            ["onToggle", "() => void", "", "Title or chevron clicked."],
+            ["class / bodyClass / id", "string", "", ""],
+          ]}
+        />
+        <ClassTable
+          rows={[
+            ["group-box (.collapsed, .group-box--has-actions)", "The box."],
+            ["group-box-title, group-box-actions, group-box-body", "Its parts."],
+            ["ds-drop-active", "On the box while files are dragged over it."],
+          ]}
+        />
+      </>
+    ),
+  },
+  {
+    id: "sub-tabs",
+    title: "SubTabs",
+    group: "containers",
+    icon: "segmented-nav",
+    summary: "A row of tab buttons with counts and a slot on the right. Scrolls sideways when it does not fit.",
+    imports: `import { SubTabs } from "soulwindow/solid";`,
+    render: () => (
+      <>
+        <Example title="Tabs with counts and a right slot" code={code("subtabs-basic")}>
+          <SubTabsBasic />
+        </Example>
+        <Example title="Compact labels" desc="compact swaps in each tab's shortLabel. When the row overflows, the mouse wheel scrolls it and the mouse can drag it." code={code("subtabs-compact")}>
+          <SubTabsCompact />
+        </Example>
+        <PropsTable
+          title="SubTabsProps<T>"
+          rows={[
+            ["tabs", "SubTab<T>[]", "", "{ id, label, shortLabel?, icon? (a bi-* class), count? }"],
+            ["activeTab", "T", "", ""],
+            ["onSwitch", "(id: T) => void", "", ""],
+            ["compact", "boolean", "false", "Use shortLabel."],
+            ["right", "JSX.Element", "", "Search, view switch…"],
+            ["aria-label", "string", "", "Name of the tab list."],
+          ]}
+        />
+        <ClassTable
+          rows={[
+            ["ds-subtabs, ds-subtabs-left, ds-subtabs-right", "The row and its two sides."],
+            ["ds-subtab (.active), ds-subtab-count", 'Each tab (role="tab") and its count.'],
+          ]}
+        />
+      </>
+    ),
+  },
+  {
+    id: "list-item",
+    title: "ListItem",
+    group: "containers",
+    icon: "list-ul",
+    summary: "A list row: leading visual, title and body, actions at the end. Selected, read, followed and blacklisted states.",
+    imports: `import { ListItem } from "soulwindow/solid";`,
+    render: () => (
+      <>
+        <Example title="Rows" desc="Rows with onClick are buttons for the keyboard (Enter or Space). Clicks on the actions do not reach the row." code={code("listitem-basic")}>
+          <ListItemBasic />
+        </Example>
+        <Example title="States" code={code("listitem-states")}>
+          <ListItemStates />
+        </Example>
+        <PropsTable
+          title="ListItemProps"
+          rows={[
+            ["title / body", "JSX.Element", "", <>In the fill column; use <code>ds-item-title</code> and <code>ds-item-meta</code>.</>],
+            ["leading", "JSX.Element", "", "Cover, icon or avatar on the left."],
+            ["actions", "JSX.Element", "", "Buttons at the end. In touch layouts they become square targets."],
+            ["onClick", "() => void", "", "Makes the row a button."],
+            ["selected", "boolean", "false", ""],
+            ["read", "boolean", "false", "Dimmed, accent bar on the left."],
+            ["followed / followedTitle", "boolean / string", "", "Accent corner mark and its tooltip."],
+            ["blacklisted", "boolean", "false", ""],
+            ["class / style / fillStyle", "", "", ""],
+          ]}
+        />
+        <ClassTable
+          rows={[
+            ["ds-item (.selected, .ds-item-read, .ds-item-followed, .ds-item-blacklisted)", "The row."],
+            ["ds-fill, ds-item-actions, ds-item-corner-mark", "Its parts."],
+            ["ds-item-title, ds-item-meta", "Title and secondary line."],
+          ]}
+        />
+      </>
+    ),
+  },
+  {
+    id: "settings-row",
+    title: "SettingsRow",
+    group: "containers",
+    icon: "sliders",
+    summary: "Label and description on the left, the control on the right. SettingsToggleRow is the common case with a Switch.",
+    imports: `import { SettingsRow, SettingsToggleRow } from "soulwindow/solid";`,
+    render: () => (
+      <>
+        <Example title="Settings rows" desc="Rows stack (control under the label) in touch density and on phones." code={code("settings-rows")}>
+          <SettingsRows />
+        </Example>
+        <PropsTable
+          title="SettingsRowProps"
+          rows={[
+            ["label", "JSX.Element", "", ""],
+            ["desc", "JSX.Element", "", "Muted line under the label."],
+            ["divider", "boolean", "false", "Line above the row; leave it off the first row of a group."],
+            ["stacked", "boolean", "false", "Control on its own line under the label."],
+            ["children", "JSX.Element", "", "The control."],
+          ]}
+        />
+        <PropsTable
+          title="SettingsToggleRowProps"
+          rows={[
+            ["label / desc / divider", "", "", "As SettingsRow."],
+            ["checked", "boolean", "", ""],
+            ["onChange", "(next: boolean) => void", "", ""],
+            ["disabled / title / id", "", "", "Passed to the Switch."],
+          ]}
+        />
+        <ClassTable rows={[["ds-settings-row (.has-divider, .is-stacked)", "The row; parts are ds-settings-row-label and ds-settings-row-control."]]} />
+      </>
+    ),
+  },
+  {
+    id: "modal",
+    title: "Modal",
+    group: "containers",
+    icon: "window-stack",
+    summary: "A dialog rendered into <body>. Escape and the backdrop close it, Tab stays inside, focus returns to the opener.",
+    imports: `import { Modal } from "soulwindow/solid";`,
+    render: () => (
+      <>
+        <Example title="Dialog" code={code("modal-basic")}>
+          <div class="site-row">
+            <ModalBasic />
+          </div>
+        </Example>
+        <Example title="Guarding unsaved changes" desc="canClose returning false keeps the dialog open." code={code("modal-canclose")}>
+          <div class="site-row">
+            <ModalCanClose />
+          </div>
+        </Example>
+        <Example
+          title="Floating prompt and bottom sheet"
+          desc="On phones (touch density or a mobile layout) a dialog fills the screen. floating keeps small prompts centred; sheet slides up from the bottom instead. Switch the layout to Mobile to see the difference."
+          code={code("modal-kinds")}
+        >
+          <div class="site-row">
+            <ModalKinds />
+          </div>
+        </Example>
+        <PropsTable
+          title="ModalProps"
+          rows={[
+            ["open", "boolean", "", ""],
+            ["onClose", "() => void", "", "Escape, the backdrop or ×."],
+            ["title", "JSX.Element", "", "Header; leave out for no header."],
+            ["footer", "JSX.Element", "", "Buttons, right-aligned (full width on phones)."],
+            ["width", "number", "", "Window width in px on desktop."],
+            ["canClose", "() => boolean", "", "Return false to keep it open."],
+            ["floating", "boolean", "false", "Stay a centred window on phones."],
+            ["sheet", "boolean", "false", "Bottom sheet on phones, pull down to close; centred on desktop."],
+            ["id / class", "string", "", "On the backdrop."],
+          ]}
+        />
+        <ClassTable
+          rows={[
+            ["ds-modal-backdrop (.ds-modal--floating, .ds-modal--sheet)", "The backdrop."],
+            ["ds-modal-window, ds-modal-header, ds-modal-title, ds-modal-body, ds-modal-footer", "The window and its parts."],
+          ]}
+        />
+        <P>Use Modal for every dialog rather than a custom one, so focus, Escape and the phone sheet behave the same everywhere.</P>
+      </>
+    ),
+  },
+];
