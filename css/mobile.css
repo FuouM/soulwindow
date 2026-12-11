@@ -7,9 +7,12 @@
  *   - settings rows stack
  *   - (mobile layouts) no text inflation, no tap flash or 300ms tap delay
  * The "mobile" layout only (Apple HIG, WinForms look kept); "mobile-dense" stops at the list above:
+ *   - every button takes taps over 44px (drawn smaller, see the components block at the end)
  *   - 16px text in inputs (iOS zooms the page on anything smaller)
- *   - larger switch, list rows at least 44px tall
- *   - dialog footer buttons share the width */
+ *   - iOS-sized switch, list rows at least 44px tall with titles that wrap instead of cutting off
+ *   - group boxes with room for their header buttons
+ *   - segmented choices in settings rows wrap into a grid when they don't fit
+ *   - dialog footer buttons share the width at 44px */
 @layer mobile {
   :is([data-density="touch"], [data-layout^="mobile"]) .ds-modal-backdrop {
     padding: 0;
@@ -171,40 +174,148 @@
   [data-layout="mobile"] :is(.input-field, input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea) {
     font-size: 16px;
   }
+  [data-layout="mobile"] .ds-select {
+    padding-right: 4px;
+  }
+  [data-layout="mobile"] .input-field.has-clear {
+    padding-right: 34px;
+  }
+  [data-layout="mobile"] .input-clear-btn {
+    right: 4px;
+    width: 28px;
+    height: 28px;
+    font-size: var(--font-sm);
+  }
+  /* Small buttons read at the secondary size; everything else stays at body size. */
+  [data-layout="mobile"] :is(.ds-btn-compact, .ds-btn-sm, .ds-subtab.win-button, .ds-segmented-btn.win-button) {
+    font-size: var(--font-sm);
+  }
+  [data-layout="mobile"] .ds-segmented-btn.win-button.active {
+    font-weight: 600;
+  }
+  /* Extra-small buttons (Copy on a code block, a chip's action) are drawn at the small height. */
+  [data-layout="mobile"] .ds-btn-xs {
+    height: var(--sw-control-h-sm);
+    padding: 0 8px;
+  }
   [data-layout="mobile"] .ds-switch {
-    min-height: var(--sw-control-h);
+    min-height: 44px;
     gap: 10px;
     font-size: var(--font-md);
   }
   [data-layout="mobile"] .ds-switch-track {
-    width: 50px;
-    min-width: 50px;
-    height: 30px;
+    width: 46px;
+    min-width: 46px;
+    height: 28px;
   }
   [data-layout="mobile"] .ds-switch-thumb {
-    width: 26px;
-    height: 26px;
+    width: 22px;
+    height: 22px;
   }
   [data-layout="mobile"] .ds-switch.checked .ds-switch-thumb {
-    transform: translateX(20px);
+    transform: translateX(18px);
   }
+
+  /* Group boxes: a little more air, and header buttons that sit on the border like desktop ones
+   * instead of hanging into the content. */
+  [data-layout="mobile"] .group-box {
+    padding: 18px 12px 12px;
+    margin-top: 12px;
+  }
+  [data-layout="mobile"] .group-box-title {
+    top: -11px;
+    height: 22px;
+    line-height: 18px;
+    padding: 1px 10px;
+  }
+  [data-layout="mobile"] .group-box-actions {
+    top: -14px;
+  }
+  [data-layout="mobile"] .group-box-actions .win-button {
+    padding: 0 10px;
+  }
+
+  /* List rows: at least 44px, titles wrap to two lines instead of cutting off, meta can wrap. */
   [data-layout="mobile"] .ds-item {
     min-height: 44px;
     align-items: center;
   }
-  [data-layout="mobile"] .ds-segmented-btn,
-  [data-layout="mobile"] .ds-subtab.win-button,
-  [data-layout="mobile"] .ds-btn-compact,
-  [data-layout="mobile"] .ds-btn-sm {
-    font-size: var(--font-md);
+  [data-layout="mobile"] .ds-item .ds-item-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.3;
   }
+  [data-layout="mobile"] .ds-item .ds-item-meta {
+    margin-top: 3px;
+  }
+  [data-layout="mobile"] .ds-item-actions {
+    gap: 6px;
+  }
+
   [data-layout="mobile"] .ds-settings-row {
     min-height: 44px;
   }
+  /* Settings rows with a segmented choice: options share the width and wrap into a tidy grid
+   * when they don't fit on one line. */
+  [data-layout="mobile"] .ds-settings-row:not(:has(.ds-switch)) .ds-segmented-switch {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: var(--sw-control-h);
+    gap: 1px;
+    background: var(--sys-button-border);
+  }
+  [data-layout="mobile"] .ds-settings-row:not(:has(.ds-switch)) .ds-segmented-btn.win-button {
+    flex: 1 1 0;
+    min-width: max-content;
+    height: var(--sw-control-h);
+    background: var(--sys-button-bg);
+  }
+  [data-layout="mobile"] .ds-settings-row:not(:has(.ds-switch)) .ds-segmented-btn.win-button.active {
+    background: var(--sys-highlight-bg);
+  }
+  [data-layout="mobile"] .ds-settings-row:not(:has(.ds-switch)) .ds-segmented-btn + .ds-segmented-btn {
+    border-left: none;
+  }
+
+  /* Dialogs: 16px side margins like the rest of the screen; footers get full-width buttons drawn
+   * at 44px, like a sheet's main action. */
+  [data-layout="mobile"] .ds-modal-header {
+    padding-left: calc(16px + env(safe-area-inset-left, 0px));
+  }
+  [data-layout="mobile"] .ds-modal-body {
+    padding: 12px max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px));
+  }
   [data-layout="mobile"] .ds-modal-footer {
     gap: 8px;
+    padding-top: 8px;
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
   }
   [data-layout="mobile"] .ds-modal-footer > .win-button {
     flex: 1 1 0;
+    height: 44px;
+  }
+}
+
+/* Touch areas for the "mobile" layout. Buttons are drawn at 36px or 28px but take taps over 44px,
+ * the way iOS controls do: an invisible ::after grows past the frame up to 44px each way. It sits in
+ * the components layer, not mobile, so an app that positions a button itself (@layer app) still
+ * wins; SoulWindow's own buttons never set position or use ::after. */
+@layer components {
+  [data-layout="mobile"] .win-button {
+    position: relative;
+  }
+  [data-layout="mobile"] .win-button::after {
+    content: "";
+    position: absolute;
+    top: min(0px, calc((100% - 44px) / 2));
+    bottom: min(0px, calc((100% - 44px) / 2));
+    left: min(0px, calc((100% - 44px) / 2));
+    right: min(0px, calc((100% - 44px) / 2));
   }
 }

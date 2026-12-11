@@ -105,7 +105,7 @@ v1.1.0 adds a fourth axis, the layout (`desktop`, `mobile`, `mobile-dense`), so 
 1. Bump to `#v1.1.0` and add `layout: "auto"` to the options given to both `soulwindow()` in `vite.config.ts` and `createSoulWindow()`. Pass `mobileQuery` if the app's idea of "phone" differs from `MOBILE_QUERY`, and `autoMobile: "mobile-dense"` if Auto should keep picking the dense mode on phones.
 2. Put a `LayoutSwitch` (or `layoutSwitch(sw)`) in the app's display settings.
 3. Read the layout from the controller: `useSoulWindow(sw).isMobile()` in Solid, `sw.isMobile()` plus `sw.subscribe()` elsewhere. Style phone-only rules as `[data-layout="mobile"] …` in `@layer app`.
-4. Replace app-own shell pieces with `AppBar`, `BottomNav`, `.sw-app` / `.sw-app-main`, `<Modal sheet>` and `.sw-mobile-only` / `.sw-desktop-only`, then delete the size overrides the mobile tokens now cover (44px targets, 16px inputs, larger switches).
+4. Replace app-own shell pieces with `AppBar`, `BottomNav`, `.sw-app` / `.sw-app-main`, `<Modal sheet>` and `.sw-mobile-only` / `.sw-desktop-only`, then delete the size overrides the mobile tokens now cover (44px tap targets, 16px inputs, larger switches).
 
 For DynastyReader:
 

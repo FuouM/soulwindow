@@ -137,7 +137,7 @@ function PhoneApp() {
 const LAYOUTS: [string, string][] = [
   ["Auto", "Follows the screen: phones get Mobile, everything else Desktop. The default."],
   ["Desktop", "The dense WinForms UI at the current density."],
-  ["Mobile", "The WinForms look at Apple HIG sizes: 44px targets, 16px gutters, 17px titles, a tab bar and bottom sheets."],
+  ["Mobile", "The WinForms look at Apple HIG sizes: 44px tap targets, 16px gutters, iOS text sizes, a tab bar and bottom sheets."],
   ["Mobile dense", "The desktop UI made tappable (touch density), for people who want more on screen. The older mobile mode."],
 ];
 
