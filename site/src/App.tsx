@@ -162,6 +162,7 @@ function IndexScreen(props: { title: string; groups: GroupId[] }) {
                     }
                     title={<div class="ds-item-title">{p.id ? p.title : "Overview"}</div>}
                     body={<div class="ds-item-meta">{p.summary}</div>}
+                    actions={<Icon name="chevron-right" class="site-index-chevron" />}
                     onClick={() => go(p.id)}
                   />
                 )}

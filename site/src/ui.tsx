@@ -2,6 +2,7 @@
 import { createSignal, For, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { Button, GroupBox, Icon } from "../../solid";
+import { sw } from "./sw";
 
 export type GroupId = "start" | "foundations" | "controls" | "containers" | "feedback" | "mobile" | "pro" | "vanilla";
 
@@ -60,7 +61,8 @@ export function CodeBlock(props: { code: string; class?: string }) {
 
 /** A live example in a group box, with its own source under it (hidden with the Code button). */
 export function Example(props: { title: string; desc?: JSX.Element; code: string; children: JSX.Element }) {
-  const [showCode, setShowCode] = createSignal(true);
+  // Code starts folded on a phone, where it doubles the length of every page.
+  const [showCode, setShowCode] = createSignal(!sw.isMobile());
   return (
     <GroupBox
       class="site-example"

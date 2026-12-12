@@ -441,6 +441,47 @@
   [data-layout="mobile"] .site-summary {
     font-size: var(--sw-font-base);
   }
+  /* Index screens read as iOS grouped lists: flush rows split by hairlines, a chevron at the end. */
+  [data-layout^="mobile"] .site-index {
+    gap: var(--space-6);
+  }
+  [data-layout^="mobile"] .site-index .group-box-body {
+    gap: 0;
+    padding-left: 0;
+    padding-right: 0;
+    padding-bottom: 0;
+  }
+  [data-layout^="mobile"] .site-index-row.ds-item {
+    border: none;
+    border-top: 1px solid var(--sys-border-light);
+    border-radius: 0;
+    background: transparent;
+    padding: var(--space-3) var(--space-4);
+    gap: var(--space-4);
+    align-items: center;
+  }
+  [data-layout^="mobile"] .site-index-row.ds-item:first-child {
+    border-top: none;
+  }
+  [data-layout^="mobile"] .site-index-row .ds-item-meta {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+  [data-layout^="mobile"] .site-index-icon {
+    width: 36px;
+    height: 36px;
+    color: var(--sys-highlight-text);
+    background: var(--sys-primary);
+    border-color: transparent;
+    border-radius: var(--radius-3);
+  }
+  .site-index-chevron {
+    color: var(--sys-text-muted);
+    font-size: var(--font-sm);
+  }
   /* Swatches fill the row in even columns instead of wrapping raggedly. */
   [data-layout="mobile"] .site-swatches {
     display: grid;

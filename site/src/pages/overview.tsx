@@ -1,4 +1,7 @@
+import { createSignal } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import { GroupBox, Icon, IconText } from "../../../solid";
+import { sw } from "../sw";
 import { CodeBlock, P, PropsTable, type PageDef } from "../ui";
 
 const install = `npm install github:FuouM/soulwindow#v${__SW_VERSION__}     # or: bun add github:FuouM/soulwindow#v${__SW_VERSION__}`;
@@ -31,6 +34,21 @@ const RULES: [string, string][] = [
   ["Use the existing primitive", ".win-button, .group-box, .ds-modal-*, .ds-segmented-switch before making a new one."],
 ];
 
+/** A group box that starts collapsed on a phone, so the home page is not a wall of code. */
+function Fold(props: { icon: string; title: string; children: JSX.Element }) {
+  const [collapsed, setCollapsed] = createSignal(sw.isMobile());
+  return (
+    <GroupBox
+      title={<IconText icon={<Icon name={props.icon} />}>{props.title}</IconText>}
+      collapsible
+      collapsed={collapsed()}
+      onToggle={() => setCollapsed(!collapsed())}
+    >
+      {props.children}
+    </GroupBox>
+  );
+}
+
 export const pages: PageDef[] = [
   {
     id: "",
@@ -53,11 +71,11 @@ export const pages: PageDef[] = [
             runtime and vanilla are plain files and need no framework.
           </P>
         </GroupBox>
-        <GroupBox title={<IconText icon={<Icon name="gear-wide-connected" />}>Set up</IconText>}>
+        <Fold icon="gear-wide-connected" title="Set up">
           <CodeBlock code={viteConfig} />
           <CodeBlock code={mainTs} />
           <CodeBlock code={firstComponent} />
-        </GroupBox>
+        </Fold>
         <PropsTable
           title="createSoulWindow options (and the Vite plugin's)"
           rows={[
@@ -71,7 +89,7 @@ export const pages: PageDef[] = [
             ["layoutKey / legacyLayoutKey", "string", '"layout" / "ui-mode"', "Storage keys for the layout choice."],
           ]}
         />
-        <GroupBox title={<IconText icon={<Icon name="journal-check" />}>Rules for apps</IconText>}>
+        <Fold icon="journal-check" title="Rules for apps">
           <ul class="site-list">
             {RULES.map(([rule, why]) => (
               <li>
@@ -79,7 +97,7 @@ export const pages: PageDef[] = [
               </li>
             ))}
           </ul>
-        </GroupBox>
+        </Fold>
       </>
     ),
   },
