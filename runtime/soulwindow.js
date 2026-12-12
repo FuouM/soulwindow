@@ -32,6 +32,11 @@ export function createSoulWindow(options) {
       window.localStorage.setItem(cfg.storagePrefix + key, JSON.stringify(value));
     } catch (_) {}
   }
+  function storageRemove(key) {
+    try {
+      window.localStorage.removeItem(cfg.storagePrefix + key);
+    } catch (_) {}
+  }
   function systemDark() {
     return !!(typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
   }
@@ -87,6 +92,7 @@ export function createSoulWindow(options) {
   function emit() {
     var snap = {
       theme: state.theme,
+      themePref: followSystem ? "system" : state.theme,
       accent: state.accent,
       density: state.density,
       layout: state.layout,
@@ -197,6 +203,9 @@ export function createSoulWindow(options) {
         if (typeof th === "string" && cfg.themes[th]) {
           state.theme = th;
           followSystem = false;
+        } else {
+          followSystem = true;
+          state.theme = fallbackTheme();
         }
         state.accent = typeof ac === "string" && ac ? ac : "default";
         applyTheme();
@@ -218,11 +227,20 @@ export function createSoulWindow(options) {
     },
     themeDef: def,
     isDark: isDark,
+    themePref: function () {
+      return followSystem ? "system" : state.theme;
+    },
     setTheme: function (id) {
-      if (!cfg.themes[id]) return;
-      state.theme = id;
-      followSystem = false;
-      storageSet("theme", id);
+      if (id === "system") {
+        followSystem = true;
+        state.theme = fallbackTheme();
+        storageRemove("theme");
+      } else {
+        if (!cfg.themes[id]) return;
+        state.theme = id;
+        followSystem = false;
+        storageSet("theme", id);
+      }
       applyTheme();
       emit();
     },

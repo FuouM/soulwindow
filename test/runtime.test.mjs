@@ -334,6 +334,26 @@ test("auto layout follows the screen; a manual choice is saved and wins", () => 
   }
 });
 
+test("the theme can follow the OS again after a saved choice", () => {
+  const page = fakePage({ "x-theme": JSON.stringify("dark") });
+  window.localStorage.removeItem = (k) => delete page.store[k];
+  try {
+    const sw = createSoulWindow({ storagePrefix: "x-" });
+    assert.equal(sw.themePref(), "dark");
+    const seen = [];
+    sw.subscribe((s) => seen.push(`${s.themePref}:${s.theme}`));
+    sw.setTheme("system");
+    assert.equal(sw.themePref(), "system");
+    assert.equal(sw.theme(), "light");
+    assert.equal(page.store["x-theme"], undefined);
+    sw.setTheme("high-contrast");
+    assert.equal(JSON.parse(page.store["x-theme"]), "high-contrast");
+    assert.deepEqual(seen, ["system:light", "high-contrast:high-contrast"]);
+  } finally {
+    page.cleanup();
+  }
+});
+
 test("a saved layout choice is read back on the next start", () => {
   const page = fakePage({ "x-layout": JSON.stringify("mobile") });
   try {

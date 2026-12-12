@@ -3,6 +3,8 @@ import type { Density, Layout, LayoutPref, SoulWindowOptions, ThemeDef } from ".
 
 export interface SoulWindowState {
   theme: string;
+  /** The saved choice: a theme id, or "system" while the theme follows the OS. */
+  themePref: string;
   accent: string;
   density: Density;
   layout: Layout;
@@ -15,7 +17,9 @@ export interface SoulWindow {
   theme(): string;
   themeDef(): ThemeDef;
   isDark(): boolean;
-  /** Saves the choice; until then the theme follows the OS (when defaultTheme is "system"). */
+  /** The saved choice: a theme id, or "system" while the theme follows the OS. */
+  themePref(): string;
+  /** Saves the choice; until then the theme follows the OS (when defaultTheme is "system"). "system" clears the saved choice and follows the OS again. */
   setTheme(id: string): void;
   cycleTheme(): void;
   /** "default", a preset id ("pink", …) or a hex colour. */
