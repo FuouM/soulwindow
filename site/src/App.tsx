@@ -49,8 +49,8 @@ function ThemeSelect() {
   return (
     <Select
       aria-label="Theme"
-      value={s.theme()}
-      options={Object.entries(sw.themes).map(([id, t]) => ({ value: id, label: t.label }))}
+      value={s.themePref()}
+      options={[{ value: "system", label: "System" }, ...Object.entries(sw.themes).map(([id, t]) => ({ value: id, label: t.label }))]}
       onChange={(id) => sw.setTheme(id)}
     />
   );
@@ -116,6 +116,18 @@ function SettingsScreen() {
         </SettingsRow>
         <SettingsRow label="Layout" desc="Auto follows the screen." divider stacked>
           <LayoutSwitch sw={sw} fill />
+        </SettingsRow>
+        <SettingsRow label="Reset" desc="System theme, default accent, comfortable density, automatic layout." divider>
+          <Button
+            onClick={() => {
+              sw.setTheme("system");
+              sw.setAccent("default");
+              sw.setDensity("comfortable");
+              sw.setLayout("auto");
+            }}
+          >
+            Reset to defaults
+          </Button>
         </SettingsRow>
       </GroupBox>
       <GroupBox title={<IconText icon={<Icon name="info-circle" />}>About</IconText>}>

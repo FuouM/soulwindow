@@ -212,6 +212,14 @@
   .site-pager a.win-button {
     text-decoration: none;
     color: var(--sys-control-text);
+    min-width: 0;
+    max-width: 48%;
+  }
+  .site-pager a.win-button .ds-btn-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   /* Examples and their code. */
@@ -433,12 +441,42 @@
   [data-layout="mobile"] .site-summary {
     font-size: var(--sw-font-base);
   }
+  /* Swatches fill the row in even columns instead of wrapping raggedly. */
+  [data-layout="mobile"] .site-swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+    gap: var(--space-3);
+    width: 100%;
+    justify-items: center;
+  }
   [data-layout="mobile"] .site-swatch,
   [data-layout="mobile"] .site-color {
-    width: 32px;
-    height: 32px;
+    width: 36px;
+    height: 36px;
   }
-  [data-layout="mobile"] .site-color {
-    width: 40px;
+  /* Copy sits in its own strip above the code instead of over the first line. */
+  [data-layout^="mobile"] .site-code pre {
+    padding-right: var(--space-5);
+    padding-top: calc(var(--sw-control-h) + var(--space-3));
+  }
+  [data-layout^="mobile"] .site-code-copy.win-button {
+    top: var(--space-2);
+    right: var(--space-2);
+  }
+  /* Pager: two equal halves. */
+  [data-layout^="mobile"] .site-pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-3);
+  }
+  [data-layout^="mobile"] .site-pager .sw-grow {
+    display: none;
+  }
+  [data-layout^="mobile"] .site-pager a.win-button {
+    max-width: none;
+    justify-content: center;
+  }
+  [data-layout^="mobile"] .site-pager a.win-button:last-child {
+    grid-column: 2;
   }
 }
