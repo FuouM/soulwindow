@@ -17,6 +17,9 @@
  *   .daw-btn-ok/-warn/-err       tone modifiers on .win-button and .daw-tbtn (+ .daw-btn-ghost: no fill until hover)
  *   .daw-beat-dot(--on, --down)  square beat indicator
  *   .daw-range                   flat input[type=range] (volume, gain)
+ *   .daw-knob                    rotary knob (Knob in soulwindow/solid/pro): angle from --daw-knob-angle, value arc
+ *   .daw-meter                   level meter, vertical or --horizontal (LevelMeter): zones, peak hold, clip LED, readout
+ *   .daw-toggle                  mute / solo / record-arm / monitor square on .win-button (TrackToggle)
  *   .daw-cm-host                 CodeMirror 6 host and its autocomplete popup (.daw-cm-numbered: numbered options)
  * The seek bar markup is built by SeekBar (soulwindow/solid/pro) or seekBar() (soulwindow/vanilla).
  * Buttons, inputs, group boxes and dialogs inside editors are the normal .win-button, .input-field,
@@ -768,6 +771,275 @@
   }
   .daw-range:hover:not(:disabled)::-moz-range-thumb {
     border-color: var(--sys-border-focus);
+  }
+
+  /* ── Knob: a round raised face with a pointer, inside a value arc ──
+   *   <div class="daw-knob" role="slider" tabindex="0" style="--daw-knob-angle: 45">
+   *     <span class="daw-knob-face"><span class="daw-knob-pointer"></span></span>
+   *   </div>
+   * --daw-knob-angle is unitless degrees, -135 (min) … 135 (max), 0 straight up. The arc runs from
+   * --daw-knob-origin (same units, default -135) to the angle, so a pan knob sets the origin to 0 and fills
+   * from the centre. Size from --sw-knob-size and --sw-knob-ring (density); the app sets neither inline.
+   * The knob is drag-only on touch (touch-action: none), so put it where a vertical drag does not need to scroll. */
+  .daw-knob {
+    position: relative;
+    display: inline-block;
+    flex: none;
+    width: var(--sw-knob-size);
+    height: var(--sw-knob-size);
+    border-radius: 50%;
+    vertical-align: middle;
+    cursor: ns-resize;
+    touch-action: none;
+    user-select: none;
+    outline: none;
+  }
+  .daw-knob::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(
+      from -135deg,
+      var(--sw-knob-track) 0 calc((min(var(--daw-knob-origin, -135), var(--daw-knob-angle, -135)) + 135) * 1deg),
+      var(--sw-knob-arc) 0 calc((max(var(--daw-knob-origin, -135), var(--daw-knob-angle, -135)) + 135) * 1deg),
+      var(--sw-knob-track) 0 270deg,
+      transparent 0
+    );
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--sw-knob-ring)), black calc(100% - var(--sw-knob-ring) + 0.5px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - var(--sw-knob-ring)), black calc(100% - var(--sw-knob-ring) + 0.5px));
+  }
+  .daw-knob-face {
+    position: absolute;
+    inset: calc(var(--sw-knob-ring) + 1px);
+    border-radius: 50%;
+    background: var(--sys-button-bg);
+    border: 1px solid var(--sys-button-border);
+    box-shadow: inset 1px 1px 0 var(--sw-knob-bevel-hi), inset -1px -1px 0 var(--sw-knob-bevel-lo);
+  }
+  /* The pointer stands on the face's centre and turns about its own bottom centre. One transform holds
+   * both the centring and the turn, so nothing else may set transform on it. The lower part is left
+   * clear, so the line reads as a mark near the rim. */
+  .daw-knob-pointer {
+    position: absolute;
+    left: 50%;
+    bottom: 50%;
+    width: 2px;
+    height: 46%;
+    transform-origin: 50% 100%;
+    transform: translateX(-50%) rotate(calc(var(--daw-knob-angle, -135) * 1deg));
+    background: linear-gradient(to top, transparent 30%, var(--sw-knob-pointer) 30%);
+    pointer-events: none;
+  }
+  @media (hover: hover) {
+    .daw-knob:hover:not([aria-disabled="true"]) .daw-knob-face {
+      background: var(--sys-button-hover);
+      border-color: var(--sys-border-focus);
+    }
+  }
+  .daw-knob:is(:active, .is-dragging):not([aria-disabled="true"]) .daw-knob-face {
+    background: var(--sys-button-active);
+    border-color: var(--sys-primary-border);
+  }
+  .daw-knob:focus-visible {
+    outline: 2px solid var(--sw-focus-ring);
+    outline-offset: 1px;
+  }
+  .daw-knob[aria-disabled="true"] {
+    opacity: var(--sw-disabled-opacity);
+    cursor: default;
+  }
+  /* Mobile layout: drawn at --sw-knob-size, takes taps over 44px, like the buttons in mobile.css. */
+  [data-layout="mobile"] .daw-knob::after {
+    content: "";
+    position: absolute;
+    top: min(0px, calc((100% - 44px) / 2));
+    bottom: min(0px, calc((100% - 44px) / 2));
+    left: min(0px, calc((100% - 44px) / 2));
+    right: min(0px, calc((100% - 44px) / 2));
+  }
+
+  /* ── Level meter: a sunken rail filled to --daw-meter-level (0..1), a peak-hold line at --daw-meter-peak,
+   * a clip LED and an optional readout.
+   *   <div class="daw-meter is-warn" role="meter" style="--daw-meter-level: 0.74; --daw-meter-peak: 0.8">
+   *     <span class="daw-meter-clip"></span>                         (.is-clipped lights it)
+   *     <span class="daw-meter-rail"><span class="daw-meter-fill"></span><span class="daw-meter-peak"></span></span>
+   *     <span class="daw-meter-label">L</span> <span class="daw-meter-readout">-12.0</span>   (both optional)
+   *   </div>
+   * The fill takes the colour of the zone the level is in: none (ok), .is-warn, .is-hot or .is-clip on the meter.
+   * .daw-meter--gradient paints every zone up to the level instead, with the zone edges from
+   * --daw-meter-warn-at / --daw-meter-hot-at / --daw-meter-clip-at (0..1; defaults 0.7, 0.9, 1: -18, -6 and
+   * 0 dBFS on a -60..0 dB scale). The level is a clip of the fill, not its size, so it never lays out the page.
+   * Vertical by default, 120px tall (the app sets the height); .daw-meter--horizontal fills the width.
+   * .daw-meter-pair holds two (L / R) side by side; .daw-meter-pair--horizontal stacks two horizontal ones. */
+  .daw-meter {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    height: 120px;
+    min-width: 0;
+    vertical-align: bottom;
+    color: var(--sys-text-secondary);
+    font: var(--font-xs) / 1 var(--sw-font-ui);
+  }
+  .daw-meter-rail {
+    position: relative;
+    flex: 1 1 0;
+    min-height: 0;
+    width: var(--sw-meter-w);
+    overflow: hidden;
+    background: var(--sw-meter-well);
+    border: 1px solid;
+    border-color: var(--sys-border-dark) var(--sys-border-light) var(--sys-border-light) var(--sys-border-dark);
+    contain: layout paint;
+  }
+  .daw-meter-fill {
+    position: absolute;
+    inset: 0;
+    background-color: var(--sw-meter-ok);
+    clip-path: inset(calc((1 - clamp(0, var(--daw-meter-level, 0), 1)) * 100%) 0 0 0);
+  }
+  .daw-meter.is-warn .daw-meter-fill {
+    background-color: var(--sw-meter-warn);
+  }
+  .daw-meter.is-hot .daw-meter-fill {
+    background-color: var(--sw-meter-hot);
+  }
+  .daw-meter.is-clip .daw-meter-fill {
+    background-color: var(--sw-meter-clip);
+  }
+  /* An image over the zone colour, so it wins over .is-* without a specificity fight. */
+  .daw-meter--gradient .daw-meter-fill {
+    --daw-meter-zones: var(--sw-meter-ok) 0 calc(var(--daw-meter-warn-at, 0.7) * 100%),
+      var(--sw-meter-warn) 0 calc(var(--daw-meter-hot-at, 0.9) * 100%),
+      var(--sw-meter-hot) 0 calc(var(--daw-meter-clip-at, 1) * 100%), var(--sw-meter-clip) 0;
+    background-image: linear-gradient(to top, var(--daw-meter-zones));
+  }
+  .daw-meter-peak {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(clamp(0, var(--daw-meter-peak, 0), 1) * (100% - 2px));
+    height: 2px;
+    background: var(--sw-meter-peak);
+  }
+  .daw-meter-clip {
+    flex: none;
+    width: var(--sw-meter-w);
+    height: 5px;
+    background: var(--sw-meter-led-off);
+    border: 1px solid var(--sys-border-dark);
+  }
+  .daw-meter-clip.is-clipped {
+    background: var(--sw-meter-clip);
+    border-color: var(--sw-meter-clip);
+    box-shadow: 0 0 4px var(--sw-meter-clip-glow);
+  }
+  .daw-meter-label {
+    flex: none;
+    font-weight: 600;
+  }
+  .daw-meter-readout {
+    flex: none;
+    min-width: 4ch;
+    color: var(--sys-control-text);
+    font: var(--font-xs) / 1 var(--sw-font-mono);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .daw-meter--horizontal {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    height: auto;
+  }
+  .daw-meter--horizontal .daw-meter-rail {
+    width: auto;
+    height: var(--sw-meter-w);
+    min-width: 0;
+  }
+  .daw-meter--horizontal .daw-meter-fill {
+    clip-path: inset(0 calc((1 - clamp(0, var(--daw-meter-level, 0), 1)) * 100%) 0 0);
+  }
+  .daw-meter--horizontal.daw-meter--gradient .daw-meter-fill {
+    background-image: linear-gradient(to right, var(--daw-meter-zones));
+  }
+  .daw-meter--horizontal .daw-meter-peak {
+    top: 0;
+    bottom: 0;
+    left: calc(clamp(0, var(--daw-meter-peak, 0), 1) * (100% - 2px));
+    right: auto;
+    width: 2px;
+    height: auto;
+  }
+  .daw-meter--horizontal .daw-meter-label {
+    order: -1;
+  }
+  .daw-meter--horizontal .daw-meter-clip {
+    order: 1;
+    width: 5px;
+    height: var(--sw-meter-w);
+  }
+  .daw-meter--horizontal .daw-meter-readout {
+    order: 2;
+    min-width: 5ch;
+    text-align: right;
+  }
+  .daw-meter-pair {
+    display: inline-flex;
+    gap: 2px;
+    vertical-align: bottom;
+  }
+  .daw-meter-pair--horizontal {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Track toggles: mute / solo / record-arm / monitor squares on .win-button ──
+   *   <button class="win-button daw-toggle daw-toggle--solo" aria-pressed="true">S</button>
+   * Pressed is aria-pressed="true" (or .active); each kind brings its colours from --sw-toggle-<kind>-*.
+   * Released they are plain buttons. Square of --sw-toggle-size (density). */
+  .daw-toggle {
+    flex: none;
+    width: var(--sw-toggle-size);
+    min-width: var(--sw-toggle-size);
+    height: var(--sw-toggle-size);
+    padding: 0;
+    font: 700 var(--font-xs) / 1 var(--sw-font-ui);
+  }
+  .daw-toggle--mute {
+    --daw-toggle-bg: var(--sw-toggle-mute-bg);
+    --daw-toggle-text: var(--sw-toggle-mute-text);
+    --daw-toggle-border: var(--sw-toggle-mute-border);
+  }
+  .daw-toggle--solo {
+    --daw-toggle-bg: var(--sw-toggle-solo-bg);
+    --daw-toggle-text: var(--sw-toggle-solo-text);
+    --daw-toggle-border: var(--sw-toggle-solo-border);
+  }
+  .daw-toggle--arm {
+    --daw-toggle-bg: var(--sw-toggle-arm-bg);
+    --daw-toggle-text: var(--sw-toggle-arm-text);
+    --daw-toggle-border: var(--sw-toggle-arm-border);
+  }
+  .daw-toggle--monitor {
+    --daw-toggle-bg: var(--sw-toggle-monitor-bg);
+    --daw-toggle-text: var(--sw-toggle-monitor-text);
+    --daw-toggle-border: var(--sw-toggle-monitor-border);
+  }
+  /* `:not(:disabled)` leaves the disabled look to .win-button's own rule. A toggle with no kind takes
+   * the primary (accent) look, like .win-button.active. */
+  .daw-toggle:is(.active, [aria-pressed="true"]):not(:disabled, [aria-disabled="true"]) {
+    background-color: var(--daw-toggle-bg, var(--sys-button-primary-bg));
+    color: var(--daw-toggle-text, var(--sys-highlight-text));
+    border-color: var(--daw-toggle-border, var(--sys-button-primary-border));
+  }
+  @media (hover: hover) {
+    .daw-toggle:is(.active, [aria-pressed="true"]):not(:disabled, [aria-disabled="true"]):hover {
+      background-color: color-mix(in srgb, var(--daw-toggle-bg, var(--sys-button-primary-bg)) 82%, var(--sys-control-text));
+    }
   }
 
   /* ── CodeMirror 6 host: put the editor inside, it fills the host ──

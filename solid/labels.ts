@@ -20,6 +20,15 @@ export interface SoulWindowLabels {
   back: string;
   increase: string;
   decrease: string;
+  /** Track toggles (pro TrackToggle): the full name is the accessible name and tooltip, the short one the face. */
+  mute: string;
+  muteShort: string;
+  solo: string;
+  soloShort: string;
+  recordArm: string;
+  recordArmShort: string;
+  monitor: string;
+  monitorShort: string;
 }
 
 const [labels, setStore] = createStore<SoulWindowLabels>({
@@ -39,6 +48,14 @@ const [labels, setStore] = createStore<SoulWindowLabels>({
   back: "Back",
   increase: "Increase",
   decrease: "Decrease",
+  mute: "Mute",
+  muteShort: "M",
+  solo: "Solo",
+  soloShort: "S",
+  recordArm: "Record arm",
+  recordArmShort: "R",
+  monitor: "Input monitoring",
+  monitorShort: "I",
 });
 
 export function setLabels(next: Partial<SoulWindowLabels>): void {

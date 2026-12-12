@@ -21,6 +21,9 @@
     --sw-row-pad: 3px 6px;
     --sw-progress-h: 8px;
     --sw-checker-size: 6px;
+    --sw-knob-size: 26px;
+    --sw-meter-w: 6px;
+    --sw-toggle-size: 18px;
   }
 
   /* Touch keeps the 24px toolbar chrome DynastyReader uses on phones, and enlarges what a thumb
@@ -36,6 +39,9 @@
     --sw-row-pad: 8px 8px;
     --sw-progress-h: 12px;
     --sw-spin-btn-w: 20px;
+    --sw-knob-size: 36px;
+    --sw-meter-w: 10px;
+    --sw-toggle-size: 24px;
   }
 
   /* Mobile layout: Apple's Human Interface Guidelines in the same flat WinForms chrome.
@@ -70,5 +76,9 @@
     --sw-check-size: 20px;
     --sw-spin-w: 160px;
     --sw-spin-btn-w: 36px;
+    --sw-knob-size: 40px;      /* drawn at 40px, takes taps over 44px (daw.css) */
+    --sw-knob-ring: 4px;
+    --sw-meter-w: 10px;
+    --sw-toggle-size: 28px;    /* like the small buttons: 28px drawn, 44px touch area */
   }
 }

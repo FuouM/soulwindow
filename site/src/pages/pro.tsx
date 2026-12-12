@@ -1,11 +1,12 @@
 import { createSignal, For, onSettled } from "solid-js";
-import { Button, Icon, useSoulWindow } from "../../../solid";
-import { LcdDigits, MenuBar, SeekBar } from "../../../solid/pro";
+import type { JSX } from "@solidjs/web";
+import { Button, GroupBox, Icon, label, useSoulWindow } from "../../../solid";
+import { dbToLevel, Knob, LcdDigits, LevelMeter, MenuBar, SeekBar, TrackToggle, type TrackToggleKind } from "../../../solid/pro";
 import { Daw } from "../../../showcase/src/App";
 import "../../../showcase/src/showcase.css";
 import showcaseSource from "../../../showcase/src/App.tsx?raw";
 import { sw } from "../sw";
-import { ClassTable, Example, P, PropsTable, type PageDef } from "../ui";
+import { ClassTable, CodeBlock, DocTable, Example, P, PropsTable, type PageDef } from "../ui";
 import { regions } from "../snippet";
 import source from "./pro.tsx?raw";
 
@@ -162,6 +163,141 @@ function ToneParts() {
 }
 // #endregion
 
+// #region knob
+function KnobDemo() {
+  const [gain, setGain] = createSignal(-6);
+  const [pan, setPan] = createSignal(0);
+  const [undo, setUndo] = createSignal<string[]>([]);
+  // onCommit fires once per gesture: one undo step for a whole drag.
+  const pushUndo = (step: string) => setUndo([...undo(), step].slice(-3));
+  return (
+    <div class="site-row">
+      <Knob
+        aria-label="Gain"
+        value={gain()}
+        min={-60}
+        max={12}
+        step={0.5}
+        defaultValue={0}
+        format={(v) => `${v.toFixed(1)} dB`}
+        onChange={setGain}
+        onCommit={(v) => pushUndo(`gain ${v.toFixed(1)} dB`)}
+      />
+      <span class="ds-mono">{gain().toFixed(1)} dB</span>
+      <Knob
+        aria-label="Pan"
+        value={pan()}
+        min={-1}
+        max={1}
+        step={0.01}
+        origin={0}
+        defaultValue={0}
+        format={(v) => (v === 0 ? "Centre" : `${Math.round(Math.abs(v) * 100)}% ${v < 0 ? "left" : "right"}`)}
+        onChange={setPan}
+        onCommit={(v) => pushUndo(`pan ${v.toFixed(2)}`)}
+      />
+      <span class="ds-mono">{pan().toFixed(2)}</span>
+      <Knob aria-label="Drive" value={0.4} disabled />
+      <span class="ds-muted">Undo steps: {undo().join(", ") || "none yet"}</span>
+    </div>
+  );
+}
+// #endregion
+
+// #region level-meter
+function LevelMeterDemo() {
+  const [db, setDb] = createSignal([-Infinity, -Infinity]);
+  const [peak, setPeak] = createSignal([0, 0]);
+  const [clipped, setClipped] = createSignal(false);
+  onSettled(() => {
+    let t = 0;
+    const timer = setInterval(() => {
+      t += 0.05;
+      // A made-up signal in dBFS, with the odd spike over 0 dB.
+      const next = [0, 1].map((ch) => -18 + 8 * Math.sin(t * 1.6 + ch) + Math.random() * 4 + (Math.random() < 0.01 ? 16 : 0));
+      setDb(next);
+      // Peak hold without a timer: the line falls slowly towards the level.
+      setPeak(peak().map((p, ch) => Math.max(dbToLevel(next[ch]!), p - 0.005)));
+      if (next.some((v) => v >= 0)) setClipped(true);
+    }, 50);
+    return () => clearInterval(timer);
+  });
+  const text = (v: number) => (v > -100 ? v.toFixed(1) : "-inf");
+  return (
+    <div class="site-row">
+      <div class="daw-meter-pair" role="group" aria-label="Master level">
+        <LevelMeter level={dbToLevel(db()[0]!)} peak={peak()[0]} clipped={clipped()} label="L" readout={text(db()[0]!)} aria-label="Left" />
+        <LevelMeter level={dbToLevel(db()[1]!)} peak={peak()[1]} clipped={clipped()} label="R" readout={text(db()[1]!)} aria-label="Right" />
+      </div>
+      <LevelMeter gradient level={dbToLevel(db()[0]!)} peak={peak()[0]} label="Zones" aria-label="Left, zone gradient" />
+      <div class="site-col site-meter-col">
+        <LevelMeter orientation="horizontal" level={dbToLevel(db()[0]!)} peak={peak()[0]} clipped={clipped()} readout={text(db()[0]!)} aria-label="Left" />
+        <LevelMeter orientation="horizontal" gradient level={dbToLevel(db()[1]!)} peak={peak()[1]} clipped={clipped()} readout={text(db()[1]!)} aria-label="Right" />
+        <div class="site-row">
+          <Button size="xs" text="Reset clip" onClick={() => setClipped(false)} />
+        </div>
+      </div>
+    </div>
+  );
+}
+// #endregion
+
+// #region track-toggles
+const KINDS: TrackToggleKind[] = ["mute", "solo", "arm", "monitor"];
+
+function TrackTogglesDemo() {
+  const [state, setState] = createSignal<Record<TrackToggleKind, boolean>>({ mute: false, solo: true, arm: true, monitor: false });
+  return (
+    <div class="site-row">
+      <span class="ds-label-sm">Vocals</span>
+      <span class="site-row site-toggle-row">
+        <For each={KINDS}>
+          {(kind) => (
+            <TrackToggle
+              kind={kind}
+              pressed={state()[kind]}
+              aria-label={`${label(kind === "arm" ? "recordArm" : kind)} Vocals`}
+              onChange={(on) => setState({ ...state(), [kind]: on })}
+            />
+          )}
+        </For>
+        <TrackToggle kind="mute" pressed={false} disabled />
+      </span>
+    </div>
+  );
+}
+// #endregion
+
+/** Tokens a component reads, with what each sets. */
+function TokenTable(props: { title?: string; rows: [token: string, desc: JSX.Element][] }) {
+  return (
+    <GroupBox class="site-props" title={props.title ?? "Tokens"}>
+      <DocTable aria-label={props.title ?? "Tokens"} headers={["Token", "What it sets"]} rows={props.rows.map(([t, d]) => [<code>{t}</code>, d])} />
+    </GroupBox>
+  );
+}
+
+const KNOB_MARKUP = `<div class="daw-knob" role="slider" tabindex="0" aria-label="Gain"
+     aria-valuemin="-60" aria-valuemax="12" aria-valuenow="-6"
+     style="--daw-knob-angle: 67.5; --daw-knob-origin: -135">
+  <span class="daw-knob-face"><span class="daw-knob-pointer"></span></span>
+</div>`;
+
+const METER_MARKUP = `<div class="daw-meter is-warn" role="meter" aria-label="Left"
+     aria-valuemin="0" aria-valuemax="100" aria-valuenow="74" aria-valuetext="-15.6"
+     style="--daw-meter-level: 0.74; --daw-meter-peak: 0.81">
+  <span class="daw-meter-clip"></span>
+  <span class="daw-meter-rail">
+    <span class="daw-meter-fill"></span>
+    <span class="daw-meter-peak"></span>
+  </span>
+  <span class="daw-meter-label">L</span>
+  <span class="daw-meter-readout">-15.6</span>
+</div>`;
+
+const TOGGLE_MARKUP = `<button type="button" class="win-button daw-toggle daw-toggle--solo"
+        aria-pressed="true" aria-label="Solo" title="Solo">S</button>`;
+
 function EditorExample() {
   const s = useSoulWindow(sw);
   // Repaints the timeline canvas when the colours change.
@@ -307,6 +443,173 @@ export const pages: PageDef[] = [
             ["daw-range", "Flat input[type=range]."],
           ]}
         />
+      </>
+    ),
+  },
+  {
+    id: "knob",
+    title: "Knob",
+    group: "pro",
+    icon: "record-circle",
+    summary: "A rotary knob: drag up or down, wheel, arrow keys; a double-click resets it. Value arc from the minimum or from a centre.",
+    imports: `import "soulwindow/css/pro/daw.css";\nimport { Knob } from "soulwindow/solid/pro";`,
+    render: () => (
+      <>
+        <Example
+          title="Knobs"
+          desc="Drag up or down (hold Shift for fine steps), turn the wheel over a knob, or focus it and use the arrows, Page Up / Page Down, Home and End. Double-click puts it back to its default. The pan knob's arc starts at the centre."
+          code={code("knob")}
+        >
+          <KnobDemo />
+        </Example>
+        <PropsTable
+          title="KnobProps"
+          rows={[
+            ["value", "number", "", "min..max."],
+            ["min / max", "number", "0 / 1", ""],
+            ["step", "number", "", "Values snap to it, counted from min. Without it a drag is continuous and keys and the wheel move 1/100 of the range."],
+            ["defaultValue", "number", "min", "Where a double-click puts it."],
+            ["origin", "number", "min", "Where the arc starts; 0 for a pan knob, so it fills both ways."],
+            ["dragRange", "number", "200", "Pixels of vertical drag for the whole range. Shift makes it ten times finer."],
+            ["onChange", "(value: number) => void", "", "Every change while dragging, stepping or turning the wheel."],
+            ["onCommit", "(value: number) => void", "", "Once per gesture, with the value it ended on: pointer released, key released, wheel at rest (300 ms), double-click. For undo."],
+            ["format", "(value: number) => string", "", "aria-valuetext, e.g. \"-6.0 dB\"."],
+            ["disabled", "boolean", "false", ""],
+            ["aria-label / aria-labelledby / title / id / class", "string", "", "Name it; it is a role=\"slider\"."],
+          ]}
+        />
+        <ClassTable
+          rows={[
+            ["daw-knob", "The control (role=\"slider\"). Set --daw-knob-angle inline: unitless degrees, -135 at min to 135 at max, 0 straight up. --daw-knob-origin (same units, default -135) is where the arc starts."],
+            ["daw-knob-face", "The raised round face inside the arc."],
+            ["daw-knob-pointer", "The indicator line. It turns about the knob's centre with one transform; do not set transform on it."],
+            ["is-dragging", "On .daw-knob while dragged (the pressed look; :active works too)."],
+            ["[aria-disabled=\"true\"]", "Dimmed, no drag cursor."],
+          ]}
+        />
+        <TokenTable
+          rows={[
+            ["--sw-knob-size", "Diameter, arc included (density: 26px compact, 32px desktop, 36px touch, 40px mobile with a 44px touch area)."],
+            ["--sw-knob-ring", "Width of the value arc (3px, 4px in the mobile layout)."],
+            ["--sw-knob-arc / --sw-knob-track", "The value part of the arc (the accent) and the rest of it."],
+            ["--sw-knob-pointer", "The pointer line."],
+            ["--sw-knob-bevel-hi / --sw-knob-bevel-lo", "The light and dark edges of the raised face (flat in high contrast)."],
+          ]}
+        />
+        <P>Without Solid, write the markup and set the angle from your value: angle = -135 + 270 × (value − min) / (max − min).</P>
+        <CodeBlock code={KNOB_MARKUP} />
+      </>
+    ),
+  },
+  {
+    id: "level-meter",
+    title: "LevelMeter",
+    group: "pro",
+    icon: "bar-chart-steps",
+    summary: "Audio level meters, vertical or horizontal: colour zones, peak hold, a clip LED and a readout.",
+    imports: `import "soulwindow/css/pro/daw.css";\nimport { LevelMeter, dbToLevel } from "soulwindow/solid/pro";`,
+    render: () => (
+      <>
+        <Example
+          title="Meters"
+          desc="A stereo pair, a meter with the zone gradient and two horizontal meters, fed by a made-up signal. The clip LEDs stay lit until reset."
+          code={code("level-meter")}
+        >
+          <LevelMeterDemo />
+        </Example>
+        <P>
+          The meter only draws. The app measures the audio, keeps the peak and latches the clip, and passes positions from 0 to 1 on its own scale.{" "}
+          <code>dbToLevel(db, floorDb = -60)</code> maps dBFS linearly from the floor (0) to 0 dBFS (1); on that scale the default zones start at -18 dB
+          (warn, 0.7), -6 dB (hot, 0.9) and 0 dB (clip, 1). By default the fill has the colour of the zone the level is in; <code>gradient</code> paints
+          every zone up to the level instead.
+        </P>
+        <P>
+          Accessibility: a meter is <code>role="meter"</code> with <code>aria-valuenow</code> in percent and the readout as its value text. Screen
+          readers read it when the user reaches it and do not announce every change. Give it a name. When the same value can be read elsewhere, or for a
+          meter inside a named group that says enough, pass <code>decorative</code> to hide it (<code>aria-hidden</code>).
+        </P>
+        <PropsTable
+          title="LevelMeterProps"
+          rows={[
+            ["level", "number", "", "0..1, clamped."],
+            ["peak", "number", "", "Peak-hold line, 0..1; none when left out."],
+            ["clipped", "boolean", "false", "Lights the clip LED."],
+            ["orientation", "\"vertical\" | \"horizontal\"", "\"vertical\"", ""],
+            ["warnAt / hotAt / clipAt", "number", "0.7 / 0.9 / 1", "Zone edges, 0..1."],
+            ["gradient", "boolean", "false", "Show every zone up to the level."],
+            ["label", "string", "", "Short visible label (L, R); also the name when there is no aria-label."],
+            ["readout", "string", "", "Visible value text, also aria-valuetext."],
+            ["decorative", "boolean", "false", "aria-hidden instead of role=\"meter\"."],
+            ["aria-label / id / class", "string", "", ""],
+          ]}
+        />
+        <ClassTable
+          rows={[
+            ["daw-meter", "Vertical meter, 120px tall (set the height in your layout). Set --daw-meter-level (0..1) inline, and --daw-meter-peak for the peak line."],
+            ["daw-meter--horizontal", "Horizontal; fills the width."],
+            ["is-warn, is-hot, is-clip", "On .daw-meter: the zone the level is in, which colours the fill. None means ok."],
+            ["daw-meter--gradient", "Paints every zone up to the level; zone edges from --daw-meter-warn-at / --daw-meter-hot-at / --daw-meter-clip-at (0.7, 0.9, 1)."],
+            ["daw-meter-rail, daw-meter-fill, daw-meter-peak", "The sunken well, the fill (a clip, so it never lays out the page) and the peak-hold line."],
+            ["daw-meter-clip (.is-clipped)", "The clip LED."],
+            ["daw-meter-label, daw-meter-readout", "Label and value text (tabular figures)."],
+            ["daw-meter-pair (--horizontal)", "Two meters side by side (stacked for horizontal ones)."],
+          ]}
+        />
+        <TokenTable
+          rows={[
+            ["--sw-meter-w", "Rail thickness (density: 6px compact, 8px desktop, 10px touch and mobile)."],
+            ["--sw-meter-well", "Inside of the rail."],
+            ["--sw-meter-ok / -warn / -hot / -clip", "Zone colours, set per theme."],
+            ["--sw-meter-peak", "Peak-hold line."],
+            ["--sw-meter-led-off / --sw-meter-clip-glow", "The unlit LED and the glow of a lit one (none in high contrast)."],
+          ]}
+        />
+        <P>Without Solid, write the markup, set the custom properties and swap the zone class as the level moves:</P>
+        <CodeBlock code={METER_MARKUP} />
+      </>
+    ),
+  },
+  {
+    id: "track-toggles",
+    title: "TrackToggle",
+    group: "pro",
+    icon: "toggles",
+    summary: "Mute, solo, record-arm and input-monitoring squares for track headers and mixer strips.",
+    imports: `import "soulwindow/css/pro/daw.css";\nimport { TrackToggle } from "soulwindow/solid/pro";`,
+    render: () => (
+      <>
+        <Example title="Track toggles" desc="Click to toggle. Pressed, each kind has its own colour; the last one is disabled." code={code("track-toggles")}>
+          <TrackTogglesDemo />
+        </Example>
+        <PropsTable
+          title="TrackToggleProps"
+          rows={[
+            ["kind", "\"mute\" | \"solo\" | \"arm\" | \"monitor\"", "", "Picks the colours and the default text."],
+            ["pressed", "boolean", "", "aria-pressed."],
+            ["onChange", "(pressed: boolean, ev: MouseEvent) => void", "", "The new state; the event carries modifiers (Ctrl+click for exclusive solo)."],
+            ["label", "string", "M / S / R / I", "Text on the face. The defaults come from label(\"muteShort\") …, so setLabels() translates them."],
+            ["aria-label", "string", "Mute / Solo / Record arm / Input monitoring", "Accessible name and tooltip; name the track in a list (\"Mute Vocals\")."],
+            ["title / disabled / id / class", "", "", ""],
+          ]}
+        />
+        <ClassTable
+          rows={[
+            ["win-button daw-toggle", "A square .win-button of --sw-toggle-size with a bold letter."],
+            ["daw-toggle--mute, --solo, --arm, --monitor", "The kind."],
+            ["[aria-pressed=\"true\"] or .active", "Pressed: the kind's colours."],
+          ]}
+        />
+        <TokenTable
+          rows={[
+            ["--sw-toggle-size", "The square (density: 18px compact, 20px desktop, 24px touch, 28px mobile with a 44px touch area)."],
+            ["--sw-toggle-mute-bg / -text / -border", "Pressed mute (coral)."],
+            ["--sw-toggle-solo-bg / -text / -border", "Pressed solo (amber)."],
+            ["--sw-toggle-arm-bg / -text / -border", "Pressed record arm (red)."],
+            ["--sw-toggle-monitor-bg / -text / -border", "Pressed input monitoring (the accent)."],
+          ]}
+        />
+        <P>Without Solid:</P>
+        <CodeBlock code={TOGGLE_MARKUP} />
       </>
     ),
   },

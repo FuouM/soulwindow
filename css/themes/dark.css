@@ -162,5 +162,22 @@
     --tl-hotspot: #ff5d5d;
     --tl-overview-bg: #101216;
     --tl-overview-border: rgba(255, 255, 255, 0.7);
+    /* pro: knob, level meter, track toggles */
+    --sw-knob-bevel-hi: rgba(255, 255, 255, 0.1);
+    --sw-knob-bevel-lo: rgba(0, 0, 0, 0.45);
+    --sw-meter-ok: #3ccf6a;
+    --sw-meter-warn: #f5c542;
+    --sw-meter-hot: #ff8a3d;
+    --sw-meter-clip: #ff4d4d;
+    --sw-meter-clip-glow: rgba(255, 77, 77, 0.6);
+    --sw-toggle-mute-bg: #c4462f;
+    --sw-toggle-mute-text: #ffffff;
+    --sw-toggle-mute-border: #e06a50;
+    --sw-toggle-solo-bg: #e3b20b;
+    --sw-toggle-solo-text: #000000;
+    --sw-toggle-solo-border: #f5cf4a;
+    --sw-toggle-arm-bg: #dc2f36;
+    --sw-toggle-arm-text: #ffffff;
+    --sw-toggle-arm-border: #f0626a;
   }
 }
