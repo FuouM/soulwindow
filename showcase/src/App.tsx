@@ -1,4 +1,4 @@
-import { createEffect, createSignal, For, onCleanup, onSettled } from "solid-js";
+import { createEffect, createSignal, createStore, For, onCleanup, onSettled } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { SoulWindow } from "../../runtime/soulwindow";
 import { readTokens } from "../../runtime/index.js";
@@ -17,6 +17,7 @@ import {
   Icon,
   IconText,
   InputField,
+  label,
   LayoutSwitch,
   ListItem,
   Loading,
@@ -33,7 +34,8 @@ import {
   Switch,
   useSoulWindow,
 } from "../../solid";
-import { LcdDigits, MenuBar, SeekBar } from "../../solid/pro";
+import { dbToLevel, Knob, LcdDigits, LevelMeter, MenuBar, SeekBar, TrackToggle } from "../../solid/pro";
+import type { TrackToggleKind } from "../../solid/pro";
 
 const TOKEN_GROUPS: [string, string[]][] = [
   ["Surfaces", ["--sys-control-bg", "--sys-window-bg", "--sys-card-bg", "--sys-menu-bg", "--sys-status-bg", "--sys-hover-bg", "--sys-bg-active"]],
@@ -324,6 +326,165 @@ function EditorParts() {
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Knobs, level meters and track toggles: a small mixer fed by a made-up signal. Follows the page's density. */
+interface ShowcaseTrack {
+  name: string;
+  mute: boolean;
+  solo: boolean;
+  arm: boolean;
+  monitor: boolean;
+}
+interface ShowcaseChannel {
+  db: number;
+  peak: number;
+  held: number;
+  clipped: boolean;
+}
+const TOGGLE_KINDS: TrackToggleKind[] = ["mute", "solo", "arm", "monitor"];
+const PEAK_HOLD_TICKS = 20; // 1 s at 50 ms a tick
+
+function DawControls() {
+  const [gain, setGain] = createSignal(0);
+  const [pan, setPan] = createSignal(0);
+  const [mix, setMix] = createSignal(0.8);
+  const [committed, setCommitted] = createSignal("–");
+  const [tracks, setTracks] = createStore<ShowcaseTrack[]>([
+    { name: "Vocals", mute: false, solo: false, arm: true, monitor: false },
+    { name: "Guitar", mute: false, solo: false, arm: false, monitor: true },
+  ]);
+  // Channels: master L, master R, then one per track.
+  const [meters, setMeters] = createStore<ShowcaseChannel[]>(
+    [0, 1, 2, 3].map(() => ({ db: -Infinity, peak: 0, held: 0, clipped: false })),
+  );
+  const audible = (i: number) => {
+    const t = tracks[i]!;
+    return !t.mute && (t.solo || !tracks.some((x) => x.solo));
+  };
+  const setToggle = (i: number, kind: TrackToggleKind, on: boolean, ev: MouseEvent) =>
+    setTracks((list) => {
+      // Ctrl / Cmd + click on a solo solos that track alone.
+      if (kind === "solo" && on && (ev.ctrlKey || ev.metaKey)) list.forEach((t) => (t.solo = false));
+      list[i]![kind] = on;
+    });
+  const readout = (db: number) => (db > -100 ? db.toFixed(1) : "-inf");
+
+  onSettled(() => {
+    let t = 0;
+    const timer = setInterval(() => {
+      t += 0.05;
+      const g = gain();
+      const live = [audible(0), audible(1)];
+      setMeters((list) => {
+        list.forEach((ch, i) => {
+          const track = i < 2 ? -1 : i - 2;
+          const on = track < 0 ? live.some(Boolean) : live[track];
+          const wave = -16 + 7 * Math.sin(t * 1.7 + i) + 3 * Math.sin(t * 5.3 + 2 * i) + Math.random() * 3;
+          const spike = Math.random() < 0.01 ? 14 : 0;
+          const panGain = i === 0 ? -3 * pan() : i === 1 ? 3 * pan() : 0;
+          ch.db = on ? wave + spike + g + panGain : -Infinity;
+          const level = dbToLevel(ch.db);
+          if (level >= ch.peak || ch.held >= PEAK_HOLD_TICKS) {
+            ch.peak = Math.max(level, ch.peak - 0.02);
+            if (level >= ch.peak) ch.held = 0;
+          } else ch.held++;
+          if (ch.db >= 0) ch.clipped = true;
+        });
+      });
+    }, 50);
+    return () => clearInterval(timer);
+  });
+
+  return (
+    <div class="sc-parts">
+      <div class="sc-row sc-knobs">
+        <div class="sc-knob">
+          <Knob
+            aria-label="Gain"
+            value={gain()}
+            min={-24}
+            max={12}
+            step={0.1}
+            defaultValue={0}
+            origin={0}
+            format={(v) => `${v.toFixed(1)} dB`}
+            onChange={setGain}
+            onCommit={(v) => setCommitted(`Gain ${v.toFixed(1)} dB`)}
+          />
+          <span class="ds-label-sm">Gain</span>
+          <span class="ds-mono">{gain().toFixed(1)} dB</span>
+        </div>
+        <div class="sc-knob">
+          <Knob
+            aria-label="Pan"
+            value={pan()}
+            min={-1}
+            max={1}
+            step={0.01}
+            defaultValue={0}
+            origin={0}
+            format={(v) => (v === 0 ? "Centre" : `${Math.round(Math.abs(v) * 100)}% ${v < 0 ? "left" : "right"}`)}
+            onChange={setPan}
+            onCommit={(v) => setCommitted(`Pan ${v.toFixed(2)}`)}
+          />
+          <span class="ds-label-sm">Pan</span>
+          <span class="ds-mono">{pan() === 0 ? "C" : `${Math.round(Math.abs(pan()) * 100)}${pan() < 0 ? "L" : "R"}`}</span>
+        </div>
+        <div class="sc-knob">
+          <Knob aria-label="Mix" value={mix()} defaultValue={1} format={(v) => `${Math.round(v * 100)}%`} onChange={setMix} onCommit={(v) => setCommitted(`Mix ${Math.round(v * 100)}%`)} />
+          <span class="ds-label-sm">Mix</span>
+          <span class="ds-mono">{Math.round(mix() * 100)}%</span>
+        </div>
+        <div class="sc-knob">
+          <Knob aria-label="Drive (disabled)" value={0.3} disabled />
+          <span class="ds-label-sm">Disabled</span>
+        </div>
+        <span class="ds-muted">Drag up or down (Shift: fine), wheel, arrow keys; double-click resets. Last commit: {committed()}</span>
+      </div>
+      <div class="sc-mixer">
+        <div class="daw-meter-pair" role="group" aria-label="Master level">
+          <LevelMeter level={dbToLevel(meters[0]!.db)} peak={meters[0]!.peak} clipped={meters[0]!.clipped} label="L" readout={readout(meters[0]!.db)} aria-label="Master left" />
+          <LevelMeter level={dbToLevel(meters[1]!.db)} peak={meters[1]!.peak} clipped={meters[1]!.clipped} label="R" readout={readout(meters[1]!.db)} aria-label="Master right" />
+        </div>
+        <LevelMeter gradient level={dbToLevel(meters[0]!.db)} peak={meters[0]!.peak} clipped={meters[0]!.clipped} label="G" aria-label="Master left, zone gradient" />
+        <div class="sc-tracks">
+          <For each={[0, 1]}>
+            {(i) => (
+              <div class="sc-track">
+                <span class="sc-track-name">{tracks[i]!.name}</span>
+                <span class="sc-row sc-track-toggles">
+                  <For each={TOGGLE_KINDS}>
+                    {(kind) => (
+                      <TrackToggle
+                        kind={kind}
+                        pressed={tracks[i]![kind]}
+                        aria-label={`${label(kind === "arm" ? "recordArm" : kind)} ${tracks[i]!.name}`}
+                        onChange={(on, ev) => setToggle(i, kind, on, ev)}
+                      />
+                    )}
+                  </For>
+                </span>
+                <LevelMeter
+                  orientation="horizontal"
+                  level={dbToLevel(meters[i + 2]!.db)}
+                  peak={meters[i + 2]!.peak}
+                  clipped={meters[i + 2]!.clipped}
+                  readout={readout(meters[i + 2]!.db)}
+                  aria-label={`${tracks[i]!.name} level`}
+                />
+              </div>
+            )}
+          </For>
+          <div class="sc-row">
+            <Button size="xs" text="Reset clip" onClick={() => setMeters((list) => list.forEach((ch) => (ch.clipped = false)))} />
+            <TrackToggle kind="arm" pressed disabled aria-label="Record arm (disabled)" />
+            <span class="ds-muted">Mute silences a track, solo plays only soloed tracks; Ctrl+click a solo to solo it alone.</span>
           </div>
         </div>
       </div>
@@ -672,6 +833,10 @@ export function App(props: { sw: SoulWindow }): JSX.Element {
 
         <GroupBox title={<IconText icon={<Icon name="sliders2" />}>Pro parts: tone buttons, beat dots, range, seekBar(), CodeMirror host</IconText>}>
           <EditorParts />
+        </GroupBox>
+
+        <GroupBox title={<IconText icon={<Icon name="speaker" />}>Pro controls: knobs, level meters, track toggles (page density)</IconText>}>
+          <DawControls />
         </GroupBox>
 
         <div class="sc-grid">

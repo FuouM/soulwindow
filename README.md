@@ -24,7 +24,7 @@ One colour (a preset or any hex) drives primary buttons, selection, toggles, foc
 
 ### Editor layer (DAW / NLE)
 
-`css/pro/daw.css` adds the editor chrome Lyric-Sync and probable-video-editor share: menu bar, transport with a VFD readout, docks and tabs, a timeline frame whose canvas colours come from `--tl-*` tokens, a seek bar, a status bar, and the smaller editor parts: tone buttons (`.daw-btn-ok/-warn/-err`, `.daw-btn-ghost`), beat dots (`.daw-beat-dot`), a flat range slider (`.daw-range`) and a CodeMirror 6 host with its autocomplete popup (`.daw-cm-host`). It follows the theme and accent like everything else.
+`css/pro/daw.css` adds the editor chrome Lyric-Sync and probable-video-editor share: menu bar, transport with a VFD readout, docks and tabs, a timeline frame whose canvas colours come from `--tl-*` tokens, a seek bar, a status bar, and the smaller editor parts: tone buttons (`.daw-btn-ok/-warn/-err`, `.daw-btn-ghost`), beat dots (`.daw-beat-dot`), a flat range slider (`.daw-range`) and a CodeMirror 6 host with its autocomplete popup (`.daw-cm-host`). For mixers and track headers it has a rotary knob (`.daw-knob`), level meters with colour zones, peak hold and a clip LED (`.daw-meter`), and mute / solo / record-arm / monitor toggles on `.win-button` (`.daw-toggle`); the markup is the contract, so React apps write it by hand and Solid apps use `Knob`, `LevelMeter` and `TrackToggle`. It follows the theme and accent like everything else.
 
 ![Editor layout in the dark theme: menu bar, transport with seven-segment clock, project dock, program monitor, inspector, timeline and status bar](docs/images/editor-dark.png)
 
@@ -90,10 +90,10 @@ To try it yourself: `npm install && npm run dev` opens the showcase, with switch
 
 ```
 css/          tokens, themes, density, reset, base, components, mobile, utilities   (framework-free)
-css/pro/      daw.css: menu bar, transport, VFD readout, seek bar, docks, tabs, splitter, timeline frame, status bar, chips, tone buttons, beat dots, range, CodeMirror host
+css/pro/      daw.css: menu bar, transport, VFD readout, seek bar, docks, tabs, splitter, timeline frame, status bar, chips, tone buttons, beat dots, range, CodeMirror host, knob, level meter, track toggles
 runtime/      theme / accent / density / layout controller, pre-paint boot script, Vite plugin, readTokens(), seg7Html() / seg7Set(), isPointOver() (drag-drop hit test)
 solid/        Solid components: Button, GroupBox, InputField, FormControls (Checkbox, RadioGroup, NumericUpDown), SubTabs, Modal, ListItem, SettingsRow, Feedback (Loading, Banner, ProgressBar, DropZone …), Mobile (LayoutSwitch, AppBar, BottomNav)
-solid/pro/    MenuBar, LcdDigits, SeekBar
+solid/pro/    MenuBar, LcdDigits, SeekBar, Knob, LevelMeter (+ dbToLevel), TrackToggle
 vanilla/      DOM factories with the same markup, for apps without a framework (button, groupBox, toggle, segmented, banner, progressBar, dropZone, seekBar, layoutSwitch, appBar, bottomNav …)
 showcase/     every component in every theme and density (npm run dev)
 site/         components site: a page per component with live examples and their code (npm run site)
@@ -185,6 +185,7 @@ plus its own `:root[data-theme="windows7"] { … }` tokens and chrome CSS in `@l
 | `--ds-*` | status / danger colours | DynastyReader's names, kept for compatibility. Do not add more. |
 | `--tag-*` | tag taxonomy for `.tag-pill` | |
 | `--tl-*`, `--lcd-*` | pro: timeline canvas, VFD readout | |
+| `--sw-knob-*`, `--sw-meter-*`, `--sw-toggle-*` | pro: knob, level meter and track toggle colours and sizes | Not to be confused with `--daw-knob-angle`, `--daw-meter-level`, `--daw-meter-peak`: per-element inputs the app sets inline. |
 
 ## Cascade layers
 

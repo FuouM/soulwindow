@@ -358,6 +358,12 @@
   .site-range {
     width: 120px;
   }
+  .site-meter-col {
+    flex: 1 1 160px;
+  }
+  .site-toggle-row {
+    gap: 2px;
+  }
   /* Editor demos sit in the page instead of filling the window. */
   .daw-app.site-daw-frame {
     height: auto;

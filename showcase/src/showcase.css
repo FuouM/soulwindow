@@ -149,6 +149,47 @@
   .sc-range {
     width: 100px;
   }
+  .sc-knobs {
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .sc-knobs > .ds-muted {
+    align-self: center;
+    flex: 1 1 200px;
+  }
+  .sc-knob {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-width: 48px;
+  }
+  .sc-mixer {
+    display: flex;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .sc-tracks {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+  }
+  .sc-track {
+    display: grid;
+    grid-template-columns: 56px auto minmax(80px, 1fr);
+    align-items: center;
+    gap: 8px;
+  }
+  .sc-track-name {
+    font-weight: 600;
+  }
+  .sc-track-toggles {
+    gap: 2px;
+    flex-wrap: nowrap;
+  }
   .sc-seek-vanilla {
     display: flex;
     flex-direction: column;

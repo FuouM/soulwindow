@@ -160,5 +160,23 @@
     --tl-hotspot: #ff6b6b;
     --tl-overview-bg: #000000;
     --tl-overview-border: #ffffff;
+    /* pro: knob, level meter, track toggles (flat, white edges, black text on the bright fills) */
+    --sw-knob-bevel-hi: transparent;
+    --sw-knob-bevel-lo: transparent;
+    --sw-meter-ok: #00e060;
+    --sw-meter-warn: #ffee00;
+    --sw-meter-hot: #ff9900;
+    --sw-meter-clip: #ff3333;
+    --sw-meter-clip-glow: transparent;
+    --sw-toggle-mute-bg: #ff8866;
+    --sw-toggle-mute-text: #000000;
+    --sw-toggle-mute-border: #ffffff;
+    --sw-toggle-solo-bg: #ffdd00;
+    --sw-toggle-solo-text: #000000;
+    --sw-toggle-solo-border: #ffffff;
+    --sw-toggle-arm-bg: #ff3030;
+    --sw-toggle-arm-text: #000000;
+    --sw-toggle-arm-border: #ffffff;
+    --sw-toggle-monitor-border: #ffffff;
   }
 }

@@ -1,5 +1,11 @@
+export { Knob } from "./Knob";
+export type { KnobProps } from "./Knob";
 export { LcdDigits } from "./LcdDigits";
+export { LevelMeter, dbToLevel } from "./LevelMeter";
+export type { LevelMeterProps } from "./LevelMeter";
 export { MenuBar } from "./MenuBar";
 export type { MenuDef, MenuItemDef, MenuBarProps } from "./MenuBar";
 export { SeekBar } from "./SeekBar";
 export type { SeekBarMark, SeekBarProps } from "./SeekBar";
+export { TrackToggle } from "./TrackToggle";
+export type { TrackToggleKind, TrackToggleProps } from "./TrackToggle";

@@ -7,7 +7,9 @@
  *   --tag-*   tag taxonomy colours used by .tag-pill.
  *   --sw-*    component and density tokens introduced by SoulWindow, and the spacing and radius
  *             scales (--sw-space-0..6, --sw-radius-1..3; --space-N / --radius-N are aliases).
- *   --tl-*, --lcd-*  pro (DAW/NLE) layer: timeline canvas and VFD readout colours.
+ *   --tl-*, --lcd-*  pro (DAW/NLE) layer: timeline canvas and VFD readout colours. The pro
+ *             controls (knob, level meter, track toggles) use --sw-knob-*, --sw-meter-*, --sw-toggle-*.
+ *   --daw-*   not tokens: per-element inputs an app sets inline (--daw-knob-angle, --daw-meter-level …).
  * Themes (themes/*.css) override colours only. Density (density.css) overrides sizes only.
  */
 @layer tokens {
@@ -79,6 +81,10 @@
     --sw-check-size: 13px;     /* .sw-check / .sw-radio box, WinForms size */
     --sw-spin-w: 96px;         /* .sw-spin (NumericUpDown) default width */
     --sw-spin-btn-w: 16px;     /* .sw-spin up / down buttons */
+    --sw-knob-size: 32px;      /* .daw-knob (pro), arc ring included */
+    --sw-knob-ring: 3px;       /* .daw-knob value arc width */
+    --sw-meter-w: 8px;         /* .daw-meter rail thickness (pro) */
+    --sw-toggle-size: 20px;    /* .daw-toggle square (pro): mute / solo / arm / monitor */
 
     /* ── colours: light ─────────────────────────────────────── */
     --sys-accent: #0078d4; /* the raw accent; the runtime overrides it with the chosen colour */
@@ -259,6 +265,37 @@
     --lcd-amber: #ffb648;
     --lcd-amber-glow: rgba(255, 170, 60, 0.55);
     --lcd-amber-ghost: rgba(255, 182, 72, 0.09);
+
+    /* ── pro: knob (.daw-knob) ── */
+    --sw-knob-arc: var(--sys-highlight-bg);      /* value arc: follows the accent */
+    --sw-knob-track: var(--sys-border-dark);     /* the rest of the ring */
+    --sw-knob-pointer: var(--sys-control-text);
+    --sw-knob-bevel-hi: #ffffff;                 /* raised face: light top-left, dark bottom-right edge */
+    --sw-knob-bevel-lo: rgba(0, 0, 0, 0.18);
+
+    /* ── pro: level meter (.daw-meter). Zones: ok → warn → hot → clip. ── */
+    --sw-meter-well: var(--sys-window-bg);
+    --sw-meter-ok: #1f9d47;
+    --sw-meter-warn: #c98a00;
+    --sw-meter-hot: #e8590c;
+    --sw-meter-clip: #dc2626;
+    --sw-meter-clip-glow: rgba(220, 38, 38, 0.55);
+    --sw-meter-led-off: color-mix(in srgb, var(--sw-meter-clip) 14%, var(--sys-window-bg));
+    --sw-meter-peak: var(--sys-control-text);   /* peak-hold line */
+
+    /* ── pro: track toggles (.daw-toggle), the pressed look of each kind ── */
+    --sw-toggle-mute-bg: #f0704f;
+    --sw-toggle-mute-text: #000000;
+    --sw-toggle-mute-border: #b8462b;
+    --sw-toggle-solo-bg: #f5c518;
+    --sw-toggle-solo-text: #000000;
+    --sw-toggle-solo-border: #a88300;
+    --sw-toggle-arm-bg: #d13438;
+    --sw-toggle-arm-text: #ffffff;
+    --sw-toggle-arm-border: #8f1f22;
+    --sw-toggle-monitor-bg: var(--sys-button-primary-bg);   /* monitor follows the accent */
+    --sw-toggle-monitor-text: var(--sys-highlight-text);
+    --sw-toggle-monitor-border: var(--sys-button-primary-border);
   }
 
   /* Theme-switch guard. In the earliest layer so its !important beats every later layer.
