@@ -4,6 +4,8 @@ export { GroupBox } from "./GroupBox";
 export type { GroupBoxProps } from "./GroupBox";
 export { InputField } from "./InputField";
 export type { InputFieldProps } from "./InputField";
+export { Checkbox, RadioGroup, NumericUpDown } from "./FormControls";
+export type { CheckboxProps, RadioOption, RadioGroupProps, NumericUpDownProps } from "./FormControls";
 export { SubTabs } from "./SubTabs";
 export type { SubTab, SubTabsProps } from "./SubTabs";
 export { Modal } from "./Modal";

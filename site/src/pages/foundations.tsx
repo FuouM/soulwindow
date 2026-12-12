@@ -106,7 +106,7 @@ const SIZE_TOKENS: [string, string][] = [
   ["--sw-row-pad", "List row padding"],
 ];
 
-const SPACE_TOKENS = ["--space-1", "--space-2", "--space-3", "--space-4", "--space-5", "--space-6"];
+const SPACE_TOKENS = ["--sw-space-1", "--sw-space-2", "--sw-space-3", "--sw-space-4", "--sw-space-5", "--sw-space-6"];
 
 /** The computed value of a custom property; re-read whenever the theme, accent, density or layout changes. */
 function useTokenValue() {
@@ -246,9 +246,15 @@ export const pages: PageDef[] = [
         <Example title="Size tokens" desc="Values follow the density and the layout." code={`.my-toolbar .win-button {\n  height: var(--sw-control-h);\n}`}>
           <SizeTokens />
         </Example>
-        <Example title="Spacing" code={`.my-row {\n  display: flex;\n  gap: var(--space-3);\n}`}>
+        <Example title="Spacing" code={`.my-row {\n  display: flex;\n  gap: var(--sw-space-3);\n}`}>
           <SpaceTokens />
         </Example>
+        <P>
+          Spacing (<code>--sw-space-0</code> to <code>--sw-space-6</code>) and radii (<code>--sw-radius-1</code> to <code>--sw-radius-3</code>: 2, 3
+          and 6px) carry the <code>--sw-</code> prefix, and SoulWindow's own CSS reads only those, so a kit that defines its own{" "}
+          <code>--space-N</code> or <code>--radius-N</code> (Radix Themes does) cannot change SoulWindow components inside it. The old{" "}
+          <code>--space-N</code> and <code>--radius-N</code> names stay as aliases of the <code>--sw-</code> ones.
+        </P>
         <P>
           Canvas code reads tokens with <code>readTokens("--tl-")</code> from soulwindow/runtime. z-index values come only from the <code>--z-*</code>{" "}
           tokens, and app CSS goes in <code>@layer app</code>.

@@ -5,11 +5,13 @@
  *   - sub-tab rows scroll sideways instead of wrapping
  *   - row actions drop their text and become square touch targets
  *   - settings rows stack
+ *   - check boxes and radio buttons take a row at least --sw-row-action tall
  *   - (mobile layouts) no text inflation, no tap flash or 300ms tap delay
  * The "mobile" layout only (Apple HIG, WinForms look kept); "mobile-dense" stops at the list above:
  *   - every button takes taps over 44px (drawn smaller, see the components block at the end)
  *   - 16px text in inputs (iOS zooms the page on anything smaller)
- *   - iOS-sized switch, list rows at least 44px tall with titles that wrap instead of cutting off
+ *   - iOS-sized switch, check boxes and radio buttons drawn at 20px in 44px rows, NumericUpDown
+ *     buttons side by side at 36px, list rows at least 44px tall with titles that wrap instead of cutting off
  *   - group boxes with room for their header buttons
  *   - segmented choices in settings rows wrap into a grid when they don't fit
  *   - dialog footer buttons share the width at 44px */
@@ -52,7 +54,7 @@
   :is([data-density="touch"], [data-layout^="mobile"]) .ds-modal--floating .ds-modal-window {
     height: auto;
     border: 1px solid var(--sys-border-dark);
-    border-radius: var(--radius-2);
+    border-radius: var(--sw-radius-2);
   }
 
   :is([data-density="touch"], [data-layout^="mobile"]) .ds-subtabs {
@@ -107,6 +109,17 @@
     padding: 0 6px;
   }
 
+  /* Check boxes and radio buttons: the label is the touch target, so it gets the row height. */
+  :is([data-density="touch"], [data-layout^="mobile"]) :is(.sw-check, .sw-radio) {
+    min-height: var(--sw-row-action);
+  }
+  :is([data-density="touch"], [data-layout^="mobile"]) .sw-radio-group {
+    gap: 0;
+  }
+  :is([data-density="touch"], [data-layout^="mobile"]) .sw-radio-group--row {
+    column-gap: var(--sw-space-6);
+  }
+
   /* Hover colours stick after a tap on touch screens; only show them for real pointers. */
   @media (hover: none) {
     :is([data-density="touch"], [data-layout^="mobile"]) .ds-item[role="button"]:hover {
@@ -124,7 +137,7 @@
     height: auto;
     max-height: calc(100dvh - var(--sw-appbar-h) - env(safe-area-inset-top, 0px));
     border-top: 1px solid var(--sys-border-dark);
-    border-radius: var(--radius-3) var(--radius-3) 0 0;
+    border-radius: var(--sw-radius-3) var(--sw-radius-3) 0 0;
     animation: sw-sheet-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
     transition: transform 0.18s ease; /* snaps back after a short pull */
   }
@@ -166,7 +179,7 @@
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
   }
-  [data-layout^="mobile"] :is(button, [role="button"], a, select, .win-button, .ds-switch) {
+  [data-layout^="mobile"] :is(button, [role="button"], a, select, .win-button, .ds-switch, .sw-check, .sw-radio) {
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
   }
@@ -214,6 +227,40 @@
   }
   [data-layout="mobile"] .ds-switch.checked .ds-switch-thumb {
     transform: translateX(18px);
+  }
+  /* Check boxes and radio buttons: the box is drawn at 20px (density.css) in a 44px row, like the
+   * switch; the mark scales with the box. */
+  [data-layout="mobile"] :is(.sw-check, .sw-radio) {
+    min-height: 44px;
+    gap: 10px;
+    font-size: var(--font-md);
+  }
+  [data-layout="mobile"] .sw-check-input:checked::before {
+    border-width: 0 2.5px 2.5px 0;
+  }
+  /* NumericUpDown: the up / down buttons sit side by side at the right as 36px squares (each takes
+   * taps over 44px, see the end of this file), with larger triangles. */
+  [data-layout="mobile"] .sw-spin-btns {
+    flex-direction: row;
+    width: auto;
+  }
+  [data-layout="mobile"] .sw-spin-btn {
+    flex: 0 0 var(--sw-spin-btn-w);
+    width: var(--sw-spin-btn-w);
+  }
+  [data-layout="mobile"] .sw-spin-btn + .sw-spin-btn {
+    border-top: none;
+    border-left: 1px solid var(--sys-button-border);
+  }
+  [data-layout="mobile"] .sw-spin-btn::before {
+    border-left-width: 6px;
+    border-right-width: 6px;
+  }
+  [data-layout="mobile"] .sw-spin-up::before {
+    border-bottom-width: 7px;
+  }
+  [data-layout="mobile"] .sw-spin-down::before {
+    border-top-width: 7px;
   }
 
   /* Group boxes: a little more air, and header buttons that sit on the border like desktop ones
@@ -335,5 +382,17 @@
     bottom: min(0px, calc((100% - 44px) / 2));
     left: min(0px, calc((100% - 44px) / 2));
     right: min(0px, calc((100% - 44px) / 2));
+  }
+  /* NumericUpDown buttons sit side by side, so their touch areas grow up and down only. */
+  [data-layout="mobile"] .sw-spin-btn {
+    position: relative;
+  }
+  [data-layout="mobile"] .sw-spin-btn::after {
+    content: "";
+    position: absolute;
+    top: min(0px, calc((100% - 44px) / 2));
+    bottom: min(0px, calc((100% - 44px) / 2));
+    left: 0;
+    right: 0;
   }
 }

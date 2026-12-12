@@ -128,6 +128,7 @@
     --sw-groupbox-title-bg: var(--sys-control-bg);
     --sw-groupbox-title-border: var(--sys-border-dark);
     --sw-groupbox-title-text: var(--sys-control-text);
+    --sw-check-border: #7a7a7a; /* the button border (#444) is too faint around a 13px box */
     --sw-ghost-hover-bg: rgba(255, 255, 255, 0.16);
     --sw-ghost-hover-border: rgba(255, 255, 255, 0.32);
     --sw-ghost-active-bg: rgba(255, 255, 255, 0.25);

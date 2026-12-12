@@ -33,11 +33,11 @@
     z-index: var(--z-topbar);
     display: flex;
     align-items: center;
-    gap: var(--space-2);
+    gap: var(--sw-space-2);
     flex-shrink: 0;
     height: calc(var(--sw-appbar-h) + env(safe-area-inset-top, 0px));
-    padding: env(safe-area-inset-top, 0px) max(var(--space-2), env(safe-area-inset-right, 0px)) 0
-      max(var(--space-2), env(safe-area-inset-left, 0px));
+    padding: env(safe-area-inset-top, 0px) max(var(--sw-space-2), env(safe-area-inset-right, 0px)) 0
+      max(var(--sw-space-2), env(safe-area-inset-left, 0px));
     background: var(--sys-menu-bg);
     border-bottom: 1px solid var(--sys-border-medium);
     color: var(--sys-control-text);
@@ -46,7 +46,7 @@
   .sw-appbar-actions {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-1);
+    gap: var(--sw-space-1);
     flex-shrink: 0;
   }
   .sw-appbar-actions {
@@ -67,11 +67,11 @@
     display: none;
   }
   .sw-appbar-leading:empty + .sw-appbar-title {
-    padding-left: var(--space-2);
+    padding-left: var(--sw-space-2);
   }
   /* Back: chevron plus the previous screen's name, like a navigation bar. */
   .sw-appbar-back.win-button {
-    padding: 0 var(--space-3) 0 var(--space-1);
+    padding: 0 var(--sw-space-3) 0 var(--sw-space-1);
     max-width: 40vw;
   }
   .sw-appbar-back .ds-btn-text {
