@@ -76,6 +76,9 @@
     --sw-bottom-nav-h: 44px;   /* .sw-bottom-nav items, without the safe area */
     --sw-bottom-nav-icon: 16px;
     --sw-gutter: 8px;          /* side margin of .sw-app-main content */
+    --sw-check-size: 13px;     /* .sw-check / .sw-radio box, WinForms size */
+    --sw-spin-w: 96px;         /* .sw-spin (NumericUpDown) default width */
+    --sw-spin-btn-w: 16px;     /* .sw-spin up / down buttons */
 
     /* ── colours: light ─────────────────────────────────────── */
     --sys-accent: #0078d4; /* the raw accent; the runtime overrides it with the chosen colour */
@@ -216,6 +219,7 @@
     --sw-count-active-bg: rgba(255, 255, 255, 0.22);
     --sw-focus-ring: var(--sys-border-focus);
     --sw-disabled-opacity: 0.45;
+    --sw-check-border: var(--sys-button-border);   /* .sw-check / .sw-radio box edge */
     --sw-checker-a: #ffffff;   /* .sw-checker: transparency checkerboard squares */
     --sw-checker-b: #d6d6d6;
     --sw-cm-active-line: rgba(0, 0, 0, 0.04);   /* .daw-cm-host: CodeMirror active line, selection */

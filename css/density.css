@@ -35,6 +35,7 @@
     --sw-menu-item-h: 32px;
     --sw-row-pad: 8px 8px;
     --sw-progress-h: 12px;
+    --sw-spin-btn-w: 20px;
   }
 
   /* Mobile layout: Apple's Human Interface Guidelines in the same flat WinForms chrome.
@@ -66,5 +67,8 @@
     --sw-bottom-nav-h: 49px;
     --sw-bottom-nav-icon: 20px;
     --sw-gutter: 16px;
+    --sw-check-size: 20px;
+    --sw-spin-w: 160px;
+    --sw-spin-btn-w: 36px;
   }
 }

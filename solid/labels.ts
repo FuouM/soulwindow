@@ -18,6 +18,8 @@ export interface SoulWindowLabels {
   layoutMobile: string;
   layoutMobileDense: string;
   back: string;
+  increase: string;
+  decrease: string;
 }
 
 const [labels, setStore] = createStore<SoulWindowLabels>({
@@ -35,6 +37,8 @@ const [labels, setStore] = createStore<SoulWindowLabels>({
   layoutMobile: "Mobile",
   layoutMobileDense: "Mobile dense",
   back: "Back",
+  increase: "Increase",
+  decrease: "Decrease",
 });
 
 export function setLabels(next: Partial<SoulWindowLabels>): void {

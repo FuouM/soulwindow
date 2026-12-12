@@ -4,6 +4,8 @@ The WinForms-style design system shared by **DynastyReader**, **Lyric-Sync**, **
 
 One set of tokens and themes, one cascade-layer order, and one class vocabulary (`.win-button`, `.group-box`, `.input-field`, `.ds-modal-*` …). Solid components and plain-DOM helpers render the same markup on top of it, and a pro layer adds the DAW/NLE editor chrome.
 
+The form controls are styled native inputs, so their markup works from any framework: check boxes (`<label class="sw-check"><input type="checkbox" class="sw-check-input"><span class="sw-check-text">…`, with an indeterminate dash), radio buttons (`.sw-radio` in a `.sw-radio-group`) and a WinForms NumericUpDown (`.sw-spin`: an `.input-field.sw-spin-input` with stacked `.sw-spin-btn` up / down buttons). In Solid they are `Checkbox`, `RadioGroup` and `NumericUpDown`.
+
 ![SoulWindow showcase in the dark theme: buttons, inputs, settings rows, list items, banners, stat cards and tag pills](docs/images/hero.png)
 
 ## What it looks like
@@ -90,7 +92,7 @@ To try it yourself: `npm install && npm run dev` opens the showcase, with switch
 css/          tokens, themes, density, reset, base, components, mobile, utilities   (framework-free)
 css/pro/      daw.css: menu bar, transport, VFD readout, seek bar, docks, tabs, splitter, timeline frame, status bar, chips, tone buttons, beat dots, range, CodeMirror host
 runtime/      theme / accent / density / layout controller, pre-paint boot script, Vite plugin, readTokens(), seg7Html() / seg7Set(), isPointOver() (drag-drop hit test)
-solid/        Solid components: Button, GroupBox, InputField, SubTabs, Modal, ListItem, SettingsRow, Feedback (Loading, Banner, ProgressBar, DropZone …), Mobile (LayoutSwitch, AppBar, BottomNav)
+solid/        Solid components: Button, GroupBox, InputField, FormControls (Checkbox, RadioGroup, NumericUpDown), SubTabs, Modal, ListItem, SettingsRow, Feedback (Loading, Banner, ProgressBar, DropZone …), Mobile (LayoutSwitch, AppBar, BottomNav)
 solid/pro/    MenuBar, LcdDigits, SeekBar
 vanilla/      DOM factories with the same markup, for apps without a framework (button, groupBox, toggle, segmented, banner, progressBar, dropZone, seekBar, layoutSwitch, appBar, bottomNav …)
 showcase/     every component in every theme and density (npm run dev)

@@ -1,5 +1,17 @@
 import { createSignal, onSettled } from "solid-js";
-import { Button, ConfirmDeleteButton, Icon, IconText, InputField, SegmentedSwitch, Select, Switch } from "../../../solid";
+import {
+  Button,
+  Checkbox,
+  ConfirmDeleteButton,
+  Icon,
+  IconText,
+  InputField,
+  NumericUpDown,
+  RadioGroup,
+  SegmentedSwitch,
+  Select,
+  Switch,
+} from "../../../solid";
 import { ClassTable, Example, P, PropsTable, type PageDef } from "../ui";
 import { regions } from "../snippet";
 import source from "./controls.tsx?raw";
@@ -144,6 +156,109 @@ function SwitchBasic() {
       <Switch checked={on()} onChange={setOn} label="Open chapters in the reader" />
       <Switch checked={false} disabled label="Disabled" />
       <Switch checked={on()} onChange={setOn} aria-label="No visible label" title="No visible label" />
+    </div>
+  );
+}
+// #endregion
+
+// #region checkbox-basic
+function CheckboxBasic() {
+  const [subs, setSubs] = createSignal(true);
+  const [raw, setRaw] = createSignal(false);
+  return (
+    <div class="site-col">
+      <Checkbox
+        text="Export everything"
+        checked={subs() && raw()}
+        indeterminate={subs() !== raw()}
+        onChange={(on) => {
+          setSubs(on);
+          setRaw(on);
+        }}
+      />
+      <Checkbox text="Subtitles" checked={subs()} onChange={setSubs} />
+      <Checkbox text="Raw audio" checked={raw()} onChange={setRaw} />
+      <Checkbox text="Disabled" checked disabled />
+    </div>
+  );
+}
+// #endregion
+
+// #region checkbox-html
+function CheckboxHtml() {
+  // The same markup from any framework (or none): the input is the box.
+  return (
+    <div class="site-row">
+      <label class="sw-check">
+        <input type="checkbox" class="sw-check-input" checked />
+        <span class="sw-check-text">Plain HTML</span>
+      </label>
+      <label class="sw-check">
+        <input type="checkbox" class="sw-check-input" disabled />
+        <span class="sw-check-text">Disabled</span>
+      </label>
+      <input type="checkbox" class="sw-check-input" aria-label="A box without a label" />
+    </div>
+  );
+}
+// #endregion
+
+// #region radio-basic
+function RadioBasic() {
+  const [quality, setQuality] = createSignal("high");
+  return (
+    <div class="site-col">
+      <RadioGroup
+        aria-label="Quality"
+        value={quality()}
+        onChange={setQuality}
+        options={[
+          { value: "low", text: "Low (smaller files)" },
+          { value: "high", text: "High" },
+          { value: "lossless", text: "Lossless" },
+          { value: "raw", text: "Raw (not available)", disabled: true },
+        ]}
+      />
+      <span class="ds-muted">value: {quality()}</span>
+    </div>
+  );
+}
+// #endregion
+
+// #region radio-row
+function RadioRow() {
+  const [channel, setChannel] = createSignal<"left" | "right" | "both">("both");
+  return (
+    <RadioGroup
+      row
+      aria-label="Channel"
+      value={channel()}
+      onChange={setChannel}
+      options={[
+        { value: "left", text: "Left" },
+        { value: "right", text: "Right" },
+        { value: "both", text: "Both" },
+      ]}
+    />
+  );
+}
+// #endregion
+
+// #region numeric-basic
+function NumericBasic() {
+  const [copies, setCopies] = createSignal(4);
+  const [gain, setGain] = createSignal(-1.5);
+  return (
+    <div class="site-col">
+      <div class="site-row">
+        <NumericUpDown aria-label="Copies" value={copies()} min={1} max={99} onChange={setCopies} />
+        <span class="ds-muted">copies: {copies()}</span>
+      </div>
+      <div class="site-row">
+        <NumericUpDown aria-label="Gain (dB)" value={gain()} min={-24} max={24} step={0.5} decimals={1} onChange={setGain} />
+        <span class="ds-muted">gain: {gain()} dB</span>
+      </div>
+      <NumericUpDown aria-label="Disabled" value={3} disabled />
     </div>
   );
 }
@@ -365,6 +480,138 @@ export const pages: PageDef[] = [
           rows={[
             ["ds-switch (.checked)", 'The button (role="switch").'],
             ["ds-switch-track, ds-switch-thumb, ds-switch-label", "Its parts."],
+          ]}
+        />
+      </>
+    ),
+  },
+  {
+    id: "checkbox",
+    title: "Checkbox",
+    group: "controls",
+    icon: "check2-square",
+    summary: "The WinForms check box on a native input, with an indeterminate (dash) state. Works as plain HTML from any framework.",
+    imports: `import { Checkbox } from "soulwindow/solid";`,
+    render: () => (
+      <>
+        <Example title="Checkbox" desc="The first box is indeterminate while only one of the others is ticked." code={code("checkbox-basic")}>
+          <CheckboxBasic />
+        </Example>
+        <Example title="Plain HTML" desc="The input itself is the box (appearance: none), so this markup needs no component." code={code("checkbox-html")}>
+          <CheckboxHtml />
+        </Example>
+        <P>
+          The box is 13px on desktop like WinForms. In touch density and the mobile-dense layout the label is a row at least as tall as a row
+          action; in the mobile layout the box is drawn at 20px in a 44px row.
+        </P>
+        <PropsTable
+          title="CheckboxProps"
+          rows={[
+            ["checked", "boolean", "", "The box shows this until the parent passes a new value."],
+            ["indeterminate", "boolean", "false", "The dash state; wins over checked. Set as the DOM property."],
+            ["onChange", "(checked: boolean) => void", "", "Called with the new value."],
+            ["text", "JSX.Element", "", "Text after the box."],
+            ["aria-label", "string", "", "Accessible name without text."],
+            ["disabled", "boolean", "false", "Dims the box and its text."],
+            ["title", "string", "", "Tooltip on the label."],
+            ["id", "string", "", "On the <input>."],
+            ["class", "string", "", "On the <label>."],
+          ]}
+        />
+        <ClassTable
+          rows={[
+            ["sw-check (.is-disabled)", "The <label>: box and text in a row. Dims when its input is disabled, or with is-disabled."],
+            ["sw-check-input", 'The <input type="checkbox">, drawn as the box; usable alone.'],
+            ["sw-check-text", "The text (optional)."],
+          ]}
+        />
+      </>
+    ),
+  },
+  {
+    id: "radio-group",
+    title: "RadioGroup",
+    group: "controls",
+    icon: "ui-radios",
+    summary: "Radio buttons on native inputs, stacked or in a wrapping row. Arrow keys move between them.",
+    imports: `import { RadioGroup } from "soulwindow/solid";`,
+    render: () => (
+      <>
+        <Example title="Stacked" code={code("radio-basic")}>
+          <RadioBasic />
+        </Example>
+        <Example title="In a row" desc="Options wrap onto the next line when they do not fit." code={code("radio-row")}>
+          <RadioRow />
+        </Example>
+        <P>
+          For two to four short choices in a toolbar or settings row, a SegmentedSwitch takes less room. Plain HTML works too:{" "}
+          <code>{'<label class="sw-radio"><input type="radio" class="sw-radio-input" name="q"><span class="sw-radio-text">High</span></label>'}</code>.
+        </P>
+        <PropsTable
+          title="RadioGroupProps<T>"
+          rows={[
+            ["value", "T", "", "The selected option's value."],
+            ["options", "RadioOption<T>[]", "", "{ value, text, disabled? }"],
+            ["onChange", "(value: T) => void", "", ""],
+            ["name", "string", "generated", "Shared input name."],
+            ["row", "boolean", "false", "A wrapping row instead of a column."],
+            ["disabled", "boolean", "false", "Disables every option."],
+            ["aria-label", "string", "", "Name of the group."],
+            ["id / class", "string", "", "On the group."],
+          ]}
+        />
+        <ClassTable
+          rows={[
+            ["sw-radio-group (--row)", 'The group (role="radiogroup"): a column, or a wrapping row.'],
+            ["sw-radio (.is-disabled)", "The <label> of one option."],
+            ["sw-radio-input", 'The <input type="radio">, drawn as the round box.'],
+            ["sw-radio-text", "The option's text."],
+          ]}
+        />
+      </>
+    ),
+  },
+  {
+    id: "numeric-up-down",
+    title: "NumericUpDown",
+    group: "controls",
+    icon: "123",
+    summary: "A number box with up and down buttons, like the WinForms NumericUpDown. Clamped, snapped to a step, and repeats while a button is held.",
+    imports: `import { NumericUpDown } from "soulwindow/solid";`,
+    render: () => (
+      <>
+        <Example
+          title="NumericUpDown"
+          desc="Type and press Enter (or leave the box) to commit; Escape puts the value back. ArrowUp / ArrowDown step, PageUp / PageDown step ten times. Hold a button to repeat."
+          code={code("numeric-basic")}
+        >
+          <NumericBasic />
+        </Example>
+        <P>
+          In the mobile layout the two buttons sit side by side at the right as 36px squares that take taps over 44px. Set the width with a class
+          (or <code>--sw-spin-w</code>); it is 96px on desktop and 160px in the mobile layout.
+        </P>
+        <PropsTable
+          title="NumericUpDownProps"
+          rows={[
+            ["value", "number", "", "Shown with decimals places."],
+            ["onChange", "(value: number) => void", "", "Called with the clamped, snapped value."],
+            ["min / max", "number", "unbounded", ""],
+            ["step", "number", "1", "Per arrow or button press; typed values snap to it, counted from min."],
+            ["decimals", "number", "0", "Decimal places shown."],
+            ["disabled", "boolean", "false", ""],
+            ["aria-label", "string", "", "Accessible name of the input (role spinbutton)."],
+            ["title", "string", "", "Tooltip on the box."],
+            ["id", "string", "", "On the <input>."],
+            ["class", "string", "", "On the .sw-spin box."],
+          ]}
+        />
+        <ClassTable
+          rows={[
+            ["sw-spin (.is-disabled)", "The bordered box; shows focus while the input has it."],
+            ["input-field sw-spin-input", 'The <input inputmode="decimal">, borderless inside the box.'],
+            ["sw-spin-btns", "The two buttons: stacked, or side by side in the mobile layout."],
+            ["sw-spin-btn sw-spin-up / sw-spin-down", "Each button (tabindex -1); the triangle is drawn in CSS."],
           ]}
         />
       </>

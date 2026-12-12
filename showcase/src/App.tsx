@@ -8,6 +8,7 @@ import {
   Banner,
   BottomNav,
   Button,
+  Checkbox,
   ConfirmDeleteButton,
   DropZone,
   EmptyState,
@@ -20,7 +21,9 @@ import {
   ListItem,
   Loading,
   Modal,
+  NumericUpDown,
   ProgressBar,
+  RadioGroup,
   SegmentedSwitch,
   Select,
   SettingsRow,
@@ -364,6 +367,10 @@ export function App(props: { sw: SoulWindow }): JSX.Element {
   const [dropping, setDropping] = createSignal(false);
   const [navTab, setNavTab] = createSignal<"browse" | "library" | "downloads" | "settings">("library");
   const [sheet, setSheet] = createSignal(false);
+  const [checks, setChecks] = createSignal({ subs: true, raw: false });
+  const [quality, setQuality] = createSignal("high");
+  const [count, setCount] = createSignal(4);
+  const [gain, setGain] = createSignal(-1.5);
   const tick = () => `${s.theme()}|${s.accent()}|${s.density()}`.length + Math.random();
 
   return (
@@ -473,6 +480,38 @@ export function App(props: { sw: SoulWindow }): JSX.Element {
                 { value: "list", icon: <Icon name="list" />, text: "List" },
               ]}
             />
+          </GroupBox>
+
+          <GroupBox title={<IconText icon={<Icon name="ui-checks" />}>Check boxes, radio buttons, NumericUpDown</IconText>}>
+            <div class="sc-row">
+              <Checkbox
+                text="All"
+                checked={checks().subs && checks().raw}
+                indeterminate={checks().subs !== checks().raw}
+                onChange={(on) => setChecks({ subs: on, raw: on })}
+              />
+              <Checkbox text="Subtitles" checked={checks().subs} onChange={(on) => setChecks({ ...checks(), subs: on })} />
+              <Checkbox text="Raw" checked={checks().raw} onChange={(on) => setChecks({ ...checks(), raw: on })} />
+              <Checkbox text="Disabled" checked disabled />
+              <Checkbox aria-label="No text" checked={false} />
+            </div>
+            <RadioGroup
+              row
+              aria-label="Quality"
+              value={quality()}
+              onChange={setQuality}
+              options={[
+                { value: "low", text: "Low" },
+                { value: "high", text: "High" },
+                { value: "lossless", text: "Lossless" },
+                { value: "raw", text: "Raw (disabled)", disabled: true },
+              ]}
+            />
+            <div class="sc-row">
+              <NumericUpDown aria-label="Copies" value={count()} min={1} max={99} onChange={setCount} />
+              <NumericUpDown aria-label="Gain (dB)" value={gain()} min={-24} max={24} step={0.5} decimals={1} onChange={setGain} />
+              <NumericUpDown aria-label="Disabled" value={3} disabled />
+            </div>
           </GroupBox>
 
           <GroupBox

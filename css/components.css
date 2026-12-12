@@ -1,6 +1,9 @@
 /* SoulWindow — components.css
  *   .ds-segmented-switch / .ds-segmented-btn   radio group of joined buttons
  *   .ds-switch                                  on/off toggle
+ *   .sw-check / .sw-check-input / -text         check box (native input, appearance: none)
+ *   .sw-radio / .sw-radio-input / -text         radio button; .sw-radio-group (--row) stacks or wraps them
+ *   .sw-spin / .sw-spin-input / .sw-spin-btn    NumericUpDown: input with stacked up / down buttons
  *   .ds-subtabs / .ds-subtab                    tab row with counts and right-side actions
  *   .ds-modal-*                                 dialog (backdrop, window, header, body, footer)
  *   .ds-item                                    list row (leading, fill, actions, read / followed)
@@ -127,6 +130,211 @@
     transform: translateX(18px);
     background: var(--sys-switch-thumb-checked-bg);
     border-color: rgba(0, 0, 0, 0.25);
+  }
+
+  /* ── Check box and radio button ─────────────────────────── */
+  /* The box is the native input with appearance: none, so the markup works from any framework:
+   * <label class="sw-check"><input type="checkbox" class="sw-check-input"><span class="sw-check-text">…
+   * The mark is drawn in ::before; checked boxes take the accent like the switch. */
+  .sw-check,
+  .sw-radio {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sw-space-3);
+    cursor: pointer;
+    user-select: none;
+    font-size: var(--font-sm);
+    color: var(--sys-control-text);
+    vertical-align: middle;
+  }
+  .sw-check-text,
+  .sw-radio-text {
+    min-width: 0;
+    line-height: 1.3;
+  }
+  .sw-check-input,
+  .sw-radio-input {
+    appearance: none;
+    -webkit-appearance: none;
+    display: inline-grid;
+    place-content: center;
+    flex-shrink: 0;
+    width: var(--sw-check-size);
+    height: var(--sw-check-size);
+    margin: 0;
+    border: 1px solid var(--sw-check-border);
+    border-radius: var(--sw-radius-1);
+    background-color: var(--sys-window-bg);
+    color: var(--sys-highlight-text); /* the mark */
+    cursor: pointer;
+    vertical-align: middle;
+    transition: background-color 0.12s ease, border-color 0.12s ease;
+  }
+  .sw-radio-input {
+    border-radius: 50%;
+  }
+  .sw-check-input::before,
+  .sw-radio-input::before {
+    box-sizing: border-box;
+  }
+  /* Check mark: the bottom and right edges of a small box, turned 45 degrees. */
+  .sw-check-input:checked::before {
+    content: "";
+    width: calc(var(--sw-check-size) * 0.32);
+    height: calc(var(--sw-check-size) * 0.62);
+    margin-top: calc(var(--sw-check-size) * -0.08);
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  /* Indeterminate (set as a DOM property) wins over checked: a dash. */
+  .sw-check-input:indeterminate::before {
+    content: "";
+    width: calc(var(--sw-check-size) * 0.54);
+    height: 2px;
+    margin-top: 0;
+    border: none;
+    background: currentColor;
+    transform: none;
+  }
+  .sw-radio-input:checked::before {
+    content: "";
+    width: calc(var(--sw-check-size) * 0.4);
+    height: calc(var(--sw-check-size) * 0.4);
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .sw-check-input:is(:checked, :indeterminate),
+  .sw-radio-input:checked {
+    background-color: var(--sys-highlight-bg);
+    border-color: var(--sys-highlight-bg);
+  }
+  @media (hover: hover) {
+    :is(.sw-check:hover > .sw-check-input, .sw-radio:hover > .sw-radio-input, .sw-check-input:hover, .sw-radio-input:hover):not(:disabled) {
+      background-color: var(--sys-button-hover);
+      border-color: var(--sys-border-focus);
+    }
+    :is(.sw-check:hover > .sw-check-input, .sw-check-input:hover):is(:checked, :indeterminate):not(:disabled),
+    :is(.sw-radio:hover > .sw-radio-input, .sw-radio-input:hover):checked:not(:disabled) {
+      background-color: var(--sys-button-primary-hover);
+      border-color: var(--sys-button-primary-hover);
+    }
+  }
+  .sw-check-input:focus-visible,
+  .sw-radio-input:focus-visible {
+    outline: 2px solid var(--sw-focus-ring);
+    outline-offset: 1px;
+  }
+  /* Disabled: the whole label dims (from the disabled input or an .is-disabled label); a box
+   * without a label dims itself. */
+  :is(.sw-check, .sw-radio):is(.is-disabled, :has(> :is(.sw-check-input, .sw-radio-input):disabled)) {
+    opacity: var(--sw-disabled-opacity);
+    cursor: default;
+  }
+  :is(.sw-check-input, .sw-radio-input):disabled {
+    cursor: default;
+  }
+  :is(.sw-check-input, .sw-radio-input):disabled:not(:is(.sw-check, .sw-radio) > *) {
+    opacity: var(--sw-disabled-opacity);
+  }
+  .sw-radio-group {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--sw-space-2);
+  }
+  .sw-radio-group--row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sw-space-2) var(--sw-space-5);
+  }
+
+  /* ── NumericUpDown ──────────────────────────────────────── */
+  /* One bordered box: the input fills it (its own border removed) and two stacked half-height
+   * buttons sit on the right behind a 1px line. Triangles are borders in currentColor. */
+  .sw-spin {
+    display: inline-flex;
+    align-items: stretch;
+    width: var(--sw-spin-w);
+    max-width: 100%;
+    height: var(--sw-control-h);
+    border: 1px solid var(--sys-button-border);
+    background-color: var(--sys-window-bg);
+    vertical-align: middle;
+  }
+  .sw-spin:focus-within {
+    outline: 2px solid var(--sw-focus-ring);
+    outline-offset: 1px;
+    border-color: var(--sys-border-focus);
+  }
+  .sw-spin .sw-spin-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: 100%;
+    height: 100%;
+    line-height: normal;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--sys-window-text); /* disabled dims the whole box, not the text twice */
+    text-align: left;
+    font-variant-numeric: tabular-nums;
+  }
+  .sw-spin-btns {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    width: var(--sw-spin-btn-w);
+    border-left: 1px solid var(--sys-button-border);
+  }
+  .sw-spin-btn {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background-color: var(--sys-button-bg);
+    color: var(--sys-control-text);
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none; /* holding a button repeats; no callout on a long press */
+  }
+  .sw-spin-btn + .sw-spin-btn {
+    border-top: 1px solid var(--sys-button-border);
+  }
+  .sw-spin-btn::before {
+    content: "";
+    border-left: 3.5px solid transparent;
+    border-right: 3.5px solid transparent;
+  }
+  .sw-spin-up::before {
+    border-bottom: 4px solid currentColor;
+  }
+  .sw-spin-down::before {
+    border-top: 4px solid currentColor;
+  }
+  @media (hover: hover) {
+    .sw-spin-btn:hover:not(:disabled) {
+      background-color: var(--sys-button-hover);
+    }
+  }
+  .sw-spin-btn:active:not(:disabled) {
+    background-color: var(--sys-button-active);
+  }
+  .sw-spin-btn:focus-visible {
+    outline: none; /* never in the tab order; the box shows focus */
+  }
+  .sw-spin:is(.is-disabled, :has(> .sw-spin-input:disabled)) {
+    opacity: var(--sw-disabled-opacity);
+  }
+  .sw-spin:is(.is-disabled, :has(> .sw-spin-input:disabled)) .sw-spin-btn {
+    cursor: default;
+    pointer-events: none;
   }
 
   /* ── Sub-tabs ───────────────────────────────────────────── */
