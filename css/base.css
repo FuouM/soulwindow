@@ -216,11 +216,15 @@
     flex: 1;
     min-width: 0;
   }
-  .input-field.has-clear {
-    padding-right: 22px;
+  /* The input fills its wrapper and never pokes out of it (an <input> is ~20ch wide by default,
+   * which spilled over the next control in a narrow row and took its taps). */
+  .input-wrapper > .input-field {
     min-width: 0;
     flex: 1;
     width: 100%;
+  }
+  .input-field.has-clear {
+    padding-right: 22px;
   }
   .input-clear-btn {
     position: absolute;
