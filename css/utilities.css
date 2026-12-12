@@ -1,13 +1,13 @@
 /* SoulWindow — utilities.css: a small, fixed set. Add layout helpers to the app, not here. */
 @layer utilities {
-  .sw-row { display: flex; align-items: center; gap: var(--space-2); }
-  .sw-col { display: flex; flex-direction: column; gap: var(--space-2); }
+  .sw-row { display: flex; align-items: center; gap: var(--sw-space-2); }
+  .sw-col { display: flex; flex-direction: column; gap: var(--sw-space-2); }
   .sw-wrap { flex-wrap: wrap; }
   .sw-grow { flex: 1 1 auto; min-width: 0; }
-  .sw-gap-1 { gap: var(--space-1); }
-  .sw-gap-3 { gap: var(--space-3); }
-  .sw-gap-4 { gap: var(--space-4); }
-  .sw-gap-5 { gap: var(--space-5); }
+  .sw-gap-1 { gap: var(--sw-space-1); }
+  .sw-gap-3 { gap: var(--sw-space-3); }
+  .sw-gap-4 { gap: var(--sw-space-4); }
+  .sw-gap-5 { gap: var(--sw-space-5); }
   .sw-hidden { display: none !important; }
   /* Show a part on desktop or on phones only (both mobile layouts count as phones). Without the
    * layout switch, everything counts as desktop. */

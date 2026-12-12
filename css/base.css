@@ -242,7 +242,7 @@
     font-size: var(--font-xs);
     width: 18px;
     height: 18px;
-    border-radius: var(--radius-1);
+    border-radius: var(--sw-radius-1);
   }
   .input-clear-btn:hover {
     background-color: var(--sys-hover-bg);
@@ -273,7 +273,7 @@
     font-size: var(--font-sm);
     background: var(--sw-groupbox-title-bg);
     border: 1px solid var(--sw-groupbox-title-border);
-    border-radius: var(--radius-2);
+    border-radius: var(--sw-radius-2);
     padding: 1px 8px;
     font-weight: 600;
     color: var(--sw-groupbox-title-text);
@@ -336,7 +336,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: var(--radius-2);
+    border-radius: var(--sw-radius-2);
     color: var(--sw-groupbox-title-text);
     font-size: var(--font-xs);
     flex-shrink: 0;
@@ -383,7 +383,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    border-radius: var(--radius-1);
+    border-radius: var(--sw-radius-1);
     border: 1px solid var(--tag-meta-border);
     background-color: var(--tag-meta-bg);
     color: var(--tag-meta-text);

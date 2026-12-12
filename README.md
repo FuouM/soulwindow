@@ -179,7 +179,7 @@ plus its own `:root[data-theme="windows7"] { … }` tokens and chrome CSS in `@l
 |---|---|---|
 | `--sys-*` | system colours | The public colour API. Use these. |
 | `--sw-*` | density sizes (`--sw-progress-h`, `--sw-checker-size` …), component tokens (`--sw-checker-a/b`, `--sw-cm-active-line`, `--sw-cm-selection` …), generic status (`--sw-ok/warn/err` + `-bg`) | New in SoulWindow. |
-| `--space-*`, `--font-*`, `--radius-*`, `--z-*` | scales | `--z-*` is the only allowed source of global z-index. |
+| `--sw-space-0..6`, `--sw-radius-1..3`, `--font-*`, `--z-*` | scales | `--z-*` is the only allowed source of global z-index. Spacing and radii are canonical under `--sw-` so a kit that defines its own `--space-N` / `--radius-N` (Radix Themes does) cannot change SoulWindow; `--space-N` and `--radius-N` stay as aliases of them. |
 | `--ds-*` | status / danger colours | DynastyReader's names, kept for compatibility. Do not add more. |
 | `--tag-*` | tag taxonomy for `.tag-pill` | |
 | `--tl-*`, `--lcd-*` | pro: timeline canvas, VFD readout | |

@@ -52,7 +52,7 @@
   :is([data-density="touch"], [data-layout^="mobile"]) .ds-modal--floating .ds-modal-window {
     height: auto;
     border: 1px solid var(--sys-border-dark);
-    border-radius: var(--radius-2);
+    border-radius: var(--sw-radius-2);
   }
 
   :is([data-density="touch"], [data-layout^="mobile"]) .ds-subtabs {
@@ -124,7 +124,7 @@
     height: auto;
     max-height: calc(100dvh - var(--sw-appbar-h) - env(safe-area-inset-top, 0px));
     border-top: 1px solid var(--sys-border-dark);
-    border-radius: var(--radius-3) var(--radius-3) 0 0;
+    border-radius: var(--sw-radius-3) var(--sw-radius-3) 0 0;
     animation: sw-sheet-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
     transition: transform 0.18s ease; /* snaps back after a short pull */
   }

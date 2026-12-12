@@ -64,7 +64,7 @@
     background-color: var(--sys-control-bg);
   }
   .skeleton-pulse {
-    border-radius: var(--radius-2);
+    border-radius: var(--sw-radius-2);
   }
   .skeleton::after,
   .skeleton-pulse::after {
@@ -77,13 +77,13 @@
   }
   .skeleton-card {
     height: 80px;
-    border-radius: var(--radius-2);
+    border-radius: var(--sw-radius-2);
     background-color: var(--sys-control-bg);
     border: 1px solid var(--sys-border-dark);
   }
   .skeleton-text {
     height: 12px;
-    border-radius: var(--radius-1);
+    border-radius: var(--sw-radius-1);
   }
   @keyframes ds-skeleton-slide {
     100% {
