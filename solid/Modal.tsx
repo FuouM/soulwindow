@@ -41,6 +41,12 @@ function focusables(root: HTMLElement): HTMLElement[] {
 /** Pulled further than this (px), or flicked down, a sheet closes. */
 const SHEET_CLOSE_PX = 80;
 
+/** Open dialogs, oldest first. Only the last one traps focus and takes Escape, so a dialog opened
+ * from another does not fight it over focus (two traps bounced focus between them until the stack
+ * overflowed). */
+const openStack: object[] = [];
+const isTop = (token: object) => openStack[openStack.length - 1] === token;
+
 export function Modal(props: ModalProps) {
   let backdrop: HTMLDivElement | undefined;
   let win: HTMLDivElement | undefined;
@@ -86,8 +92,11 @@ export function Modal(props: ModalProps) {
     (open) => {
     if (!open) return;
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const token = {};
+    openStack.push(token);
 
     const onKeyDown = (ev: KeyboardEvent) => {
+      if (!isTop(token)) return;
       if (ev.key === "Escape") {
         ev.preventDefault();
         close();
@@ -112,7 +121,7 @@ export function Modal(props: ModalProps) {
       }
     };
     const onFocusIn = (ev: FocusEvent) => {
-      if (win && !win.contains(ev.target as Node)) (focusables(win)[0] ?? win).focus();
+      if (isTop(token) && win && !win.contains(ev.target as Node)) (focusables(win)[0] ?? win).focus();
     };
     window.addEventListener("keydown", onKeyDown);
     document.addEventListener("focusin", onFocusIn);
@@ -124,9 +133,11 @@ export function Modal(props: ModalProps) {
     });
 
     return () => {
+      const wasTop = isTop(token);
+      openStack.splice(openStack.indexOf(token), 1);
       window.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("focusin", onFocusIn);
-      if (opener?.isConnected) opener.focus();
+      if (wasTop && opener?.isConnected) opener.focus();
     };
     },
   );
