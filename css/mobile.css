@@ -275,6 +275,24 @@
     height: var(--sw-control-h);
     background: var(--sys-button-bg);
   }
+  /* Four labelled options (the layout switch) make a 2 x 2 grid instead of three and one, or a
+   * row that clips. Icon-only switches stay in a row. */
+  [data-layout="mobile"] .ds-segmented-switch:has(.ds-segmented-btn:nth-child(4):last-child .ds-btn-text) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    height: auto;
+    gap: 1px;
+    background: var(--sys-button-border);
+  }
+  [data-layout="mobile"] .ds-segmented-switch:has(.ds-segmented-btn:nth-child(4):last-child .ds-btn-text) .ds-segmented-btn.win-button {
+    min-width: 0;
+    height: var(--sw-control-h);
+    background: var(--sys-button-bg);
+    border: none;
+  }
+  [data-layout="mobile"] .ds-segmented-switch:has(.ds-segmented-btn:nth-child(4):last-child .ds-btn-text) .ds-segmented-btn.win-button.active {
+    background: var(--sys-highlight-bg);
+  }
   [data-layout="mobile"] .ds-settings-row:not(:has(.ds-switch)) .ds-segmented-btn.win-button.active {
     background: var(--sys-highlight-bg);
   }
