@@ -25,13 +25,13 @@
    * that paint; from then on the theme tokens colour the root (window edges, overscroll). */
   html {
     height: 100%;
-    background-color: var(--sys-control-bg);
-    color: var(--sys-control-text);
+    background: var(--sw-desktop-bg);
+    color: var(--sw-desktop-text);
   }
 
   body {
-    background-color: var(--sys-control-bg);
-    color: var(--sys-control-text);
+    background: var(--sw-desktop-bg);
+    color: var(--sw-desktop-text);
     height: 100%;
     overflow: hidden;
     display: flex;

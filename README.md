@@ -129,7 +129,7 @@ export const sw = createSoulWindow({ storagePrefix: "myapp-", density: "auto" })
 import { Button, GroupBox, IconText, Icon, useSoulWindow } from "soulwindow/solid";
 
 const s = useSoulWindow(sw);         // s.theme(), s.accent(), s.density(), s.isDark()
-sw.setTheme("dark");                 // light | dark | high-contrast
+sw.setTheme("dark");                 // light | dark | high-contrast (+ aero, opt in)
 sw.setAccent("pink");                // preset id or any hex
 sw.setDensity("touch");              // compact | comfortable | touch
 
@@ -158,7 +158,7 @@ sw.subscribe(() => (tl = readTokens("--tl-"), repaint()));
 
 | Axis | Set by | Changes | Values |
 |---|---|---|---|
-| Theme | `data-theme` on `<html>` | colours only | `light`, `dark`, `high-contrast` |
+| Theme | `data-theme` on `<html>` | colours (and skin tokens) only | `light`, `dark`, `high-contrast`, opt-in `aero` |
 | Accent | inline custom properties from the runtime | `--sys-accent`, `--sys-primary`, highlight, focus, link, primary buttons | 10 presets or any hex |
 | Density | `data-density` on `<html>` or any container | sizes only | `compact` (DAW), none (desktop), `touch` (phones) |
 | Layout | `data-layout` on `<html>`, from the runtime (opt in with `layout: "auto"`) | phone sizes and arrangement | `desktop`, `mobile`, `mobile-dense` (the user picks Auto or one of them) |
@@ -167,20 +167,30 @@ They are independent: any theme with any accent at any density. The mobile layou
 
 ### Add-on themes
 
-The core ships light, dark and high contrast. A styled theme such as Windows 7 Aero is an add-on that lives in the app (or later in its own package):
+The core ships light, dark and high contrast. Aero, a Windows 7 look with gradient buttons and a glass title bar (moved here from DynastyReader), ships as an opt-in theme:
 
 ```ts
-const sw = createSoulWindow({ themes: { ...DEFAULT_THEMES, windows7: { family: "light", label: "Windows 7", meta: "#3a8bdc", bg: "#d2e6f9", text: "#162030" } } });
+import "soulwindow/css";
+import "soulwindow/css/themes/aero.css";
+import { AERO_THEME, DEFAULT_THEMES, createSoulWindow } from "soulwindow/runtime";
+
+const sw = createSoulWindow({
+  themes: { ...DEFAULT_THEMES, aero: AERO_THEME },
+  themeAliases: { windows7: "aero" }, // optional: users who saved an old theme id get Aero, and the new id is saved back
+});
 ```
 
-plus its own `:root[data-theme="windows7"] { … }` tokens and chrome CSS in `@layer app`. `family` picks the accent rules it inherits; extra accent tints it needs (gradients, glass) are derived from `sw.kit` (`adjust`, `deepText`, `linkColor`) in a `sw.subscribe()` callback. An editor can sit at `compact` inside a page at desktop density (the showcase does this).
+Give the same `themes` and `themeAliases` to the Vite plugin so the boot script agrees. Aero is a `family: "aero"` theme: it takes the light theme's accent rules with darker primaries, and the runtime sets `--sw-aero-*` tints (gradient stops, glass, wallpaper) from the accent for every theme, so an app can draw its own Aero chrome from them.
+
+A theme of your own works the same way: an entry in `themes` plus a `:root[data-theme="…"] { … }` block in `@layer themes`. Besides colours, a theme may set the component "skin" tokens in `tokens.css` (`--sw-button-bg`, `--sw-modal-header-bg`, `--sw-appbar-bg` …: backgrounds including gradients, shadows, corners, weights), which is how `aero.css` restyles the components without any `[data-theme]` selector in them. `family` picks the accent rules it inherits; anything else the theme needs from the accent is derived from `sw.kit` (`adjust`, `deepText`, `linkColor`) in a `sw.subscribe()` callback. An editor can sit at `compact` inside a page at desktop density (the showcase does this).
 
 ## Tokens
 
 | Prefix | What | Notes |
 |---|---|---|
 | `--sys-*` | system colours | The public colour API. Use these. |
-| `--sw-*` | density sizes (`--sw-progress-h`, `--sw-checker-size` …), component tokens (`--sw-checker-a/b`, `--sw-cm-active-line`, `--sw-cm-selection` …), generic status (`--sw-ok/warn/err` + `-bg`) | New in SoulWindow. |
+| `--sw-*` | density sizes (`--sw-progress-h`, `--sw-checker-size` …), component tokens (`--sw-checker-a/b`, `--sw-cm-active-line`, `--sw-cm-selection` …), skin tokens a theme may restyle (`--sw-button-bg`, `--sw-modal-header-bg` …), generic status (`--sw-ok/warn/err` + `-bg`) | New in SoulWindow. |
+| `--sw-aero-*` | Aero tints derived from the accent (`--sw-aero-light/mid/dark`, `-hover-1..3`, `-pressed-1..4`, `-glass-1..4`, `-wall-1..3` …) and, inside `aero.css`, the gradients built from them (`--sw-aero-button`, `--sw-aero-glass` …) | Set by the runtime for every theme; only Aero uses them. |
 | `--sw-space-0..6`, `--sw-radius-1..3`, `--font-*`, `--z-*` | scales | `--z-*` is the only allowed source of global z-index. Spacing and radii are canonical under `--sw-` so a kit that defines its own `--space-N` / `--radius-N` (Radix Themes does) cannot change SoulWindow; `--space-N` and `--radius-N` stay as aliases of them. |
 | `--ds-*` | status / danger colours | DynastyReader's names, kept for compatibility. Do not add more. |
 | `--tag-*` | tag taxonomy for `.tag-pill` | |

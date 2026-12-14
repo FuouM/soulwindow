@@ -1,4 +1,5 @@
-export type ThemeFamily = "light" | "dark" | "high-contrast";
+/** "aero" is a light theme with darker primaries and the Aero glass tints (themes/aero.css). */
+export type ThemeFamily = "light" | "dark" | "high-contrast" | "aero";
 
 export interface AccentPreset {
   id: string;
@@ -20,8 +21,10 @@ export interface ColorKit {
   contrastText(hex: string): "#000000" | "#ffffff";
   deepText(hex: string, targetLightness?: number, maxSaturation?: number): string;
   linkColor(hex: string, onDark?: boolean): string;
-  /** Every CSS custom property the accent drives, for one theme family. */
+  /** Every CSS custom property the accent drives, for one theme family (the same keys for every family). */
   accentPalette(color: string, family: ThemeFamily): Record<string, string>;
+  /** The Aero glass and gradient tints (--sw-aero-*) for one accent; part of every accentPalette. */
+  aeroTints(hex: string): Record<string, string>;
 }
 
 export function createColorKit(): ColorKit;

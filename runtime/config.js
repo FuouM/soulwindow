@@ -11,6 +11,13 @@ export const DEFAULT_THEMES = {
   "high-contrast": { family: "high-contrast", label: "High Contrast", meta: "#000000", bg: "#000000", text: "#ffffff" },
 };
 
+/**
+ * Add-on themes SoulWindow ships beside the core three. Not in DEFAULT_THEMES, so an app opts in:
+ *   themes: { ...DEFAULT_THEMES, aero: AERO_THEME }   and   import "soulwindow/css/themes/aero.css"
+ * @type {import("./config").ThemeDef}
+ */
+export const AERO_THEME = { family: "aero", label: "Aero", meta: "#3a8bdc", bg: "#d2e6f9", text: "#162030" };
+
 export const DENSITIES = /** @type {const} */ (["compact", "comfortable", "touch"]);
 
 /**
@@ -40,6 +47,7 @@ export function resolveOptions(o) {
     layoutKey: o.layoutKey || "layout",
     legacyLayoutKey: o.legacyLayoutKey === undefined ? "ui-mode" : o.legacyLayoutKey,
     metaId: o.metaId || "sw-theme-color-meta",
+    themeAliases: o.themeAliases || {},
     legacyClassPrefix: o.legacyClassPrefix || null,
   };
 }

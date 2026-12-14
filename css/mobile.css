@@ -320,7 +320,7 @@
     flex: 1 1 0;
     min-width: max-content;
     height: var(--sw-control-h);
-    background: var(--sys-button-bg);
+    background: var(--sw-segmented-bg);
   }
   /* Four labelled options (the layout switch) make a 2 x 2 grid instead of three and one, or a
    * row that clips. Icon-only switches stay in a row. */
@@ -334,14 +334,14 @@
   [data-layout="mobile"] .ds-segmented-switch:has(.ds-segmented-btn:nth-child(4):last-child .ds-btn-text) .ds-segmented-btn.win-button {
     min-width: 0;
     height: var(--sw-control-h);
-    background: var(--sys-button-bg);
+    background: var(--sw-segmented-bg);
     border: none;
   }
   [data-layout="mobile"] .ds-segmented-switch:has(.ds-segmented-btn:nth-child(4):last-child .ds-btn-text) .ds-segmented-btn.win-button.active {
-    background: var(--sys-highlight-bg);
+    background: var(--sw-tab-selected-bg);
   }
   [data-layout="mobile"] .ds-settings-row:not(:has(.ds-switch)) .ds-segmented-btn.win-button.active {
-    background: var(--sys-highlight-bg);
+    background: var(--sw-tab-selected-bg);
   }
   [data-layout="mobile"] .ds-settings-row:not(:has(.ds-switch)) .ds-segmented-btn + .ds-segmented-btn {
     border-left: none;

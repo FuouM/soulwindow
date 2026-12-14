@@ -1,0 +1,345 @@
+/* SoulWindow — themes/aero.css
+ * Aero: the Windows 7 look (glass bars, 7.css two-step gradient buttons, rounded fieldsets).
+ * Moved here from DynastyReader's Windows 7 theme. An add-on theme, so not in index.css:
+ *   import "soulwindow/css";
+ *   import "soulwindow/css/themes/aero.css";
+ *   createSoulWindow({ themes: { ...DEFAULT_THEMES, aero: AERO_THEME } })
+ * Like every theme it sets tokens only. The glass and gradients are skin tokens (tokens.css,
+ * "skin") that the components read; the accent tints are --sw-aero-*, which the runtime's colour kit
+ * recomputes for a custom accent (accentPalette, family "aero"). The values below are the default
+ * blue accent. */
+@layer themes {
+  :root[data-theme="aero"] {
+    /* ── accent tints (the runtime overrides these for a custom accent) ── */
+    --sw-aero-light: #4da6ff;
+    --sw-aero-mid: #0078d4;
+    --sw-aero-dark: #005a9e;
+    --sw-aero-border: #004578;
+    --sw-aero-pressed-1: #e5f4fc;
+    --sw-aero-pressed-2: #c4e5f6;
+    --sw-aero-pressed-3: #98d1ef;
+    --sw-aero-pressed-4: #68b3db;
+    --sw-aero-pressed-border: #2c597c;
+    --sw-aero-pressed-text: #0f2440;
+    --sw-aero-hover-1: #eaf6fd;
+    --sw-aero-hover-2: #bee6fd;
+    --sw-aero-hover-3: #a7d9f5;
+    --sw-aero-hover-border: #3c7fb1;
+    --sw-aero-badge-bg: #edf4fc;
+    --sw-aero-badge-border: #b8cde6;
+    --sw-aero-badge-text: #1b3d64;
+    --sw-aero-box-1: #ffffff;
+    --sw-aero-box-2: #f4f8fd;
+    --sw-aero-box-border: #b8cde6;
+    --sw-aero-divider: #d6e3f2;
+    --sw-aero-wall-1: #d2e6f9;
+    --sw-aero-wall-2: #b9d4ef;
+    --sw-aero-wall-3: #a0c1e6;
+    --sw-aero-glass-1: rgba(108, 166, 221, 0.88);
+    --sw-aero-glass-2: rgba(78, 142, 209, 0.88);
+    --sw-aero-glass-3: rgba(62, 118, 187, 0.88);
+    --sw-aero-glass-4: rgba(93, 154, 217, 0.88);
+    --sw-aero-taskbar-1: rgba(185, 209, 236, 0.85);
+    --sw-aero-taskbar-2: rgba(143, 184, 226, 0.85);
+    --sw-aero-glass-text: #ffffff;
+    --sw-aero-glass-text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65), 0 0 6px rgba(0, 0, 0, 0.35);
+
+    /* Shared gradients, built from the tints. */
+    --sw-aero-button: linear-gradient(180deg, #f2f2f2 45%, #ebebeb 45%, #cfcfcf 100%);
+    --sw-aero-button-hover: linear-gradient(180deg, var(--sw-aero-hover-1) 45%, var(--sw-aero-hover-2) 45%, var(--sw-aero-hover-3) 100%);
+    --sw-aero-button-pressed: linear-gradient(180deg, var(--sw-aero-pressed-1) 0%, var(--sw-aero-pressed-2) 30% 50%, var(--sw-aero-pressed-3) 50%, var(--sw-aero-pressed-4) 100%);
+    --sw-aero-button-pressed-shadow: inset 1px 1px 0 rgba(0, 0, 0, 0.2), inset -1px 1px 0 rgba(0, 0, 0, 0.07);
+    --sw-aero-panel: linear-gradient(180deg, var(--sw-aero-box-1) 0%, var(--sw-aero-box-2) 100%);
+    --sw-aero-glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.34) 38%, rgba(255, 255, 255, 0.12) 52%, rgba(255, 255, 255, 0.28) 100%);
+    --sw-aero-glass: var(--sw-aero-glass-sheen),
+      linear-gradient(90deg, var(--sw-aero-glass-1) 0%, var(--sw-aero-glass-2) 36%, var(--sw-aero-glass-3) 68%, var(--sw-aero-glass-4) 100%);
+    --sw-aero-taskbar: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.22) 48%, rgba(255, 255, 255, 0.12) 52%, rgba(0, 0, 0, 0.04) 100%),
+      linear-gradient(90deg, var(--sw-aero-taskbar-1), var(--sw-aero-taskbar-2) 55%, var(--sw-aero-taskbar-1));
+    --sw-aero-wallpaper: radial-gradient(1200px 600px at 70% -10%, rgba(255, 255, 255, 0.72) 0%, transparent 55%),
+      linear-gradient(180deg, var(--sw-aero-wall-1) 0%, var(--sw-aero-wall-2) 55%, var(--sw-aero-wall-3) 100%);
+    --sw-aero-stripe: linear-gradient(
+      54deg,
+      transparent 0 5%,
+      rgba(255, 255, 255, 0.18) 5.6% 6.2%,
+      transparent 7% 11%,
+      rgba(0, 0, 0, 0.06) 11.5% 12.5%,
+      transparent 13% 100%
+    );
+
+    /* ── system colours ── */
+    --sys-control-bg: var(--sw-aero-box-1);
+    --sys-control-text: var(--sw-aero-badge-text);
+    --sys-window-bg: #ffffff;
+    --sys-window-text: #162030;
+    --sys-border-light: #ffffff;
+    --sys-border-dark: #8e8f8f;
+    --sys-border-medium: var(--sw-aero-box-border);
+    --sys-border-focus: var(--sw-aero-mid);
+    --sys-highlight-bg: var(--sw-aero-mid);
+    --sys-highlight-text: #ffffff;
+    --sys-button-bg: #f2f2f2;
+    --sys-button-border: #8e8f8f;
+    --sys-button-hover: var(--sw-aero-hover-1);
+    --sys-button-active: var(--sw-aero-pressed-1);
+    --sys-status-bg: var(--sw-aero-box-1);
+    --sys-status-text: var(--sw-aero-badge-text);
+    --sys-menu-bg: #f0f0f0;
+    --sys-menu-border: #8e8f8f;
+    --sys-text-primary: #162030;
+    --sys-text-secondary: #3f536e;
+    --sys-text-muted: #607698;
+    --sys-hover-bg: var(--sw-aero-hover-1);
+    --sys-bg-active: var(--sw-aero-pressed-1);
+    --sys-card-bg: #ffffff;
+    --sys-primary: var(--sw-aero-dark);
+    --sys-primary-border: var(--sw-aero-border);
+    --sys-primary-hover: var(--sw-aero-light);
+    --sys-primary-active: var(--sw-aero-border);
+    --sys-button-disabled-bg: #f4f4f4;
+    --sys-button-disabled-text: #838383;
+    --sys-button-disabled-border: #adb2b5;
+    --sys-success-accent: #0bd82c;
+    --sys-error-text: #c1272d;
+    --sys-scrollbar-thumb: rgba(0, 0, 0, 0.22);
+    --sys-scrollbar-thumb-hover: rgba(0, 0, 0, 0.45);
+    --sys-scrollbar-track: #f0f0f0;
+    --sys-scrollbar-track-border: #dcdcdc;
+    --sys-scrollbar-thumb-border: #f0f0f0;
+    --sys-link: var(--sw-aero-dark);
+    --sys-link-hover: #2a7cd3;
+    --sys-switch-thumb-bg: #f7fbff;
+    --sys-switch-thumb-border: #8e8f8f;
+    --sys-switch-thumb-checked-bg: #ffffff;
+    --sys-button-primary-bg: var(--sw-aero-mid);
+    --sys-button-primary-border: var(--sw-aero-border);
+    --sys-button-primary-hover: var(--sw-aero-light);
+    --sys-button-primary-active: var(--sw-aero-border);
+    --skeleton-shimmer: rgba(255, 255, 255, 0.7);
+    --ds-status-fresh-bg: #e4f4e7;
+    --ds-status-fresh-text: #176a2c;
+    --ds-status-fresh-border: #b9debd;
+    --ds-status-stale-bg: #fff2d1;
+    --ds-status-stale-text: #6e3e00;
+    --ds-status-stale-border: #f0d48a;
+    --ds-danger-bg: #fde7e8;
+    --ds-danger-text: #b42318;
+    --ds-danger-border: #f0a3a6;
+    --ds-danger-btn-bg: #d13438;
+    --ds-danger-btn-border: #a82327;
+    --ds-danger-btn-hover: #db3d41;
+    --ds-danger-btn-active: #b32428;
+    --ds-danger-btn-text: #ffffff;
+    --ds-warn-bg: #fff3e0;
+    --ds-warn-text: #7a3c06;
+    --ds-warn-border: #e8b97a;
+    --ds-partial-text: #92400e;
+    --ds-partial-border: #d97706;
+    /* tag taxonomy: Aero tints */
+    --tag-character-bg: #d8f0f6;
+    --tag-character-border: #a8ddec;
+    --tag-character-text: #0e5a6e;
+    --tag-character-hover-bg: #c2e8f1;
+    --tag-character-hover-border: #86ccde;
+    --tag-character-hover-text: #0b4a5c;
+    --tag-copyright-bg: #ebe1f8;
+    --tag-copyright-border: #d2bff1;
+    --tag-copyright-text: #4f2d7a;
+    --tag-copyright-hover-bg: #decbf5;
+    --tag-copyright-hover-border: #c3a6f0;
+    --tag-copyright-hover-text: #3e225f;
+    --tag-meta-bg: #e6e8ec;
+    --tag-meta-border: #ced3da;
+    --tag-meta-text: #3c4148;
+    --tag-meta-hover-bg: #d9dce1;
+    --tag-meta-hover-border: #b8bec7;
+    --tag-meta-hover-text: #2d333a;
+    --tag-artist-bg: #ffe9db;
+    --tag-artist-border: #f2c6aa;
+    --tag-artist-text: #7a2e0f;
+    --tag-artist-hover-bg: #ffddc4;
+    --tag-artist-hover-border: #f0b78f;
+    --tag-artist-hover-text: #5f240c;
+    --tag-pairing-bg: #fde2ee;
+    --tag-pairing-border: #f6b8d0;
+    --tag-pairing-text: #8a1745;
+    --tag-pairing-hover-bg: #fcd0e3;
+    --tag-pairing-hover-border: #f3a0be;
+    --tag-pairing-hover-text: #6f1237;
+    --tag-status-bg: #e3f0e6;
+    --tag-status-border: #b9d8be;
+    --tag-status-text: #196138;
+    --tag-status-hover-bg: #cfe6d3;
+    --tag-status-hover-border: #9bcd9f;
+    --tag-status-hover-text: #144f2e;
+    --tag-rank-3-bg: #e1ecf7;
+    --tag-rank-3-border: #b8cfe8;
+    --tag-rank-3-text: #32506e;
+    --tag-rank-3-hover-bg: #d0e1f2;
+    --tag-rank-3-hover-border: #9ebdda;
+    --tag-rank-3-hover-text: #27405a;
+
+    /* ── component colours ── */
+    --sw-backdrop: rgba(28, 52, 84, 0.34);
+    --sw-modal-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+    --sw-menu-shadow: 2px 2px 6px rgba(0, 0, 0, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.8);
+    --sw-groupbox-bg: var(--sw-aero-panel);
+    --sw-groupbox-border: var(--sw-aero-box-border);
+    --sw-groupbox-title-bg: linear-gradient(180deg, #ffffff 0%, var(--sw-aero-badge-bg) 100%);
+    --sw-groupbox-title-border: var(--sw-aero-badge-border);
+    --sw-groupbox-title-text: var(--sw-aero-badge-text);
+    --sw-count-bg: rgba(0, 0, 0, 0.07);
+    --sw-count-text: #444444;
+    --sw-count-active-bg: rgba(15, 36, 64, 0.15);
+    --sw-count-active-text: var(--sw-aero-pressed-text);
+
+    /* ── skin ── */
+    --sw-desktop-bg: var(--sw-aero-wallpaper);
+    --sw-desktop-text: var(--sys-window-text);
+    --sw-glass-blur: blur(8px);
+    --sw-button-bg: var(--sw-aero-button);
+    --sw-button-text: #222222;
+    --sw-button-border: #8e8f8f;
+    --sw-button-radius: 3px;
+    --sw-button-weight: 500;
+    --sw-button-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.85), 0 1px 1px rgba(0, 0, 0, 0.05);
+    --sw-button-hover-bg: var(--sw-aero-button-hover);
+    --sw-button-hover-border: var(--sys-border-focus);
+    --sw-button-hover-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+    --sw-button-pressed-bg: var(--sw-aero-button-pressed);
+    --sw-button-pressed-border: var(--sw-aero-pressed-border);
+    --sw-button-pressed-shadow: var(--sw-aero-button-pressed-shadow);
+    --sw-button-focus-outline: 1px dotted #000000;
+    --sw-button-focus-offset: -4px;
+    --sw-button-focus-shadow: inset 0 0 0 1px var(--sw-aero-hover-3);
+    --sw-primary-bg: var(--sw-aero-button-hover);
+    --sw-primary-text: var(--sw-aero-pressed-text);
+    --sw-primary-border: var(--sys-border-focus);
+    --sw-primary-weight: 600;
+    --sw-primary-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    --sw-primary-hover-bg: linear-gradient(180deg, var(--sw-aero-hover-1) 0%, var(--sw-aero-hover-2) 42%, var(--sw-aero-hover-3) 44%, var(--sw-aero-hover-2) 58%, var(--sw-aero-hover-1) 100%);
+    --sw-primary-hover-border: var(--sys-primary-border);
+    --sw-primary-hover-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.95);
+    --sw-primary-pressed-bg: var(--sw-aero-button-pressed);
+    --sw-primary-pressed-border: var(--sw-aero-pressed-border);
+    --sw-primary-pressed-shadow: var(--sw-aero-button-pressed-shadow);
+    --sw-selected-bg: var(--sw-aero-button-pressed);
+    --sw-selected-text: var(--sw-aero-pressed-text);
+    --sw-selected-border: var(--sw-aero-pressed-border);
+    --sw-selected-shadow: var(--sw-aero-button-pressed-shadow);
+    --sw-selected-hover-bg: var(--sw-aero-button-pressed);
+    --sw-selected-hover-border: var(--sw-aero-pressed-border);
+    --sw-danger-btn-bg: linear-gradient(180deg, #fce8e8 0%, #f7b4b6 45%, #e85d61 45%, #d13438 100%);
+    --sw-danger-btn-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6), 0 1px 1px rgba(0, 0, 0, 0.1);
+    --sw-danger-btn-text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
+    --sw-danger-btn-hover-bg: linear-gradient(180deg, #fdeeee 0%, #fac6c8 45%, #ea6f73 45%, #db3d41 100%);
+    --sw-danger-btn-hover-border: #821518;
+    --sw-danger-btn-pressed-bg: linear-gradient(180deg, #d13438 0%, #b32428 100%);
+    --sw-danger-btn-pressed-border: #6b0f12;
+    --sw-tab-selected-bg: var(--sw-aero-button-pressed);
+    --sw-tab-selected-text: var(--sw-aero-pressed-text);
+    --sw-tab-selected-border: var(--sw-aero-pressed-border);
+    --sw-tab-selected-shadow: var(--sw-aero-button-pressed-shadow);
+    --sw-segmented-bg: #f2f2f2;
+    --sw-segmented-radius: 3px;
+    --sw-segmented-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.85);
+    --sw-segmented-hover-bg: var(--sw-aero-button-hover);
+    --sw-segmented-divider: #8e8f8f;
+    --sw-groupbox-radius: 5px;
+    --sw-groupbox-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.96);
+    --sw-groupbox-nested-bg: linear-gradient(180deg, #ffffff 0%, var(--sw-aero-box-2) 100%);
+    --sw-groupbox-title-radius: 3px;
+    --sw-groupbox-title-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+    --sw-groupbox-title-hover-border: var(--sw-aero-hover-border);
+    --sw-groupbox-title-hover-shadow: 0 0 4px var(--sw-aero-hover-border), 0 1px 0 rgba(255, 255, 255, 0.9);
+    --sw-collapse-hover-bg: linear-gradient(180deg, #ffffff 0%, var(--sw-aero-hover-2) 100%);
+    --sw-collapse-hover-border: var(--sw-aero-hover-border);
+    --sw-collapse-hover-text: var(--sw-aero-pressed-text);
+    --sw-collapse-hover-shadow: 0 0 3px var(--sw-aero-hover-border), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    --sw-collapse-pressed-bg: linear-gradient(180deg, var(--sw-aero-pressed-1) 0%, var(--sw-aero-pressed-2) 50%, var(--sw-aero-pressed-3) 100%);
+    --sw-collapse-pressed-border: var(--sw-aero-pressed-border);
+    --sw-collapse-pressed-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.15);
+    --sw-input-bg: #ffffff;
+    --sw-input-border: #aab9cc;
+    --sw-input-border-top: #8e8f8f;
+    --sw-input-hover-border: var(--sys-border-focus);
+    --sw-input-shadow: inset 0 1px 2px rgba(16, 42, 74, 0.08);
+    --sw-clear-hover-bg: linear-gradient(180deg, var(--sw-aero-hover-1) 0%, var(--sw-aero-hover-2) 100%);
+    --sw-modal-bg: var(--sw-aero-box-2);
+    --sw-modal-border: rgba(0, 0, 0, 0.65);
+    --sw-modal-radius: 6px;
+    --sw-modal-header-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.42) 44%, rgba(255, 255, 255, 0.14) 52%, rgba(255, 255, 255, 0.38) 100%),
+      linear-gradient(90deg, var(--sw-aero-light), var(--sw-aero-mid) 55%, var(--sw-aero-dark));
+    --sw-modal-header-border: var(--sw-aero-badge-border);
+    --sw-modal-header-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    --sw-modal-title-text: var(--sw-aero-badge-text);
+    --sw-modal-title-shadow: 0 0 8px rgba(255, 255, 255, 0.95), 0 0 3px #ffffff, 0 1px 0 #ffffff;
+    --sw-modal-body-bg: #ffffff;
+    --sw-modal-footer-bg: linear-gradient(180deg, var(--sw-aero-box-2) 0%, var(--sw-aero-box-1) 100%);
+    --sw-modal-footer-border: var(--sw-aero-box-border);
+    --sw-modal-footer-shadow: inset 0 1px 0 #ffffff;
+    /* the ruby-red close button */
+    --sw-close-border: transparent;
+    --sw-close-hover-bg: radial-gradient(circle at 50% 170%, #f4e676 10% 20%, transparent 60%),
+      radial-gradient(circle at -60% 50%, rgba(0, 0, 0, 0.4) 5% 10%, transparent 50%),
+      radial-gradient(circle at 160% 50%, rgba(0, 0, 0, 0.4) 5% 10%, transparent 50%),
+      linear-gradient(180deg, #fb9d8b 0%, #ee6d56 45%, #d42809 50%, #ee6d56 100%);
+    --sw-close-hover-border: #7d0d01;
+    --sw-close-hover-text: #ffffff;
+    --sw-close-hover-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+    --sw-close-pressed-bg: radial-gradient(circle at 50% 170%, #dcc03f 10% 20%, transparent 60%),
+      radial-gradient(circle at -60% 50%, #000000 5% 10%, transparent 50%),
+      radial-gradient(circle at 160% 50%, #000000 5% 10%, transparent 50%),
+      linear-gradient(180deg, #d1a894 0%, #b67562 45%, #7d0d01 50%, #b67562 100%);
+    --sw-close-pressed-border: #7d0d01;
+    --sw-switch-track-bg: linear-gradient(180deg, var(--sw-aero-box-1) 0%, var(--sw-aero-box-2) 100%);
+    --sw-switch-track-border: #8e8f8f;
+    --sw-switch-track-radius: 3px;
+    --sw-switch-track-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+    --sw-switch-track-hover-bg: var(--sw-switch-track-bg);
+    --sw-switch-track-hover-border: #8e8f8f;
+    --sw-switch-on-bg: linear-gradient(180deg, var(--sw-aero-light) 0%, var(--sw-aero-mid) 100%);
+    --sw-switch-on-border: var(--sw-aero-border);
+    --sw-switch-on-hover-bg: var(--sw-switch-on-bg);
+    --sw-switch-on-hover-border: var(--sw-aero-border);
+    --sw-switch-thumb-fill: linear-gradient(180deg, #ffffff 0%, var(--sw-aero-box-1) 100%);
+    --sw-switch-thumb-checked-fill: var(--sw-switch-thumb-fill);
+    --sw-switch-thumb-radius: 2px;
+    --sw-switch-thumb-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+    /* 7.css green glass progress bar */
+    --sw-progress-track-bg: linear-gradient(180deg, #f3f3f3 0%, #fcfcfc 20%, #dbdbdb 40%, #cacaca 40%, #d5d5d5 100%);
+    --sw-progress-track-border: #8e8f8f;
+    --sw-progress-track-shadow: inset 0 0 0 1px rgba(243, 243, 243, 0.55);
+    --sw-progress-fill-bg: linear-gradient(180deg, rgba(243, 243, 243, 0.7) 0%, rgba(252, 252, 252, 0.7) 20%, rgba(219, 219, 219, 0.7) 40%, transparent 40%),
+      linear-gradient(180deg, transparent 65%, rgba(255, 255, 255, 0.33)),
+      linear-gradient(90deg, #0bd82c 0%, #0fdc30 50%, #0bd82c 100%);
+    --sw-progress-fill-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+    --sw-tag-radius: 3px;
+    --sw-tag-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.62);
+    --sw-item-bg: #ffffff;
+    --sw-item-border: var(--sw-aero-box-border);
+    --sw-item-radius: 3px;
+    --sw-item-hover-bg: linear-gradient(180deg, var(--sw-aero-hover-1) 0%, var(--sw-aero-hover-2) 100%);
+    --sw-item-hover-border: var(--sys-border-focus);
+    /* A gradient cannot be interpolated: a colour transition into it flashes for a frame. */
+    --sw-item-transition: none;
+    --sw-divider: var(--sw-aero-divider);
+    --sw-divider-shadow: 0 1px 0 #ffffff;
+    --sw-stat-bg: linear-gradient(180deg, #ffffff 0%, var(--sw-aero-box-2) 100%);
+    --sw-stat-border: var(--sw-aero-box-border);
+    --sw-stat-radius: 4px;
+    --sw-stat-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.95), 0 1px 2px rgba(16, 42, 74, 0.05);
+    --sw-stat-value: var(--sw-aero-dark);
+    --sw-stat-label: var(--sw-aero-badge-text);
+    --sw-appbar-bg: var(--sw-aero-glass);
+    --sw-appbar-border: rgba(0, 0, 0, 0.58);
+    --sw-appbar-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), inset 0 -1px 0 rgba(255, 255, 255, 0.28);
+    --sw-appbar-text: var(--sw-aero-glass-text);
+    --sw-appbar-text-shadow: var(--sw-aero-glass-text-shadow);
+    --sw-bottom-nav-bg: var(--sw-aero-taskbar);
+    --sw-bottom-nav-border: rgba(0, 0, 0, 0.42);
+    --sw-bottom-nav-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    --sw-bottom-nav-active-bg: var(--sw-aero-button-pressed);
+    --sw-bottom-nav-active-text: var(--sw-aero-pressed-text);
+    --sw-bottom-nav-active-shadow: var(--sw-aero-button-pressed-shadow);
+  }
+}

@@ -25,6 +25,7 @@ function bootMain(createKit, cfg) {
       return !!(window.matchMedia && window.matchMedia(q).matches);
     };
     var theme = read("theme");
+    if (typeof theme === "string" && cfg.themeAliases && cfg.themeAliases[theme]) theme = cfg.themeAliases[theme];
     if (typeof theme !== "string" || !cfg.themes[theme]) {
       theme = cfg.defaultTheme !== "system" ? cfg.defaultTheme : mq("(prefers-color-scheme: dark)") && cfg.themes.dark ? "dark" : "light";
     }
@@ -78,6 +79,7 @@ export function bootScript(options) {
     layoutKey: cfg.layoutKey,
     legacyLayoutKey: cfg.legacyLayoutKey,
     metaId: cfg.metaId,
+    themeAliases: cfg.themeAliases,
   };
   return "(" + bootMain.toString() + ")(" + createColorKit.toString() + "," + JSON.stringify(data) + ");";
 }

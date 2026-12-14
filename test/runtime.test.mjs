@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { createColorKit } from "../runtime/color-kit.js";
 import { bootScript } from "../runtime/boot.js";
 import { createSoulWindow } from "../runtime/soulwindow.js";
-import { MOBILE_QUERY } from "../runtime/config.js";
+import { AERO_THEME, DEFAULT_THEMES, MOBILE_QUERY } from "../runtime/config.js";
 import { seg7Html, seg7Set } from "../runtime/seg7.js";
 import { isPointOver } from "../runtime/drop.js";
 import { seekBar } from "../vanilla/index.js";
@@ -23,10 +23,26 @@ test("resolveHex accepts presets, short and long hex, and falls back to the defa
 
 test("accentPalette covers the same keys for every theme family", () => {
   const keys = Object.keys(kit.accentPalette("teal", "light")).sort();
-  for (const f of ["dark", "high-contrast"]) {
+  for (const f of ["dark", "high-contrast", "aero"]) {
     assert.deepEqual(Object.keys(kit.accentPalette("teal", f)).sort(), keys);
   }
   assert.equal(kit.accentPalette("#ffffff", "light")["--sys-highlight-text"], "#000000");
+});
+
+test("the aero family keeps the light colours but darker primaries, and every family carries the Aero tints", () => {
+  const light = kit.accentPalette("teal", "light");
+  const aero = kit.accentPalette("teal", "aero");
+  const hex = kit.resolveHex("teal");
+  assert.equal(aero["--sys-accent"], hex);
+  assert.equal(aero["--sys-primary"], kit.adjust(hex, -5));
+  assert.equal(aero["--sys-border-focus"], kit.adjust(hex, 10));
+  assert.equal(aero["--sys-button-hover"], light["--sys-button-hover"]);
+  assert.equal(light["--sw-aero-mid"], hex);
+  assert.equal(aero["--sw-aero-pressed-1"], kit.adjust(hex, 90));
+  // A pale accent gets dark glass text; a deep one white.
+  assert.equal(kit.aeroTints("#ffffff")["--sw-aero-glass-text"].length, 7);
+  assert.notEqual(kit.aeroTints("#ffffff")["--sw-aero-glass-text"], "#ffffff");
+  assert.equal(kit.aeroTints("#003366")["--sw-aero-glass-text"], "#ffffff");
 });
 
 test("the boot script is self-contained and applies saved theme and accent", () => {
@@ -329,6 +345,30 @@ test("auto layout follows the screen; a manual choice is saved and wins", () => 
     assert.equal(JSON.parse(page.store["x-layout"]), "mobile-dense");
     sw.setLayout("tablet");
     assert.deepEqual(seen, ["auto:mobile", "desktop:desktop", "auto:mobile", "mobile-dense:mobile-dense"]);
+  } finally {
+    page.cleanup();
+  }
+});
+
+test("a theme alias reads an old saved id as the new theme, in the boot script and the controller", () => {
+  const themes = { ...DEFAULT_THEMES, aero: AERO_THEME };
+  const opts = { storagePrefix: "x-", themes, themeAliases: { windows7: "aero" } };
+  const set = {};
+  const attrs = {};
+  const root = { setAttribute: (k, v) => (attrs[k] = v), style: { setProperty: (k, v) => (set[k] = v) } };
+  const store = { "x-theme": JSON.stringify("windows7"), "x-accent-color": JSON.stringify("teal") };
+  const win = { localStorage: { getItem: (k) => store[k] ?? null }, matchMedia: () => ({ matches: false }) };
+  new Function("window", "document", bootScript(opts))(win, { documentElement: root, getElementById: () => null });
+  assert.equal(attrs["data-theme"], "aero");
+  assert.equal(set["--sys-primary"], kit.adjust(kit.resolveHex("teal"), -5), "aero accent rules");
+
+  const page = fakePage({ "x-theme": JSON.stringify("windows7") });
+  try {
+    const sw = createSoulWindow(opts);
+    assert.equal(sw.theme(), "aero");
+    assert.equal(page.attrs["data-theme"], "aero");
+    assert.equal(JSON.parse(page.store["x-theme"]), "aero", "saved back under the new id");
+    assert.equal(sw.isDark(), false);
   } finally {
     page.cleanup();
   }
