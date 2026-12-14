@@ -4,7 +4,8 @@
  *   .group-box (title, actions, collapse)
  *   .tag-pill (+ taxonomy modifiers)
  *   .ds-loading-screen, .ds-btn-spinner, .ds-spin, text helpers (.ds-muted, .ds-label, .ds-icon-text)
- * Sizes come from density tokens and colours from theme tokens, so nothing here is per-theme. */
+ * Sizes come from density tokens, colours and paint (gradients, shadows, corners) from theme and skin
+ * tokens, so nothing here is per-theme. */
 @layer base {
   .bi {
     display: inline-flex;
@@ -16,10 +17,12 @@
 
   /* ── Button ─────────────────────────────────────────────── */
   .win-button {
-    background-color: var(--sys-button-bg);
-    color: var(--sys-control-text);
-    border: 1px solid var(--sys-button-border);
-    border-radius: 0;
+    background: var(--sw-button-bg);
+    color: var(--sw-button-text);
+    border: 1px solid var(--sw-button-border);
+    border-radius: var(--sw-button-radius);
+    box-shadow: var(--sw-button-shadow);
+    font-weight: var(--sw-button-weight);
     padding: 2px var(--sw-control-pad-x);
     height: var(--sw-control-h);
     cursor: pointer;
@@ -44,40 +47,53 @@
   }
   @media (hover: hover) {
     .win-button:hover {
-      background-color: var(--sys-button-hover);
-      border-color: var(--sys-border-focus);
+      background: var(--sw-button-hover-bg);
+      border-color: var(--sw-button-hover-border);
+      box-shadow: var(--sw-button-hover-shadow);
     }
   }
   .win-button:active {
-    background-color: var(--sys-button-active);
-    border-color: var(--sys-primary-border);
+    background: var(--sw-button-pressed-bg);
+    border-color: var(--sw-button-pressed-border);
+    box-shadow: var(--sw-button-pressed-shadow);
   }
   .win-button:disabled,
   .win-button[aria-disabled="true"] {
-    background-color: var(--sys-button-disabled-bg);
+    background: var(--sys-button-disabled-bg);
     color: var(--sys-button-disabled-text);
     border-color: var(--sys-button-disabled-border);
+    box-shadow: none;
     cursor: not-allowed;
   }
-  .win-button.primary,
-  .win-button.active {
-    background-color: var(--sys-button-primary-bg);
-    color: var(--sys-highlight-text);
-    border-color: var(--sys-button-primary-border);
+  .win-button.primary {
+    background: var(--sw-primary-bg);
+    color: var(--sw-primary-text);
+    border-color: var(--sw-primary-border);
+    box-shadow: var(--sw-primary-shadow);
+    font-weight: var(--sw-primary-weight);
   }
   .win-button.active {
+    background: var(--sw-selected-bg);
+    color: var(--sw-selected-text);
+    border-color: var(--sw-selected-border);
+    box-shadow: var(--sw-selected-shadow);
     font-weight: 600;
   }
   @media (hover: hover) {
-    .win-button.primary:hover,
+    .win-button.primary:hover {
+      background: var(--sw-primary-hover-bg);
+      border-color: var(--sw-primary-hover-border);
+      box-shadow: var(--sw-primary-hover-shadow);
+    }
     .win-button.active:hover {
-      background-color: var(--sys-button-primary-hover);
-      border-color: var(--sys-button-primary-hover);
+      background: var(--sw-selected-hover-bg);
+      border-color: var(--sw-selected-hover-border);
     }
   }
   .win-button.primary:active {
-    background-color: var(--sys-button-primary-active);
-    border-color: var(--sys-button-primary-active);
+    background: var(--sw-primary-pressed-bg);
+    border-color: var(--sw-primary-pressed-border);
+    box-shadow: var(--sw-primary-pressed-shadow);
   }
 
   /* Size modifiers. One of these is always present (the Solid Button picks a default). */
@@ -115,25 +131,29 @@
   }
 
   .win-button.ds-btn-danger {
-    background-color: var(--ds-danger-btn-bg);
-    border-color: var(--ds-danger-btn-border);
-    color: var(--ds-danger-btn-text);
+    background: var(--sw-danger-btn-bg);
+    border-color: var(--sw-danger-btn-border);
+    color: var(--sw-danger-btn-text);
+    box-shadow: var(--sw-danger-btn-shadow);
+    text-shadow: var(--sw-danger-btn-text-shadow);
   }
   .win-button.ds-btn-danger:hover {
-    background-color: var(--ds-danger-btn-hover);
-    border-color: var(--ds-danger-btn-hover);
+    background: var(--sw-danger-btn-hover-bg);
+    border-color: var(--sw-danger-btn-hover-border);
   }
   .win-button.ds-btn-danger:active {
-    background-color: var(--ds-danger-btn-active);
-    border-color: var(--ds-danger-btn-active);
+    background: var(--sw-danger-btn-pressed-bg);
+    border-color: var(--sw-danger-btn-pressed-border);
   }
 
   /* Disabled wins over the coloured variants, whose rules above match with equal or higher
    * specificity (and on hover). A loading button keeps its colour: it is the running action. */
   .win-button:is(.primary, .ds-btn-danger):is(:disabled, [aria-disabled="true"]):not(.ds-btn-loading) {
-    background-color: var(--sys-button-disabled-bg);
+    background: var(--sys-button-disabled-bg);
     color: var(--sys-button-disabled-text);
     border-color: var(--sys-button-disabled-border);
+    box-shadow: none;
+    text-shadow: none;
   }
 
   .ds-btn-spinner {
@@ -170,19 +190,31 @@
     outline: 2px solid var(--sw-focus-ring);
     outline-offset: 1px;
   }
+  .win-button:focus-visible {
+    outline: var(--sw-button-focus-outline);
+    outline-offset: var(--sw-button-focus-offset);
+  }
+  .win-button:not(:is(.primary, .active, .ds-btn-danger)):focus-visible {
+    box-shadow: var(--sw-button-focus-shadow);
+  }
   :root[data-theme="high-contrast"] :is(.win-button, button, .ds-item, .tag-pill, [role="button"], [role="radio"], [role="tab"]):focus-visible {
     outline-offset: 2px;
   }
 
   /* ── Input ──────────────────────────────────────────────── */
   .input-field {
-    background-color: var(--sys-window-bg);
+    background: var(--sw-input-bg);
     color: var(--sys-window-text);
-    border: 1px solid var(--sys-button-border);
+    border: 1px solid var(--sw-input-border);
+    border-top-color: var(--sw-input-border-top);
+    box-shadow: var(--sw-input-shadow);
     padding: 0 8px;
     height: var(--sw-control-h);
     line-height: var(--sw-control-h);
     font-size: var(--font-md);
+  }
+  .input-field:hover:not(:disabled, :focus) {
+    border-color: var(--sw-input-hover-border);
   }
   .input-field:focus-visible {
     outline: 2px solid var(--sw-focus-ring);
@@ -194,7 +226,7 @@
     outline: none;
   }
   .input-field:disabled {
-    background-color: var(--sys-button-disabled-bg);
+    background: var(--sys-button-disabled-bg);
     color: var(--sys-button-disabled-text);
     border-color: var(--sys-button-disabled-border);
   }
@@ -245,7 +277,7 @@
     border-radius: var(--sw-radius-1);
   }
   .input-clear-btn:hover {
-    background-color: var(--sys-hover-bg);
+    background: var(--sw-clear-hover-bg);
     color: var(--sys-window-text);
   }
   .input-clear-btn:active {
@@ -258,11 +290,15 @@
   /* ── Group box ──────────────────────────────────────────── */
   .group-box {
     border: 1px solid var(--sw-groupbox-border);
-    border-radius: 4px;
+    border-radius: var(--sw-groupbox-radius);
     padding: 14px 10px 10px;
     position: relative;
     background: var(--sw-groupbox-bg);
+    box-shadow: var(--sw-groupbox-shadow);
     margin-top: 8px;
+  }
+  .group-box .group-box {
+    background: var(--sw-groupbox-nested-bg);
   }
   .group-box-title {
     position: absolute;
@@ -273,7 +309,8 @@
     font-size: var(--font-sm);
     background: var(--sw-groupbox-title-bg);
     border: 1px solid var(--sw-groupbox-title-border);
-    border-radius: var(--sw-radius-2);
+    border-radius: var(--sw-groupbox-title-radius);
+    box-shadow: var(--sw-groupbox-title-shadow);
     padding: 1px 8px;
     font-weight: 600;
     color: var(--sw-groupbox-title-text);
@@ -310,7 +347,8 @@
     cursor: pointer;
   }
   .group-box-title--collapsible:hover {
-    border-color: var(--sys-border-focus);
+    border-color: var(--sw-groupbox-title-hover-border);
+    box-shadow: var(--sw-groupbox-title-hover-shadow);
   }
   .group-box-actions {
     position: absolute;
@@ -342,16 +380,19 @@
     flex-shrink: 0;
   }
   .group-box-collapse-btn:hover {
-    background-color: var(--sw-ghost-hover-bg);
-    border-color: var(--sw-ghost-hover-border);
-    color: var(--sys-text-primary);
+    background: var(--sw-collapse-hover-bg);
+    border-color: var(--sw-collapse-hover-border);
+    color: var(--sw-collapse-hover-text);
+    box-shadow: var(--sw-collapse-hover-shadow);
   }
   :root[data-theme="high-contrast"] .group-box-collapse-btn:is(:hover, :active) {
     color: var(--sys-window-bg); /* black on the white hover fill */
   }
   .group-box-collapse-btn:active {
-    background-color: var(--sw-ghost-active-bg);
-    border-color: var(--sw-ghost-active-border);
+    background: var(--sw-collapse-pressed-bg);
+    border-color: var(--sw-collapse-pressed-border);
+    color: var(--sw-collapse-pressed-text);
+    box-shadow: var(--sw-collapse-pressed-shadow);
     transform: translateY(1px);
   }
   .group-box-collapse-btn i {
@@ -383,7 +424,8 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    border-radius: var(--sw-radius-1);
+    border-radius: var(--sw-tag-radius);
+    box-shadow: var(--sw-tag-shadow);
     border: 1px solid var(--tag-meta-border);
     background-color: var(--tag-meta-bg);
     color: var(--tag-meta-text);

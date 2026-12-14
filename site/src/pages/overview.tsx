@@ -80,7 +80,8 @@ export const pages: PageDef[] = [
           title="createSoulWindow options (and the Vite plugin's)"
           rows={[
             ["storagePrefix", "string", '"sw-"', "localStorage key prefix."],
-            ["themes", "Record<string, ThemeDef>", "DEFAULT_THEMES", "Theme registry; each id needs a :root[data-theme] block."],
+            ["themes", "Record<string, ThemeDef>", "DEFAULT_THEMES", "Theme registry; each id needs a :root[data-theme] block. Add aero: AERO_THEME (and import aero.css) for Aero."],
+            ["themeAliases", "Record<string, string>", "{}", 'Old saved theme ids mapped to new ones, e.g. { windows7: "aero" }.'],
             ["defaultTheme", "string", '"system"', 'A theme id, or "system" to follow the OS.'],
             ["density", '"compact" | "comfortable" | "touch" | "auto"', '"comfortable"', "auto picks touch on coarse pointers."],
             ["layout", '"auto" | "desktop" | "mobile" | "mobile-dense"', "", "Turns the layout switch on and sets the default. Left out: no data-layout, the app is unchanged."],

@@ -114,14 +114,62 @@ export function createColorKit() {
   }
 
   /**
+   * The Aero theme's accent tints (--sw-aero-*): the glass, the 7.css hover and pressed button
+   * gradients, the group-box and badge tints. Only themes/aero.css reads them, but every family
+   * sets them so a theme switch never leaves stale tints behind.
+   */
+  function aeroTints(hex) {
+    var a = function (p) { return adjust(hex, p); };
+    var pressedText = deepText(hex, 0.14, 0.75);
+    var lightGlass = contrastText(hex) === "#000000";
+    return {
+      "--sw-aero-light": a(25),
+      "--sw-aero-mid": hex,
+      "--sw-aero-dark": linkColor(hex, false),
+      "--sw-aero-border": a(-32),
+      "--sw-aero-pressed-1": a(90),
+      "--sw-aero-pressed-2": a(77),
+      "--sw-aero-pressed-3": a(60),
+      "--sw-aero-pressed-4": a(41),
+      "--sw-aero-pressed-border": a(-25),
+      "--sw-aero-pressed-text": pressedText,
+      "--sw-aero-hover-1": a(92),
+      "--sw-aero-hover-2": a(76),
+      "--sw-aero-hover-3": a(66),
+      "--sw-aero-hover-border": a(8),
+      "--sw-aero-badge-bg": a(68),
+      "--sw-aero-badge-border": a(38),
+      "--sw-aero-badge-text": deepText(hex, 0.16, 0.7),
+      "--sw-aero-box-1": "#ffffff",
+      "--sw-aero-box-2": a(75),
+      "--sw-aero-box-border": a(40),
+      "--sw-aero-divider": a(45),
+      "--sw-aero-wall-1": a(60),
+      "--sw-aero-wall-2": a(42),
+      "--sw-aero-wall-3": a(25),
+      "--sw-aero-glass-1": a(32),
+      "--sw-aero-glass-2": a(18),
+      "--sw-aero-glass-3": hex,
+      "--sw-aero-glass-4": a(24),
+      "--sw-aero-taskbar-1": a(35),
+      "--sw-aero-taskbar-2": a(20),
+      "--sw-aero-glass-text": lightGlass ? deepText(hex, 0.12, 0.75) : "#ffffff",
+      "--sw-aero-glass-text-shadow": lightGlass
+        ? "0 0 8px rgba(255, 255, 255, 0.95), 0 0 3px #ffffff, 0 1px 0 #ffffff"
+        : "0 1px 2px rgba(0, 0, 0, 0.65), 0 0 6px rgba(0, 0, 0, 0.35)",
+    };
+  }
+
+  /**
    * Every CSS custom property the accent drives, for one theme family.
-   * family: "light" | "dark" | "high-contrast". Add-on themes (Windows 7 …) pick the family
-   * closest to them and derive any extra tints themselves from the exported helpers.
+   * family: "light" | "dark" | "high-contrast" | "aero". Aero is a light theme whose primaries sit a
+   * little darker; every family returns the same keys. Other add-on themes pick the family closest
+   * to them and derive any extra tints themselves from the exported helpers.
    */
   function accentPalette(color, family) {
     var hex = resolveHex(color);
     var a = function (p) { return adjust(hex, p); };
-    var dark = family === "dark", hc = family === "high-contrast";
+    var dark = family === "dark", hc = family === "high-contrast", aero = family === "aero";
     var onDark = dark || hc;
     var contrast = contrastText(hex);
     var link = linkColor(hex, onDark);
@@ -135,9 +183,11 @@ export function createColorKit() {
     } else if (hc) {
       primary = a(25); primaryHover = a(38); primaryActive = a(10); primaryBorder = a(-10);
       borderFocus = a(30); buttonHover = a(-60); buttonActive = a(-45); link = a(25); linkHover = a(40);
+    } else if (aero) {
+      primary = a(-5); primaryHover = a(14); primaryActive = a(-18); primaryBorder = a(-25); borderFocus = a(10);
     }
 
-    return {
+    var pal = {
       "--sys-accent": hex,
       "--sys-primary": primary,
       "--sys-primary-border": primaryBorder,
@@ -149,12 +199,15 @@ export function createColorKit() {
       "--sys-button-hover": buttonHover,
       "--sys-button-active": buttonActive,
       "--sys-button-primary-bg": hex,
-      "--sys-button-primary-border": a(-15),
+      "--sys-button-primary-border": aero ? primaryBorder : a(-15),
       "--sys-button-primary-hover": onDark ? a(10) : a(-8),
       "--sys-button-primary-active": onDark ? a(-10) : a(-15),
       "--sys-link": link,
       "--sys-link-hover": linkHover,
     };
+    var tints = aeroTints(hex);
+    for (var k in tints) pal[k] = tints[k];
+    return pal;
   }
 
   return {
@@ -170,5 +223,6 @@ export function createColorKit() {
     deepText: deepText,
     linkColor: linkColor,
     accentPalette: accentPalette,
+    aeroTints: aeroTints,
   };
 }

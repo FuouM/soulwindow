@@ -10,7 +10,8 @@
  *   --tl-*, --lcd-*  pro (DAW/NLE) layer: timeline canvas and VFD readout colours. The pro
  *             controls (knob, level meter, track toggles) use --sw-knob-*, --sw-meter-*, --sw-toggle-*.
  *   --daw-*   not tokens: per-element inputs an app sets inline (--daw-knob-angle, --daw-meter-level …).
- * Themes (themes/*.css) override colours only. Density (density.css) overrides sizes only.
+ * Themes (themes/*.css) override colours and the skin tokens (backgrounds, shadows, corners; see
+ * "skin" below), never sizes. Density (density.css) overrides sizes only.
  */
 @layer tokens {
   :root {
@@ -230,6 +231,168 @@
     --sw-checker-b: #d6d6d6;
     --sw-cm-active-line: rgba(0, 0, 0, 0.04);   /* .daw-cm-host: CodeMirror active line, selection */
     --sw-cm-selection: rgba(0, 120, 215, 0.22);
+    --sw-count-text: var(--sys-text-muted);
+    --sw-count-active-text: var(--sys-highlight-text);
+
+    /* ── skin: how surfaces are painted ─────────────────────────
+     * Backgrounds (any CSS background, gradients included), shadows, corners and weights. The flat
+     * WinForms look is the default; a theme such as themes/aero.css repaints components by setting
+     * these, never by targeting components with [data-theme] selectors. Never sizes: those are density's. */
+    --sw-desktop-bg: var(--sys-control-bg);          /* <html> / <body> behind the app */
+    --sw-desktop-text: var(--sys-control-text);
+    --sw-glass-blur: none;                           /* backdrop-filter of app bar, tab bar, dialog backdrop */
+    /* .win-button */
+    --sw-button-bg: var(--sys-button-bg);
+    --sw-button-text: var(--sys-control-text);
+    --sw-button-border: var(--sys-button-border);
+    --sw-button-radius: 0;
+    --sw-button-weight: normal;
+    --sw-button-shadow: none;
+    --sw-button-hover-bg: var(--sys-button-hover);
+    --sw-button-hover-border: var(--sys-border-focus);
+    --sw-button-hover-shadow: var(--sw-button-shadow);
+    --sw-button-pressed-bg: var(--sys-button-active);
+    --sw-button-pressed-border: var(--sys-primary-border);
+    --sw-button-pressed-shadow: var(--sw-button-shadow);
+    --sw-button-focus-outline: 2px solid var(--sw-focus-ring);
+    --sw-button-focus-offset: 1px;
+    --sw-button-focus-shadow: var(--sw-button-shadow);
+    /* .win-button.primary (the default action) */
+    --sw-primary-bg: var(--sys-button-primary-bg);
+    --sw-primary-text: var(--sys-highlight-text);
+    --sw-primary-border: var(--sys-button-primary-border);
+    --sw-primary-weight: var(--sw-button-weight);
+    --sw-primary-shadow: var(--sw-button-shadow);
+    --sw-primary-hover-bg: var(--sys-button-primary-hover);
+    --sw-primary-hover-border: var(--sys-button-primary-hover);
+    --sw-primary-hover-shadow: var(--sw-primary-shadow);
+    --sw-primary-pressed-bg: var(--sys-button-primary-active);
+    --sw-primary-pressed-border: var(--sys-button-primary-active);
+    --sw-primary-pressed-shadow: var(--sw-primary-shadow);
+    /* .win-button.active: a button that is switched on */
+    --sw-selected-bg: var(--sys-button-primary-bg);
+    --sw-selected-text: var(--sys-highlight-text);
+    --sw-selected-border: var(--sys-button-primary-border);
+    --sw-selected-shadow: var(--sw-button-shadow);
+    --sw-selected-hover-bg: var(--sys-button-primary-hover);
+    --sw-selected-hover-border: var(--sys-button-primary-hover);
+    /* .win-button.ds-btn-danger */
+    --sw-danger-btn-bg: var(--ds-danger-btn-bg);
+    --sw-danger-btn-text: var(--ds-danger-btn-text);
+    --sw-danger-btn-border: var(--ds-danger-btn-border);
+    --sw-danger-btn-shadow: var(--sw-button-shadow);
+    --sw-danger-btn-text-shadow: none;
+    --sw-danger-btn-hover-bg: var(--ds-danger-btn-hover);
+    --sw-danger-btn-hover-border: var(--ds-danger-btn-hover);
+    --sw-danger-btn-pressed-bg: var(--ds-danger-btn-active);
+    --sw-danger-btn-pressed-border: var(--ds-danger-btn-active);
+    /* the chosen tab or segment: .ds-subtab.active, .ds-segmented-btn.active, .sw-bottom-nav-item.active */
+    --sw-tab-selected-bg: var(--sys-highlight-bg);
+    --sw-tab-selected-text: var(--sys-highlight-text);
+    --sw-tab-selected-border: var(--sys-primary-border);
+    --sw-tab-selected-shadow: none;
+    /* .ds-segmented-switch */
+    --sw-segmented-bg: var(--sys-button-bg);
+    --sw-segmented-radius: var(--sw-radius-1);
+    --sw-segmented-shadow: none;
+    --sw-segmented-hover-bg: var(--sys-button-hover);
+    --sw-segmented-divider: var(--sys-border-dark);
+    /* .group-box (colours above, with the other component tokens) */
+    --sw-groupbox-radius: 4px;
+    --sw-groupbox-shadow: none;
+    --sw-groupbox-nested-bg: var(--sw-groupbox-bg);
+    --sw-groupbox-title-radius: var(--sw-radius-2);
+    --sw-groupbox-title-shadow: none;
+    --sw-groupbox-title-hover-border: var(--sys-border-focus);
+    --sw-groupbox-title-hover-shadow: var(--sw-groupbox-title-shadow);
+    --sw-collapse-hover-bg: var(--sw-ghost-hover-bg);
+    --sw-collapse-hover-border: var(--sw-ghost-hover-border);
+    --sw-collapse-hover-text: var(--sys-text-primary);
+    --sw-collapse-hover-shadow: none;
+    --sw-collapse-pressed-bg: var(--sw-ghost-active-bg);
+    --sw-collapse-pressed-border: var(--sw-ghost-active-border);
+    --sw-collapse-pressed-text: var(--sw-collapse-hover-text);
+    --sw-collapse-pressed-shadow: none;
+    /* .input-field, .ds-select */
+    --sw-input-bg: var(--sys-window-bg);
+    --sw-input-border: var(--sys-button-border);
+    --sw-input-border-top: var(--sw-input-border);
+    --sw-input-hover-border: var(--sw-input-border);
+    --sw-input-shadow: none;
+    --sw-clear-hover-bg: var(--sys-hover-bg);
+    /* .ds-modal-* */
+    --sw-modal-bg: var(--sys-control-bg);
+    --sw-modal-border: var(--sys-border-dark);
+    --sw-modal-radius: var(--sw-radius-2);
+    --sw-modal-header-bg: transparent;
+    --sw-modal-header-border: var(--sys-border-dark);
+    --sw-modal-header-shadow: none;
+    --sw-modal-title-text: var(--sys-window-text);
+    --sw-modal-title-shadow: none;
+    --sw-modal-body-bg: transparent;
+    --sw-modal-footer-bg: transparent;
+    --sw-modal-footer-border: var(--sys-border-dark);
+    --sw-modal-footer-shadow: none;
+    --sw-close-border: var(--sw-button-border);     /* the dialog's close button */
+    --sw-close-hover-bg: var(--sw-button-hover-bg);
+    --sw-close-hover-border: var(--sw-button-hover-border);
+    --sw-close-hover-text: var(--sw-button-text);
+    --sw-close-hover-shadow: var(--sw-button-hover-shadow);
+    --sw-close-pressed-bg: var(--sw-button-pressed-bg);
+    --sw-close-pressed-border: var(--sw-button-pressed-border);
+    /* .ds-switch */
+    --sw-switch-track-bg: var(--sys-button-bg);
+    --sw-switch-track-border: var(--sys-button-border);
+    --sw-switch-track-radius: var(--sw-radius-1);
+    --sw-switch-track-shadow: none;
+    --sw-switch-track-hover-bg: var(--sys-button-hover);
+    --sw-switch-track-hover-border: var(--sys-border-focus);
+    --sw-switch-on-bg: var(--sys-highlight-bg);
+    --sw-switch-on-border: var(--sys-highlight-bg);
+    --sw-switch-on-hover-bg: var(--sys-button-primary-hover);
+    --sw-switch-on-hover-border: var(--sys-button-primary-hover);
+    --sw-switch-thumb-fill: var(--sys-switch-thumb-bg);
+    --sw-switch-thumb-checked-fill: var(--sys-switch-thumb-checked-bg);
+    --sw-switch-thumb-radius: 1px;
+    --sw-switch-thumb-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    /* .ds-progress-track / .ds-progress-fill */
+    --sw-progress-track-bg: var(--sys-border-light);
+    --sw-progress-track-border: var(--sys-border-medium);
+    --sw-progress-track-shadow: none;
+    --sw-progress-fill-bg: var(--sys-primary);
+    --sw-progress-fill-shadow: none;
+    /* .tag-pill */
+    --sw-tag-radius: var(--sw-radius-1);
+    --sw-tag-shadow: none;
+    /* .ds-item */
+    --sw-item-bg: var(--sys-card-bg);
+    --sw-item-border: var(--sys-border-light);
+    --sw-item-radius: var(--sw-radius-1);
+    --sw-item-hover-bg: var(--sys-hover-bg);
+    --sw-item-hover-border: var(--sys-primary-border);
+    --sw-item-transition: background-color 0.12s ease, border-color 0.12s ease; /* none for gradient skins */
+    /* .ds-settings-row.has-divider */
+    --sw-divider: var(--sys-border-light);
+    --sw-divider-shadow: none;
+    /* .ds-stat-card */
+    --sw-stat-bg: var(--sys-control-bg);
+    --sw-stat-border: var(--sys-border-light);
+    --sw-stat-radius: var(--sw-radius-2);
+    --sw-stat-shadow: none;
+    --sw-stat-value: var(--sys-primary);
+    --sw-stat-label: var(--sys-text-secondary);
+    /* .sw-appbar, .sw-bottom-nav */
+    --sw-appbar-bg: var(--sys-menu-bg);
+    --sw-appbar-border: var(--sys-border-medium);
+    --sw-appbar-shadow: none;
+    --sw-appbar-text: var(--sys-control-text);
+    --sw-appbar-text-shadow: none;
+    --sw-bottom-nav-bg: var(--sys-menu-bg);
+    --sw-bottom-nav-border: var(--sys-border-medium);
+    --sw-bottom-nav-shadow: none;
+    --sw-bottom-nav-active-bg: var(--sys-bg-active);
+    --sw-bottom-nav-active-text: var(--sys-link);
+    --sw-bottom-nav-active-shadow: inset 0 2px 0 var(--sys-highlight-bg);
 
     /* ── pro: timeline canvas (read with readTokens("--tl-")) ── */
     --tl-bg: #ffffff;

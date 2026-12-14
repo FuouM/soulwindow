@@ -49,6 +49,11 @@ export interface SoulWindowOptions {
   legacyLayoutKey?: string | null;
   /** id of the <meta name="theme-color"> to update. Default "sw-theme-color-meta". */
   metaId?: string;
+  /**
+   * Old theme ids that now mean another theme, e.g. `{ windows7: "aero" }`. A saved old id is read
+   * as the new one (by the boot script too) and saved back under the new id.
+   */
+  themeAliases?: Record<string, string>;
   /** Also toggle `<prefix><theme>` and `<prefix>dark` classes on <body> (for old selectors). Off by default. */
   legacyClassPrefix?: string;
 }
@@ -64,11 +69,14 @@ export interface ResolvedOptions {
   layoutKey: string;
   legacyLayoutKey: string | null;
   metaId: string;
+  themeAliases: Record<string, string>;
   legacyClassPrefix: string | null;
 }
 
 export type CoreThemeId = "light" | "dark" | "high-contrast";
 export const DEFAULT_THEMES: Readonly<Record<CoreThemeId, ThemeDef>>;
+/** The Aero add-on theme (Windows 7 glass). Register it and import soulwindow/css/themes/aero.css. */
+export const AERO_THEME: ThemeDef;
 export const DENSITIES: readonly Density[];
 export const LAYOUTS: readonly LayoutPref[];
 export const MOBILE_QUERY: string;

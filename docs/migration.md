@@ -6,7 +6,7 @@ Order: safest first. Each step is its own PR in that app's repo, pinned to a Sou
 
 | App | Stack | Style source | State |
 |---|---|---|---|
-| DynastyReader | Solid | `src/styles/` (origin of SoulWindow) | Most complete: light, dark, high contrast, plus a Windows 7 Aero add-on, accent, UI scale, mobile. Per-context `!important` size overrides throughout `mobile.css`, `browse.css`, `cache.css`. Accent maths duplicated in `index.html` and `stores/accent-color.ts`, already drifted (head script has no high-contrast / Windows 7 rules). |
+| DynastyReader | Solid | `src/styles/` (origin of SoulWindow) | Most complete: light, dark, high contrast, plus a Windows 7 Aero add-on (now SoulWindow's opt-in `aero` theme; DR keeps only its own chrome), accent, UI scale, mobile. Per-context `!important` size overrides throughout `mobile.css`, `browse.css`, `cache.css`. Accent maths duplicated in `index.html` and `stores/accent-color.ts`, already drifted (head script has no high-contrast / Windows 7 rules). |
 | Lyric-Sync `web/` | Solid | copy of DR's styles + `daw.css` (2.6k lines) | `tokens.css` identical to DR's; ~5.4k lines of DR CSS copied but never imported (`reader`, `browse`, `library`, `cache`, `mobile`, `settings`). `daw.css` re-implements buttons (`.daw-btn`, `.daw-seg`, `.daw-icon-btn`). |
 | probable-video-editor `app/` | plain TS | own `daw.css` (1.6k lines) | Own `--sys-*` values that **collide in meaning** (`--sys-border-light` is a dark grey there, the bevel highlight in DR). Dark only. Seven-segment code duplicated from Lyric-Sync as HTML strings. |
 | Curator dashboard | plain TS | `styles/*.css` | 20 hard-coded `--sys-*` (light only). Own scales: `--space-xs…`, `--text-*` 9/11/13/15px, `--z-modal: 9999`. |

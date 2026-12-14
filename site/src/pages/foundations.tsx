@@ -1,5 +1,5 @@
-import { For } from "solid-js";
-import { Button, Icon, InputField, LayoutSwitch, SegmentedSwitch, Switch, useSoulWindow } from "../../../solid";
+import { For, createSignal } from "solid-js";
+import { Button, GroupBox, Icon, IconText, InputField, LayoutSwitch, Modal, ProgressBar, SegmentedSwitch, Switch, useSoulWindow } from "../../../solid";
 import { sw } from "../sw";
 import { DocTable, Example, P, PropsTable, type PageDef } from "../ui";
 import { regions } from "../snippet";
@@ -84,6 +84,87 @@ function DensityPicker() {
   );
 }
 // #endregion
+
+// #region aero
+// main.tsx (and the same options in vite.config.ts, so the boot script agrees)
+// import "soulwindow/css";
+// import "soulwindow/css/themes/aero.css";
+// import { AERO_THEME, DEFAULT_THEMES, createSoulWindow } from "soulwindow/runtime";
+// const sw = createSoulWindow({
+//   themes: { ...DEFAULT_THEMES, aero: AERO_THEME },
+//   themeAliases: { windows7: "aero" }, // optional: an old saved id becomes Aero
+// });
+function AeroSample() {
+  const [open, setOpen] = createSignal(false);
+  const [view, setView] = createSignal("grid");
+  const [on, setOn] = createSignal(true);
+  return (
+    <GroupBox title={<IconText icon={<Icon name="window" />}>Aero</IconText>}>
+      <div class="site-col">
+        <div class="site-row">
+          <Button text="Default" />
+          <Button variant="primary" icon={<Icon name="save" />} text="Primary" />
+          <Button active text="Selected" />
+          <Button variant="danger" text="Delete" />
+          <Button text="Open dialog" onClick={() => setOpen(true)} />
+        </div>
+        <div class="site-row">
+          <SegmentedSwitch
+            aria-label="View"
+            value={view()}
+            onChange={setView}
+            options={[
+              { value: "grid", text: "Grid" },
+              { value: "list", text: "List" },
+            ]}
+          />
+          <Switch checked={on()} onChange={setOn} label="Glass" />
+          <InputField placeholder="Search" wrapperStyle={{ width: "160px" }} />
+        </div>
+        <ProgressBar value={0.6} aria-label="Download" />
+      </div>
+      <Modal
+        open={open()}
+        title={<IconText icon={<Icon name="window" />}>Aero dialog</IconText>}
+        width={360}
+        onClose={() => setOpen(false)}
+        footer={<Button variant="primary" text="OK" onClick={() => setOpen(false)} />}
+      >
+        Glass header, ruby close button, pale body.
+      </Modal>
+    </GroupBox>
+  );
+}
+// #endregion
+
+function AeroTry() {
+  const s = useSoulWindow(sw);
+  return (
+    <div class="site-row">
+      <Button variant={s.theme() === "aero" ? "default" : "primary"} text={s.theme() === "aero" ? "Back to light" : "Try Aero"} onClick={() => sw.setTheme(s.theme() === "aero" ? "light" : "aero")} />
+      <span class="ds-muted">Theme now: {sw.themes[s.theme()]?.label ?? s.theme()}</span>
+    </div>
+  );
+}
+
+const AERO_TINTS = ["--sw-aero-light", "--sw-aero-mid", "--sw-aero-dark", "--sw-aero-hover-1", "--sw-aero-pressed-1", "--sw-aero-glass-1", "--sw-aero-wall-1", "--sw-aero-taskbar-1"];
+
+function AeroTints() {
+  const value = useTokenValue();
+  return (
+    <div class="site-tokens">
+      <For each={AERO_TINTS}>
+        {(name) => (
+          <div class="site-token" title={`${name}: ${value(name)}`}>
+            <span class="site-chip" style={{ background: `var(${name})` }} />
+            <code>{name}</code>
+            <span class="ds-muted site-token-value">{value(name)}</span>
+          </div>
+        )}
+      </For>
+    </div>
+  );
+}
 
 const COLOR_TOKENS: [string, string[]][] = [
   ["Surfaces", ["--sys-control-bg", "--sys-window-bg", "--sys-card-bg", "--sys-menu-bg", "--sys-status-bg", "--sys-hover-bg", "--sys-bg-active"]],
@@ -172,7 +253,7 @@ export const pages: PageDef[] = [
     title: "Themes and accents",
     group: "foundations",
     icon: "palette",
-    summary: "Light, dark and high contrast, and any accent colour. Themes change colours only, so components need no per-theme CSS.",
+    summary: "Light, dark and high contrast, the opt-in Aero theme, and any accent colour. Themes change colours and skin tokens only, so components need no per-theme CSS.",
     imports: `import { createSoulWindow } from "soulwindow/runtime";`,
     render: () => (
       <>
@@ -201,8 +282,44 @@ export const pages: PageDef[] = [
         />
         <P>
           Add a theme by passing <code>themes</code> to createSoulWindow and the Vite plugin, with a matching <code>:root[data-theme="id"]</code> block
-          of tokens. A component never has theme selectors; if a theme needs a different value, it gets a component token.
+          of tokens in <code>@layer themes</code>. A component never has theme selectors; if a theme needs a different value, it gets a component token.
+          Besides colours, a theme may set the skin tokens (<code>--sw-button-bg</code>, <code>--sw-modal-header-bg</code>, <code>--sw-appbar-bg</code> …:
+          backgrounds and gradients, shadows, corners, weights), never sizes. That is how <a href="#/aero">Aero</a> works.
         </P>
+      </>
+    ),
+  },
+  {
+    id: "aero",
+    title: "Aero",
+    group: "foundations",
+    icon: "window",
+    summary: "A Windows 7 look: gradient buttons, glass dialog headers and app bar, a taskbar bottom nav. Opt in with one CSS import and one theme entry.",
+    imports: `import "soulwindow/css/themes/aero.css";\nimport { AERO_THEME, DEFAULT_THEMES } from "soulwindow/runtime";`,
+    render: () => (
+      <>
+        <Example title="Set up" desc="Aero is not in DEFAULT_THEMES or soulwindow/css: an app adds both. It works with every accent and density." code={code("aero")}>
+          <AeroTry />
+          <AeroSample />
+        </Example>
+        <Example
+          title="Accent tints"
+          desc="The runtime derives these from the accent for every theme; aero.css builds its gradients from them, and an app can use them for its own Aero chrome."
+          code={`.my-titlebar {\n  background: var(--sw-aero-glass);\n  color: var(--sw-aero-glass-text);\n}`}
+        >
+          <AeroTints />
+        </Example>
+        <DocTable
+          aria-label="Aero pieces"
+          headers={["Piece", "What it is"]}
+          rows={[
+            [<code>css/themes/aero.css</code>, "Colours and skin tokens for :root[data-theme=\"aero\"], in @layer themes."],
+            [<code>AERO_THEME</code>, 'The registry entry: family "aero", label, browser bar colour, boot background and text.'],
+            [<code>family: "aero"</code>, "Light accent rules with darker primaries, so white text stays readable on the gradients."],
+            [<code>--sw-aero-*</code>, "Tints from the accent (light, mid, dark, hover, pressed, glass, wallpaper, taskbar) and, in aero.css, the gradients made from them."],
+            [<code>themeAliases</code>, 'Maps an old saved theme id to a new one, e.g. { windows7: "aero" }; the new id is saved back.'],
+          ]}
+        />
       </>
     ),
   },

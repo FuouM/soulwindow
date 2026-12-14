@@ -61,7 +61,16 @@ export function createSoulWindow(options) {
     return systemDark() && cfg.themes.dark ? "dark" : cfg.themes.light ? "light" : ids[0];
   }
 
-  var saved = storageGet("theme");
+  function savedTheme() {
+    var t = storageGet("theme");
+    if (typeof t === "string" && cfg.themeAliases[t] && cfg.themes[cfg.themeAliases[t]]) {
+      t = cfg.themeAliases[t];
+      storageSet("theme", t);
+    }
+    return t;
+  }
+
+  var saved = savedTheme();
   var followSystem = !(typeof saved === "string" && cfg.themes[saved]);
   var state = {
     theme: followSystem ? fallbackTheme() : saved,
@@ -198,7 +207,7 @@ export function createSoulWindow(options) {
     // Keep several windows of the same app in step.
     window.addEventListener("storage", function (ev) {
       if (ev.key === cfg.storagePrefix + "theme" || ev.key === cfg.storagePrefix + "accent-color") {
-        var th = storageGet("theme");
+        var th = savedTheme();
         var ac = storageGet("accent-color");
         if (typeof th === "string" && cfg.themes[th]) {
           state.theme = th;

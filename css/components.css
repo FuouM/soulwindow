@@ -18,8 +18,9 @@
     display: inline-flex;
     align-items: stretch;
     border: 1px solid var(--sys-button-border);
-    background: var(--sys-button-bg);
-    border-radius: var(--sw-radius-1);
+    background: var(--sw-segmented-bg);
+    border-radius: var(--sw-segmented-radius);
+    box-shadow: var(--sw-segmented-shadow);
     overflow: hidden;
     height: var(--sw-control-h);
   }
@@ -32,6 +33,7 @@
     font-size: var(--font-sm);
     font-weight: 500;
     border-radius: 0;
+    box-shadow: none;
   }
   .ds-segmented-btn.win-button:not(:has(.ds-btn-text)) {
     width: var(--sw-icon-btn);
@@ -40,15 +42,16 @@
     font-size: var(--font-md);
   }
   .ds-segmented-btn.win-button:hover {
-    background: var(--sys-button-hover);
+    background: var(--sw-segmented-hover-bg);
   }
   .ds-segmented-btn.win-button.active {
-    background: var(--sys-highlight-bg);
-    color: var(--sys-highlight-text);
+    background: var(--sw-tab-selected-bg);
+    color: var(--sw-tab-selected-text);
+    box-shadow: var(--sw-tab-selected-shadow);
     font-weight: 500;
   }
   .ds-segmented-btn.win-button + .ds-segmented-btn.win-button {
-    border-left: 1px solid var(--sys-border-dark);
+    border-left: 1px solid var(--sw-segmented-divider);
   }
   .ds-segmented-btn.win-button:disabled {
     opacity: var(--sw-disabled-opacity);
@@ -97,22 +100,23 @@
     width: 38px;
     min-width: 38px;
     height: 20px;
-    border: 1px solid var(--sys-button-border);
-    border-radius: var(--sw-radius-1);
-    background: var(--sys-button-bg);
+    border: 1px solid var(--sw-switch-track-border);
+    border-radius: var(--sw-switch-track-radius);
+    background: var(--sw-switch-track-bg);
+    box-shadow: var(--sw-switch-track-shadow);
     transition: background 0.12s ease, border-color 0.12s ease;
   }
   .ds-switch:hover:not(:disabled) .ds-switch-track {
-    background: var(--sys-button-hover);
-    border-color: var(--sys-border-focus);
+    background: var(--sw-switch-track-hover-bg);
+    border-color: var(--sw-switch-track-hover-border);
   }
   .ds-switch.checked .ds-switch-track {
-    background: var(--sys-highlight-bg);
-    border-color: var(--sys-highlight-bg);
+    background: var(--sw-switch-on-bg);
+    border-color: var(--sw-switch-on-border);
   }
   .ds-switch.checked:hover:not(:disabled) .ds-switch-track {
-    background: var(--sys-button-primary-hover);
-    border-color: var(--sys-button-primary-hover);
+    background: var(--sw-switch-on-hover-bg);
+    border-color: var(--sw-switch-on-hover-border);
   }
   .ds-switch-thumb {
     position: absolute;
@@ -120,15 +124,15 @@
     left: 1px;
     width: 16px;
     height: 16px;
-    border-radius: 1px;
-    background: var(--sys-switch-thumb-bg);
+    border-radius: var(--sw-switch-thumb-radius);
+    background: var(--sw-switch-thumb-fill);
     border: 1px solid var(--sys-switch-thumb-border);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    box-shadow: var(--sw-switch-thumb-shadow);
     transition: transform 0.12s cubic-bezier(0.4, 0, 0.2, 1), background 0.12s ease;
   }
   .ds-switch.checked .ds-switch-thumb {
     transform: translateX(18px);
-    background: var(--sys-switch-thumb-checked-bg);
+    background: var(--sw-switch-thumb-checked-fill);
     border-color: rgba(0, 0, 0, 0.25);
   }
 
@@ -378,9 +382,10 @@
     gap: 4px;
   }
   .ds-subtab.win-button.active {
-    background: var(--sys-highlight-bg);
-    color: var(--sys-highlight-text);
-    border-color: var(--sys-primary-border);
+    background: var(--sw-tab-selected-bg);
+    color: var(--sw-tab-selected-text);
+    border-color: var(--sw-tab-selected-border);
+    box-shadow: var(--sw-tab-selected-shadow);
   }
   .ds-subtab-count {
     display: inline-flex;
@@ -395,13 +400,13 @@
     line-height: 1;
     border-radius: 9999px;
     background: var(--sw-count-bg);
-    color: var(--sys-text-muted);
+    color: var(--sw-count-text);
     font-variant-numeric: tabular-nums;
     flex-shrink: 0;
   }
   .ds-subtab.active .ds-subtab-count {
     background: var(--sw-count-active-bg);
-    color: var(--sys-highlight-text);
+    color: var(--sw-count-active-text);
   }
 
   /* ── Modal ──────────────────────────────────────────────── */
@@ -409,6 +414,8 @@
     position: fixed;
     inset: 0;
     background: var(--sw-backdrop);
+    backdrop-filter: var(--sw-glass-blur);
+    -webkit-backdrop-filter: var(--sw-glass-blur);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -419,9 +426,9 @@
     animation: ds-modal-fade 0.12s ease-out;
   }
   .ds-modal-window {
-    background: var(--sys-control-bg);
-    border: 1px solid var(--sys-border-dark);
-    border-radius: var(--sw-radius-2);
+    background: var(--sw-modal-bg);
+    border: 1px solid var(--sw-modal-border);
+    border-radius: var(--sw-modal-radius);
     box-shadow: var(--sw-modal-shadow);
     display: flex;
     flex-direction: column;
@@ -437,7 +444,9 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    border-bottom: 1px solid var(--sys-border-dark);
+    background: var(--sw-modal-header-bg);
+    border-bottom: 1px solid var(--sw-modal-header-border);
+    box-shadow: var(--sw-modal-header-shadow);
     padding: 4px 8px;
     height: var(--sw-header-h);
     flex-shrink: 0;
@@ -445,13 +454,31 @@
   .ds-modal-title {
     font-weight: 600;
     font-size: var(--font-lg);
-    color: var(--sys-window-text);
+    color: var(--sw-modal-title-text);
+    text-shadow: var(--sw-modal-title-shadow);
     display: flex;
     align-items: center;
     gap: 6px;
     min-width: 0;
   }
+  .ds-modal-close.win-button {
+    border-color: var(--sw-close-border);
+  }
+  @media (hover: hover) {
+    .ds-modal-close.win-button:hover {
+      background: var(--sw-close-hover-bg);
+      border-color: var(--sw-close-hover-border);
+      color: var(--sw-close-hover-text);
+      box-shadow: var(--sw-close-hover-shadow);
+    }
+  }
+  .ds-modal-close.win-button:active {
+    background: var(--sw-close-pressed-bg);
+    border-color: var(--sw-close-pressed-border);
+    color: var(--sw-close-hover-text);
+  }
   .ds-modal-body {
+    background: var(--sw-modal-body-bg);
     padding: 8px 12px;
     flex: 1 1 auto;
     min-height: 0;
@@ -462,7 +489,9 @@
     justify-content: flex-end;
     align-items: center;
     gap: 6px;
-    border-top: 1px solid var(--sys-border-dark);
+    background: var(--sw-modal-footer-bg);
+    border-top: 1px solid var(--sw-modal-footer-border);
+    box-shadow: var(--sw-modal-footer-shadow);
     padding: 8px 12px;
     flex-shrink: 0;
   }
@@ -489,19 +518,19 @@
     display: flex;
     align-items: flex-start;
     gap: 8px;
-    border: 1px solid var(--sys-border-light);
-    background: var(--sys-card-bg);
+    border: 1px solid var(--sw-item-border);
+    background: var(--sw-item-bg);
     padding: var(--sw-row-pad);
     margin-bottom: 4px;
-    border-radius: var(--sw-radius-1);
-    transition: background-color 0.12s ease, border-color 0.12s ease;
+    border-radius: var(--sw-item-radius);
+    transition: var(--sw-item-transition);
   }
   .ds-item[role="button"] {
     cursor: pointer;
   }
   .ds-item[role="button"]:hover {
-    background: var(--sys-hover-bg);
-    border-color: var(--sys-primary-border);
+    background: var(--sw-item-hover-bg);
+    border-color: var(--sw-item-hover-border);
   }
   .ds-item[role="button"]:active {
     background: var(--sys-bg-active);
@@ -579,7 +608,8 @@
   }
   .ds-settings-row.has-divider {
     padding-top: 6px;
-    border-top: 1px solid var(--sys-border-light);
+    border-top: 1px solid var(--sw-divider);
+    box-shadow: var(--sw-divider-shadow);
   }
   .ds-settings-row-label {
     flex: 1;
@@ -676,9 +706,10 @@
   /* ── Stat card ──────────────────────────────────────────── */
   .ds-stat-card {
     padding: 8px 10px;
-    background: var(--sys-control-bg);
-    border: 1px solid var(--sys-border-light);
-    border-radius: var(--sw-radius-2);
+    background: var(--sw-stat-bg);
+    border: 1px solid var(--sw-stat-border);
+    border-radius: var(--sw-stat-radius);
+    box-shadow: var(--sw-stat-shadow);
     display: flex;
     flex-direction: column;
     gap: 2px;
@@ -686,12 +717,12 @@
   .ds-stat-val {
     font-size: 16px;
     font-weight: 700;
-    color: var(--sys-primary);
+    color: var(--sw-stat-value);
     font-variant-numeric: tabular-nums;
   }
   .ds-stat-lbl {
     font-size: var(--font-sm);
-    color: var(--sys-text-secondary);
+    color: var(--sw-stat-label);
   }
   .ds-stat-card--success .ds-stat-val {
     color: var(--sw-ok);
@@ -725,15 +756,17 @@
     position: relative;
     width: 100%;
     height: var(--sw-progress-h);
-    background: var(--sys-border-light);
-    border: 1px solid var(--sys-border-medium);
+    background: var(--sw-progress-track-bg);
+    border: 1px solid var(--sw-progress-track-border);
     border-radius: var(--sw-radius-1);
+    box-shadow: var(--sw-progress-track-shadow);
     overflow: hidden;
   }
   .ds-progress-fill {
     height: 100%;
     max-width: 100%;
-    background: var(--sys-primary);
+    background: var(--sw-progress-fill-bg);
+    box-shadow: var(--sw-progress-fill-shadow);
     transition: width 0.2s ease;
   }
   /* A 3px line under a row (download cards). */
