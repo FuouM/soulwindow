@@ -354,20 +354,20 @@ export const pages: PageDef[] = [
     title: "Button",
     group: "controls",
     icon: "hand-index",
-    summary: "The .win-button: flat, 1px border, default / primary / danger, five sizes, a loading state and a two-click delete.",
+    summary: "Flat, 1px-bordered WinForms buttons with default, primary, and danger variants, five sizes, loading state, and two-click delete confirmation.",
     imports,
     render: () => (
       <>
         <Example title="Variants" code={code("button-variants")}>
           <ButtonVariants />
         </Example>
-        <Example title="Sizes" desc="Icon-only buttons are square. Sizes come from the density, so the same size grows in touch density and the mobile layout." code={code("button-sizes")}>
+        <Example title="Sizes" desc="Icon-only buttons are square. Button heights scale automatically with the active density and layout." code={code("button-sizes")}>
           <ButtonSizes />
         </Example>
-        <Example title="Loading and busy" desc="loading shows a spinner, sets aria-busy and disables the button. Click Download." code={code("button-loading")}>
+        <Example title="Loading and busy" desc="Setting loading replaces the icon with a spinner, sets aria-busy, and disables the button." code={code("button-loading")}>
           <ButtonLoading />
         </Example>
-        <Example title="ConfirmDeleteButton" desc="The first click arms it (red, with a check); a second click within 3 seconds runs onConfirm. Clicking elsewhere disarms it." code={code("confirm-delete")}>
+        <Example title="ConfirmDeleteButton" desc="First click arms the button in red; a second click within 3 seconds runs onConfirm. Clicking elsewhere disarms it." code={code("confirm-delete")}>
           <ConfirmDelete />
         </Example>
         <Example title="IconText" desc="An icon and a label inline, for group-box titles and labels." code={code("icon-text")}>
@@ -418,7 +418,7 @@ export const pages: PageDef[] = [
     title: "SegmentedSwitch",
     group: "controls",
     icon: "toggles",
-    summary: "One choice out of a few, as joined buttons (a radio group). Text, icons or both.",
+    summary: "Joined radio-group buttons for picking one option from a small set. Supports text, icons, or both.",
     imports: `import { SegmentedSwitch, Icon } from "soulwindow/solid";`,
     render: () => (
       <>
@@ -457,7 +457,7 @@ export const pages: PageDef[] = [
     title: "Switch",
     group: "controls",
     icon: "toggle-on",
-    summary: "An on/off toggle with a square WinForms track. For settings, see also SettingsToggleRow.",
+    summary: "On/off toggle switch with a square WinForms track. For labelled rows, see SettingsToggleRow.",
     imports: `import { Switch } from "soulwindow/solid";`,
     render: () => (
       <>
@@ -490,7 +490,7 @@ export const pages: PageDef[] = [
     title: "Checkbox",
     group: "controls",
     icon: "check2-square",
-    summary: "The WinForms check box on a native input, with an indeterminate (dash) state. Works as plain HTML from any framework.",
+    summary: "Native checkbox styled with appearance: none, supporting checked and indeterminate states from any framework.",
     imports: `import { Checkbox } from "soulwindow/solid";`,
     render: () => (
       <>
@@ -501,8 +501,8 @@ export const pages: PageDef[] = [
           <CheckboxHtml />
         </Example>
         <P>
-          The box is 13px on desktop like WinForms. In touch density and the mobile-dense layout the label is a row at least as tall as a row
-          action; in the mobile layout the box is drawn at 20px in a 44px row.
+          The box is 13px on desktop. In touch density and <code>mobile-dense</code>, the label expands to a touch-friendly row; in{" "}
+          <code>mobile</code>, the box scales to 22px inside a 44px row.
         </P>
         <PropsTable
           title="CheckboxProps"
@@ -533,7 +533,7 @@ export const pages: PageDef[] = [
     title: "RadioGroup",
     group: "controls",
     icon: "ui-radios",
-    summary: "Radio buttons on native inputs, stacked or in a wrapping row. Arrow keys move between them.",
+    summary: "Stacked or wrapping radio buttons built on native inputs with full arrow-key navigation.",
     imports: `import { RadioGroup } from "soulwindow/solid";`,
     render: () => (
       <>
@@ -576,7 +576,7 @@ export const pages: PageDef[] = [
     title: "NumericUpDown",
     group: "controls",
     icon: "123",
-    summary: "A number box with up and down buttons, like the WinForms NumericUpDown. Clamped, snapped to a step, and repeats while a button is held.",
+    summary: "Numeric input with up/down stepper buttons, clamping, step snapping, and press-and-hold repeat.",
     imports: `import { NumericUpDown } from "soulwindow/solid";`,
     render: () => (
       <>
@@ -588,8 +588,8 @@ export const pages: PageDef[] = [
           <NumericBasic />
         </Example>
         <P>
-          In the mobile layout the two buttons sit side by side at the right as 36px squares that take taps over 44px. Set the width with a class
-          (or <code>--sw-spin-w</code>); it is 96px on desktop and 160px in the mobile layout.
+          In the mobile layout, the up and down buttons sit side by side at 40px each inside a 44px-tall input. Override the default width with a
+          class or <code>--sw-spin-w</code>.
         </P>
         <PropsTable
           title="NumericUpDownProps"
@@ -622,7 +622,7 @@ export const pages: PageDef[] = [
     title: "Select",
     group: "controls",
     icon: "menu-down",
-    summary: "A native <select> in the input style. Keeps its value when the options arrive later.",
+    summary: "Styled native <select> that preserves its selected value even when options load asynchronously.",
     imports: `import { Select } from "soulwindow/solid";`,
     render: () => (
       <>
@@ -656,7 +656,7 @@ export const pages: PageDef[] = [
     title: "InputField",
     group: "controls",
     icon: "input-cursor-text",
-    summary: "Text input with an inline clear button, Enter / Escape handlers and a slot for a typeahead list.",
+    summary: "Text input with an inline clear button, Enter/Escape callbacks, and a slot for a typeahead dropdown.",
     imports: `import { InputField } from "soulwindow/solid";`,
     render: () => (
       <>

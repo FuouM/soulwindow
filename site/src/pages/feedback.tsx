@@ -144,7 +144,7 @@ export const pages: PageDef[] = [
     title: "Banner",
     group: "feedback",
     icon: "exclamation-square",
-    summary: "A one-line notice across a panel, in four tones, with optional actions.",
+    summary: "Full-width inline notice banner in four semantic tones (info, ok, warn, error) with optional trailing actions.",
     imports: `import { Banner } from "soulwindow/solid";`,
     render: () => (
       <>
@@ -169,7 +169,7 @@ export const pages: PageDef[] = [
     title: "Loading, empty and error",
     group: "feedback",
     icon: "hourglass-split",
-    summary: "The spinning yin-yang orb, the empty state, a failure with a retry, and a spinner that waits before it shows.",
+    summary: "Spinning yin-yang indicator, empty state placeholder, retryable error row, and a delayed spinner hook that prevents flicker on fast loads.",
     imports: `import { Loading, EmptyState, ErrorRetryRow, useDelayedSpinner } from "soulwindow/solid";`,
     render: () => (
       <>
@@ -214,7 +214,7 @@ export const pages: PageDef[] = [
     title: "ProgressBar and DropZone",
     group: "feedback",
     icon: "bar-chart-steps",
-    summary: "Determinate and busy progress bars, a thin line for rows, and a dashed file drop target.",
+    summary: "Determinate and indeterminate progress bars, thin row-level progress lines, and a dashed drag-and-drop file target.",
     imports: `import { ProgressBar, DropZone } from "soulwindow/solid";`,
     render: () => (
       <>
@@ -263,7 +263,7 @@ export const pages: PageDef[] = [
     title: "StatCard and tag pills",
     group: "feedback",
     icon: "123",
-    summary: "A number with its label, in five tones, and the coloured tag pills.",
+    summary: "Compact metric card in five semantic tones, plus colour-coded tag pills.",
     imports: `import { StatCard } from "soulwindow/solid";`,
     render: () => (
       <>

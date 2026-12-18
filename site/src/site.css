@@ -18,6 +18,12 @@
     background: var(--sys-menu-bg);
     border-bottom: 1px solid var(--sys-border-dark);
   }
+  .site-toolbar-sep {
+    width: 1px;
+    height: 18px;
+    background: var(--sys-border-medium);
+    margin: 0 var(--space-1);
+  }
   .site-brand {
     display: inline-flex;
     align-items: center;
@@ -315,7 +321,27 @@
     color: var(--sys-text-secondary);
   }
 
-  /* Index screens. */
+  /* Index screens & overview browse grid. */
+  .site-index-search {
+    width: 100%;
+  }
+  .site-categories {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: var(--space-3);
+  }
+  .site-cat-card.ds-item {
+    margin-bottom: 0;
+    align-items: center;
+    text-decoration: none;
+    color: var(--sys-control-text);
+  }
+  .site-live-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: var(--space-5);
+    align-items: start;
+  }
   .site-index {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
@@ -451,7 +477,11 @@
   [data-layout^="mobile"] .site-index {
     gap: var(--space-6);
   }
-  [data-layout^="mobile"] .site-index .group-box-body {
+  [data-layout="mobile"] .site-index .group-box-body {
+    gap: 0;
+    padding: 0;
+  }
+  [data-layout="mobile-dense"] .site-index .group-box-body {
     gap: 0;
     padding-left: 0;
     padding-right: 0;
@@ -465,6 +495,9 @@
     padding: var(--space-3) var(--space-4);
     gap: var(--space-4);
     align-items: center;
+  }
+  [data-layout="mobile"] .site-index-row.ds-item {
+    padding: 12px 14px;
   }
   [data-layout^="mobile"] .site-index-row.ds-item:first-child {
     border-top: none;
@@ -487,6 +520,57 @@
   .site-index-chevron {
     color: var(--sys-text-muted);
     font-size: var(--font-sm);
+  }
+  /* Prop & class tables: stack rows cleanly on mobile so nothing overflows horizontally. */
+  [data-layout="mobile"] .site-table-wrap {
+    border: none;
+    background: transparent;
+    overflow: visible;
+  }
+  [data-layout="mobile"] .site-table,
+  [data-layout="mobile"] .site-table tbody,
+  [data-layout="mobile"] .site-table tr,
+  [data-layout="mobile"] .site-table td {
+    display: block;
+    width: 100%;
+  }
+  [data-layout="mobile"] .site-table thead {
+    display: none;
+  }
+  [data-layout="mobile"] .site-table tr {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--sys-border-medium);
+  }
+  [data-layout="mobile"] .site-table tr:first-child {
+    padding-top: 2px;
+  }
+  [data-layout="mobile"] .site-table tr:last-child {
+    border-bottom: none;
+    padding-bottom: 2px;
+  }
+  [data-layout="mobile"] .site-table td {
+    border-bottom: none;
+    padding: 2px 0;
+    max-width: none;
+  }
+  [data-layout="mobile"] .site-table td:first-child {
+    font-weight: 600;
+    font-size: var(--font-md);
+    padding-bottom: 4px;
+  }
+  [data-layout="mobile"] .site-table td:not(:first-child):empty {
+    display: none;
+  }
+  [data-layout="mobile"] .site-table td:not(:first-child)::before {
+    content: attr(data-label) ": ";
+    color: var(--sys-text-muted);
+    font-size: var(--font-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+  [data-layout="mobile"] .site-categories {
+    grid-template-columns: 1fr;
   }
   /* Swatches fill the row in even columns instead of wrapping raggedly. */
   [data-layout="mobile"] .site-swatches {

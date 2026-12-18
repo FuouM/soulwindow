@@ -311,7 +311,7 @@ export const pages: PageDef[] = [
     title: "Editor layout",
     group: "pro",
     icon: "soundwave",
-    summary: "The DAW / NLE chrome Lyric-Sync and probable-video-editor share: menu bar, transport, docks, timeline, status bar.",
+    summary: "DAW and NLE editor chrome shared by Lyric-Sync and probable-video-editor: menu bar, transport, docks, timeline, and status bar.",
     imports: `import "soulwindow/css/pro/daw.css";\nimport { MenuBar, LcdDigits, SeekBar } from "soulwindow/solid/pro";`,
     render: () => (
       <>
@@ -343,7 +343,7 @@ export const pages: PageDef[] = [
     title: "MenuBar",
     group: "pro",
     icon: "menu-app",
-    summary: "The classic File / Edit / View menu bar with shortcut hints, check marks and keyboard navigation.",
+    summary: "Desktop-style File / Edit / View menu bar with shortcut hints, checkmarks, and full arrow-key navigation.",
     imports: `import { MenuBar } from "soulwindow/solid/pro";`,
     render: () => (
       <>
@@ -366,7 +366,7 @@ export const pages: PageDef[] = [
     title: "Transport and VFD readout",
     group: "pro",
     icon: "play-btn",
-    summary: "Transport buttons, the seven-segment VFD clock (LcdDigits) and status chips. Press play.",
+    summary: "Transport buttons, seven-segment VFD clock (LcdDigits), and status chips.",
     imports: `import { LcdDigits } from "soulwindow/solid/pro";`,
     render: () => (
       <>
@@ -399,7 +399,7 @@ export const pages: PageDef[] = [
     title: "SeekBar",
     group: "pro",
     icon: "skip-forward",
-    summary: "A frame seek bar for players: drag, click, arrow keys, marks and a hover tip.",
+    summary: "Scrubbable frame seek bar with drag, click, arrow-key stepping, keyframe marks, and hover tooltip.",
     imports: `import { SeekBar } from "soulwindow/solid/pro";`,
     render: () => (
       <>
@@ -428,7 +428,7 @@ export const pages: PageDef[] = [
     title: "Tone buttons, beat dots, range",
     group: "pro",
     icon: "sliders2-vertical",
-    summary: "The small editor parts: tone modifiers for buttons, a square beat indicator and a flat range slider.",
+    summary: "Compact editor utilities: semantic tone button modifiers, beat indicator dots, and a flat range slider.",
     imports: `import "soulwindow/css/pro/daw.css";`,
     render: () => (
       <>
@@ -451,7 +451,7 @@ export const pages: PageDef[] = [
     title: "Knob",
     group: "pro",
     icon: "record-circle",
-    summary: "A rotary knob: drag up or down, wheel, arrow keys; a double-click resets it. Value arc from the minimum or from a centre.",
+    summary: "Rotary knob supporting vertical drag, mouse wheel, keyboard stepping, double-click reset, and centre-origin pan arcs.",
     imports: `import "soulwindow/css/pro/daw.css";\nimport { Knob } from "soulwindow/solid/pro";`,
     render: () => (
       <>
@@ -506,7 +506,7 @@ export const pages: PageDef[] = [
     title: "LevelMeter",
     group: "pro",
     icon: "bar-chart-steps",
-    summary: "Audio level meters, vertical or horizontal: colour zones, peak hold, a clip LED and a readout.",
+    summary: "Vertical or horizontal audio level meter with colour zones, peak-hold line, clip LED, and numeric readout.",
     imports: `import "soulwindow/css/pro/daw.css";\nimport { LevelMeter, dbToLevel } from "soulwindow/solid/pro";`,
     render: () => (
       <>
@@ -574,7 +574,7 @@ export const pages: PageDef[] = [
     title: "TrackToggle",
     group: "pro",
     icon: "toggles",
-    summary: "Mute, solo, record-arm and input-monitoring squares for track headers and mixer strips.",
+    summary: "Compact mute, solo, record-arm, and input-monitoring buttons for track headers and mixer strips.",
     imports: `import "soulwindow/css/pro/daw.css";\nimport { TrackToggle } from "soulwindow/solid/pro";`,
     render: () => (
       <>

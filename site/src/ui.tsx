@@ -104,7 +104,7 @@ export function DocTable(props: { headers: string[]; rows: JSX.Element[][]; "ari
           <For each={props.rows}>
             {(row) => (
               <tr>
-                <For each={row}>{(cell) => <td>{cell}</td>}</For>
+                <For each={row}>{(cell, i) => <td data-label={props.headers[i()]}>{cell}</td>}</For>
               </tr>
             )}
           </For>

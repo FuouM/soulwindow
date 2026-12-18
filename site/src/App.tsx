@@ -142,33 +142,49 @@ function SettingsScreen() {
 // ── Pages ──
 
 function IndexScreen(props: { title: string; groups: GroupId[] }) {
+  const [query, setQuery] = createSignal("");
+  const showSearch = () => props.groups.length > 2;
+  const matches = (p: PageDef) => {
+    const q = query().trim().toLowerCase();
+    return !q || `${p.title} ${p.summary}`.toLowerCase().includes(q);
+  };
   return (
     <div class="site-page">
       <header class="site-head">
         <h1 class="site-title">{props.title}</h1>
       </header>
+      <Show when={showSearch()}>
+        <div class="site-index-search">
+          <InputField placeholder="Filter components" value={query()} onInput={setQuery} enterkeyhint="search" />
+        </div>
+      </Show>
       <div class="site-index">
         <For each={props.groups}>
-          {(g) => (
-            <GroupBox title={groupLabel(g)}>
-              <For each={PAGES.filter((p) => p.group === g)}>
-                {(p) => (
-                  <ListItem
-                    class="site-index-row"
-                    leading={
-                      <span class="site-index-icon">
-                        <Icon name={p.icon} />
-                      </span>
-                    }
-                    title={<div class="ds-item-title">{p.id ? p.title : "Overview"}</div>}
-                    body={<div class="ds-item-meta">{p.summary}</div>}
-                    actions={<Icon name="chevron-right" class="site-index-chevron" />}
-                    onClick={() => go(p.id)}
-                  />
-                )}
-              </For>
-            </GroupBox>
-          )}
+          {(g) => {
+            const list = () => PAGES.filter((p) => p.group === g && matches(p));
+            return (
+              <Show when={list().length > 0}>
+                <GroupBox title={groupLabel(g)}>
+                  <For each={list()}>
+                    {(p) => (
+                      <ListItem
+                        class="site-index-row"
+                        leading={
+                          <span class="site-index-icon">
+                            <Icon name={p.icon} />
+                          </span>
+                        }
+                        title={<div class="ds-item-title">{p.id ? p.title : "Overview"}</div>}
+                        body={<div class="ds-item-meta">{p.summary}</div>}
+                        actions={<Icon name="chevron-right" class="site-index-chevron" />}
+                        onClick={() => go(p.id)}
+                      />
+                    )}
+                  </For>
+                </GroupBox>
+              </Show>
+            );
+          }}
         </For>
       </div>
     </div>
@@ -300,10 +316,12 @@ function DesktopShell(props: { scroller: (el: HTMLElement) => void }) {
           options={PAGE_OPTIONS}
           onChange={(v) => go(v === "overview" ? "" : v)}
         />
+        <span class="site-toolbar-sep" aria-hidden="true" />
         <ThemeSelect />
+        <AccentSwatches />
+        <span class="site-toolbar-sep" aria-hidden="true" />
         <DensitySwitch />
         <LayoutSwitch sw={sw} iconsOnly id="site-layout" />
-        <AccentSwatches />
         <span class="sw-grow" />
         <a class="win-button ds-btn-compact" href={REPO} title="SoulWindow on GitHub">
           <Icon name="github" /> <span class="ds-btn-text">Source</span>

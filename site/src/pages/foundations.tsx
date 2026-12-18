@@ -253,38 +253,38 @@ export const pages: PageDef[] = [
     title: "Themes and accents",
     group: "foundations",
     icon: "palette",
-    summary: "Light, dark and high contrast, the opt-in Aero theme, and any accent colour. Themes change colours and skin tokens only, so components need no per-theme CSS.",
+    summary: "Light, dark, and high-contrast themes, opt-in Windows 7 Aero, and any accent colour. Themes only override tokens, so components need no per-theme CSS.",
     imports: `import { createSoulWindow } from "soulwindow/runtime";`,
     render: () => (
       <>
-        <Example title="Theme" desc="The choice is saved; until then the theme follows the system (light or dark)." code={code("theme")}>
+        <Example title="Theme" desc="Selections are persisted to localStorage. By default, the theme follows the OS light or dark preference." code={code("theme")}>
           <ThemePicker />
           <Sample />
         </Example>
         <Example
-          title="Accent"
-          desc="One colour, a preset or any hex, drives primary buttons, selection, toggles, focus rings and links. It is adjusted per theme so it stays readable."
+          title="Accent colour"
+          desc="Pick a preset or any hex value. SoulWindow derives hover, active, focus ring, and link shades per theme so contrast stays readable."
           code={code("accent")}
         >
           <AccentPicker />
           <Sample />
         </Example>
         <PropsTable
-          title="Controller (createSoulWindow)"
+          title="Controller API (createSoulWindow)"
           rows={[
-            ["theme() / setTheme(id)", "string", "", "Current theme id; setTheme saves it."],
-            ["cycleTheme()", "", "", "Next theme in the registry."],
-            ["isDark()", "boolean", "", "For canvas code and images."],
-            ["accent() / setAccent(color)", "string", '"default"', '"default", a preset id ("pink") or a hex colour.'],
-            ["themes / kit.PRESETS", "", "", "The theme registry and the accent presets."],
-            ["subscribe(fn)", "() => void", "", "Called on every change; returns an unsubscribe function. In Solid use useSoulWindow(sw)."],
+            ["theme() / setTheme(id)", "string", "", "Current theme ID; setTheme() persists the choice."],
+            ["cycleTheme()", "", "", "Switches to the next theme in the registry."],
+            ["isDark()", "boolean", "", "True when the active theme is dark or high-contrast."],
+            ["accent() / setAccent(color)", "string", '"default"', 'Preset ID (e.g. "pink"), "default", or any hex colour.'],
+            ["themes / kit.PRESETS", "", "", "Theme registry and built-in accent presets."],
+            ["subscribe(fn)", "() => void", "", "Runs on every change and returns an unsubscribe function. In Solid, use useSoulWindow(sw)."],
           ]}
         />
         <P>
-          Add a theme by passing <code>themes</code> to createSoulWindow and the Vite plugin, with a matching <code>:root[data-theme="id"]</code> block
-          of tokens in <code>@layer themes</code>. A component never has theme selectors; if a theme needs a different value, it gets a component token.
-          Besides colours, a theme may set the skin tokens (<code>--sw-button-bg</code>, <code>--sw-modal-header-bg</code>, <code>--sw-appbar-bg</code> …:
-          backgrounds and gradients, shadows, corners, weights), never sizes. That is how <a href="#/aero">Aero</a> works.
+          To add a custom theme, pass it in <code>themes</code> to <code>createSoulWindow()</code> and the Vite plugin, and define a matching{" "}
+          <code>:root[data-theme="id"]</code> block inside <code>@layer themes</code>. Themes can override both colours and skin tokens (such as{" "}
+          <code>--sw-button-bg</code>, <code>--sw-modal-header-bg</code>, and <code>--sw-appbar-bg</code>) without touching component CSS. See{" "}
+          <a href="#/aero">Aero</a> for a complete example.
         </P>
       </>
     ),
@@ -294,30 +294,30 @@ export const pages: PageDef[] = [
     title: "Aero",
     group: "foundations",
     icon: "window",
-    summary: "A Windows 7 look: gradient buttons, glass dialog headers and app bar, a taskbar bottom nav. Opt in with one CSS import and one theme entry.",
+    summary: "Optional Windows 7-inspired theme with gradient buttons, glass headers, and a taskbar bottom bar. Enabled with one CSS import and one registry entry.",
     imports: `import "soulwindow/css/themes/aero.css";\nimport { AERO_THEME, DEFAULT_THEMES } from "soulwindow/runtime";`,
     render: () => (
       <>
-        <Example title="Set up" desc="Aero is not in DEFAULT_THEMES or soulwindow/css: an app adds both. It works with every accent and density." code={code("aero")}>
+        <Example title="Aero theme" desc="Aero is opt-in so apps that don't use it pay zero CSS overhead. It adapts to every accent colour and density." code={code("aero")}>
           <AeroTry />
           <AeroSample />
         </Example>
         <Example
           title="Accent tints"
-          desc="The runtime derives these from the accent for every theme; aero.css builds its gradients from them, and an app can use them for its own Aero chrome."
+          desc="The runtime computes --sw-aero-* tints from the active accent so custom Aero chrome stays in sync."
           code={`.my-titlebar {\n  background: var(--sw-aero-glass);\n  color: var(--sw-aero-glass-text);\n}`}
         >
           <AeroTints />
         </Example>
         <DocTable
           aria-label="Aero pieces"
-          headers={["Piece", "What it is"]}
+          headers={["Piece", "Role"]}
           rows={[
-            [<code>css/themes/aero.css</code>, "Colours and skin tokens for :root[data-theme=\"aero\"], in @layer themes."],
-            [<code>AERO_THEME</code>, 'The registry entry: family "aero", label, browser bar colour, boot background and text.'],
-            [<code>family: "aero"</code>, "Light accent rules with darker primaries, so white text stays readable on the gradients."],
-            [<code>--sw-aero-*</code>, "Tints from the accent (light, mid, dark, hover, pressed, glass, wallpaper, taskbar) and, in aero.css, the gradients made from them."],
-            [<code>themeAliases</code>, 'Maps an old saved theme id to a new one, e.g. { windows7: "aero" }; the new id is saved back.'],
+            [<code>css/themes/aero.css</code>, "Defines colours and skin tokens for :root[data-theme=\"aero\"] in @layer themes."],
+            [<code>AERO_THEME</code>, "Registry definition with label, boot background, and browser theme-color."],
+            [<code>family: "aero"</code>, "Uses light-theme accent rules with slightly darker primaries so white text stays legible on gradients."],
+            [<code>--sw-aero-*</code>, "Computed accent tints (light, mid, dark, hover, pressed, glass, wallpaper, taskbar) used by aero.css."],
+            [<code>themeAliases</code>, 'Optional migration map for legacy saved theme IDs, e.g. { windows7: "aero" }.'],
           ]}
         />
       </>
@@ -328,21 +328,21 @@ export const pages: PageDef[] = [
     title: "Density and layout",
     group: "foundations",
     icon: "aspect-ratio",
-    summary: "Density changes sizes only (compact, comfortable, touch). The layout switch picks the desktop or phone UI.",
+    summary: "Density controls sizing scales (compact, comfortable, touch), while Layout switches between desktop and mobile arrangements.",
     imports: `import { createSoulWindow } from "soulwindow/runtime";\nimport { LayoutSwitch } from "soulwindow/solid";`,
     render: () => (
       <>
-        <Example title="Density" desc='Not saved: an app decides density from the platform on each start (density: "auto" picks touch on touch screens).' code={code("density")}>
+        <Example title="Density" desc='Density is not persisted across sessions; set density: "auto" to pick touch density automatically on coarse-pointer devices.' code={code("density")}>
           <DensityPicker />
           <Sample />
         </Example>
         <DocTable
           aria-label="Densities"
-          headers={["Density", "What changes"]}
+          headers={["Density", "Use case"]}
           rows={[
-            [<b>Compact</b>, "Editors (the pro layer): the tightest rows."],
-            [<b>Comfortable</b>, "The desktop default: 24px controls."],
-            [<b>Touch</b>, "The WinForms look kept, with 32px row actions, scrolling tab rows, stacked settings and full-screen dialogs."],
+            [<b>Compact</b>, "Dense editor panels and toolbars (used by the pro layer)."],
+            [<b>Comfortable</b>, "Standard desktop applications (24px controls)."],
+            [<b>Touch</b>, "WinForms look with larger 32px row actions, scrollable tab rows, stacked settings, and full-screen dialogs."],
           ]}
         />
         <GroupBoxLayout />
@@ -354,7 +354,7 @@ export const pages: PageDef[] = [
     title: "Tokens",
     group: "foundations",
     icon: "droplet-half",
-    summary: "Colours, sizes and spacing as CSS custom properties, with their values right now. Apps use tokens, never raw colours.",
+    summary: "CSS custom properties for colours, sizes, and spacing—live-updated as you switch themes, accents, and layouts.",
     render: () => (
       <>
         <Example title="Colour tokens" desc="Values follow the theme and accent: switch them in the toolbar and watch." code={`.my-panel {\n  background: var(--sys-window-bg);\n  border: 1px solid var(--sys-border-dark);\n  color: var(--sys-control-text);\n}`}>
@@ -388,8 +388,8 @@ function GroupBoxLayout() {
       title="Layout"
       desc={
         <>
-          Auto follows the screen. Mobile is the phone UI at Apple HIG sizes in the WinForms look; Mobile dense is the desktop UI made tappable. On
-          screen now: <b>{s.layout()}</b>.
+          Auto follows the viewport. Mobile gives phones comfortable 40px–44px touch ergonomics and grouped sections; Mobile dense keeps the desktop
+          arrangement with touch sizing. Active layout: <b>{s.layout()}</b>.
         </>
       }
       code={`// main.tsx and vite.config.ts: opt in with the same options\nconst sw = createSoulWindow({ storagePrefix: "myapp-", layout: "auto" });\n\n// anywhere in the UI\n<LayoutSwitch sw={sw} />`}

@@ -70,6 +70,7 @@ export function Modal(props: ModalProps) {
     const move = (e: PointerEvent) => {
       dy = Math.max(0, e.clientY - startY);
       if (win) win.style.transform = dy ? `translateY(${dy}px)` : "";
+      if (backdrop) backdrop.style.opacity = dy ? String(Math.max(0.25, 1 - dy / 320)) : "";
     };
     const end = (e: PointerEvent) => {
       header.removeEventListener("pointermove", move);
@@ -80,6 +81,7 @@ export function Modal(props: ModalProps) {
         win.classList.remove("sw-dragging");
         win.style.transform = "";
       }
+      if (backdrop) backdrop.style.opacity = "";
       if (e.type === "pointerup" && (dy > SHEET_CLOSE_PX || fast)) close();
     };
     header.addEventListener("pointermove", move);

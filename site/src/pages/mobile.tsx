@@ -135,10 +135,10 @@ function PhoneApp() {
 // #endregion
 
 const LAYOUTS: [string, string][] = [
-  ["Auto", "Follows the screen: phones get Mobile, everything else Desktop. The default."],
-  ["Desktop", "The dense WinForms UI at the current density."],
-  ["Mobile", "The WinForms look at Apple HIG sizes: 44px tap targets, 16px gutters, iOS text sizes, a tab bar and bottom sheets."],
-  ["Mobile dense", "The desktop UI made tappable (touch density), for people who want more on screen. The older mobile mode."],
+  ["Auto", "Follows the viewport: phones and narrow touch screens get Mobile, larger screens get Desktop. Recommended default."],
+  ["Desktop", "Compact WinForms UI sized for mouse and keyboard."],
+  ["Mobile", "Touch-first mobile layout with 40px–44px controls, 44px+ tap targets, 16px gutters, grouped section headers, and bottom sheets."],
+  ["Mobile dense", "Desktop UI made tappable with touch density sizing, for users who prefer maximum information on screen."],
 ];
 
 export const pages: PageDef[] = [
@@ -147,27 +147,27 @@ export const pages: PageDef[] = [
     title: "LayoutSwitch",
     group: "mobile",
     icon: "phone",
-    summary: "The Auto / Desktop / Mobile / Mobile dense toggle. It saves the choice and sets data-layout on <html>.",
+    summary: "Lets users switch between Auto, Desktop, Mobile, and Mobile dense layouts, persisting their choice to localStorage.",
     imports: `import { LayoutSwitch } from "soulwindow/solid";`,
     render: () => (
       <>
-        <Example title="Layout switch" desc="This is the same switch as in the site's toolbar: try Mobile here and the whole site changes." code={code("layout-switch")}>
+        <Example title="Layout switch" desc="Connected to the same controller as the site toolbar—try switching to Mobile to preview the full phone layout." code={code("layout-switch")}>
           <LayoutSwitchDemo />
         </Example>
-        <DocTable aria-label="Layouts" headers={["Choice", "What you get"]} rows={LAYOUTS.map(([a, b]) => [<b>{a}</b>, b])} />
+        <DocTable aria-label="Layouts" headers={["Choice", "Behavior"]} rows={LAYOUTS.map(([a, b]) => [<b>{a}</b>, b])} />
         <PropsTable
           title="LayoutSwitchProps"
           rows={[
-            ["sw", "SoulWindow", "", "The app's controller from createSoulWindow()."],
-            ["fill", "boolean", "false", "Equal segments across the width."],
-            ["iconsOnly", "boolean", "false", "Titles stay as tooltips."],
-            ["onChange", "(pref: LayoutPref) => void", "", "After the controller has switched."],
-            ["id", "string", "", "Each option gets id-<value>."],
+            ["sw", "SoulWindow", "", "The app's SoulWindow controller from createSoulWindow()."],
+            ["fill", "boolean", "false", "Stretch segments to fill the available width equally."],
+            ["iconsOnly", "boolean", "false", "Hide text labels and show only icons (labels remain as tooltips)."],
+            ["onChange", "(pref: LayoutPref) => void", "", "Callback fired after the layout preference updates."],
+            ["id", "string", "", "Base ID; each option receives id-<value>."],
           ]}
         />
         <P>
-          The switch only exists when the app opts in with <code>layout: "auto"</code> (or a fixed choice) in createSoulWindow and the Vite plugin.
-          Without it nothing sets data-layout and the app looks as before.
+          To enable layout switching, pass <code>layout: "auto"</code> (or a fixed layout) to both <code>createSoulWindow()</code> and the Vite plugin.
+          Without it, SoulWindow never sets <code>data-layout</code> and existing desktop apps remain unchanged.
         </P>
       </>
     ),
@@ -177,7 +177,7 @@ export const pages: PageDef[] = [
     title: "AppBar",
     group: "mobile",
     icon: "window-dock",
-    summary: "The top bar of a screen: back button with the previous screen's name, title, two or three actions. Pads for the notch.",
+    summary: "Top navigation bar with a screen title, optional back button, leading slot, and trailing actions. Automatically pads for device notches.",
     imports: `import { AppBar } from "soulwindow/solid";`,
     render: () => (
       <>
@@ -187,15 +187,15 @@ export const pages: PageDef[] = [
         <PropsTable
           title="AppBarProps"
           rows={[
-            ["title", "JSX.Element", "", "Cut with an ellipsis when long."],
-            ["onBack", "(ev: MouseEvent) => void", "", "Shows the back button in place of leading."],
-            ["backText", "JSX.Element", '"Back"', "Name of the screen it returns to."],
-            ["leading", "JSX.Element", "", "Buttons before the title when there is no back button."],
-            ["actions", "JSX.Element", "", "Two or three icon buttons on a phone."],
-            ["id / class", "string", "", ""],
+            ["title", "JSX.Element", "", "Screen title; truncates with an ellipsis if it runs out of space."],
+            ["onBack", "(ev: MouseEvent) => void", "", "Renders a back button in place of the leading slot."],
+            ["backText", "JSX.Element", '"Back"', "Label shown next to the back chevron (typically the previous screen's name)."],
+            ["leading", "JSX.Element", "", "Controls placed before the title when onBack is not provided."],
+            ["actions", "JSX.Element", "", "Trailing action buttons. Keep to 2–3 icon buttons on phones."],
+            ["id / class", "string", "", "Optional ID and CSS class for the <header> element."],
           ]}
         />
-        <ClassTable rows={[["sw-appbar, sw-appbar-leading, sw-appbar-title, sw-appbar-actions, sw-appbar-back", "The bar and its parts."]]} />
+        <ClassTable rows={[["sw-appbar, sw-appbar-leading, sw-appbar-title, sw-appbar-actions, sw-appbar-back", "The app bar container and its internal slots."]]} />
       </>
     ),
   },
@@ -204,7 +204,7 @@ export const pages: PageDef[] = [
     title: "BottomNav",
     group: "mobile",
     icon: "menu-button-wide",
-    summary: "The tab bar for an app's three to five top-level views, with badges. Pads for the home indicator.",
+    summary: "Bottom tab bar for an app's 3–5 top-level sections, with optional notification badges and safe-area padding.",
     imports: `import { BottomNav } from "soulwindow/solid";`,
     render: () => (
       <>
@@ -214,14 +214,14 @@ export const pages: PageDef[] = [
         <PropsTable
           title="BottomNavProps<T>"
           rows={[
-            ["items", "BottomNavItem<T>[]", "", "{ value, icon, text, badge?, disabled?, id? }"],
-            ["value", "T | null", "", "The current view; null when none is."],
-            ["onChange", "(value: T) => void", "", ""],
-            ["aria-label", "string", "", ""],
-            ["id / class", "string", "", ""],
+            ["items", "BottomNavItem<T>[]", "", "Array of tabs: { value, icon, text, badge?, disabled?, id? }."],
+            ["value", "T | null", "", "Currently active tab value, or null if none is selected."],
+            ["onChange", "(value: T) => void", "", "Called when the user taps a tab."],
+            ["aria-label", "string", "", "Accessible label for the <nav> landmark."],
+            ["id / class", "string", "", "Optional ID and CSS class for the <nav> element."],
           ]}
         />
-        <ClassTable rows={[["sw-bottom-nav, sw-bottom-nav-item (.active), sw-bottom-nav-icon, sw-bottom-nav-text, sw-bottom-nav-badge", "The bar and its items."]]} />
+        <ClassTable rows={[["sw-bottom-nav, sw-bottom-nav-item (.active), sw-bottom-nav-icon, sw-bottom-nav-text, sw-bottom-nav-badge", "The tab bar and its items."]]} />
       </>
     ),
   },
@@ -230,25 +230,28 @@ export const pages: PageDef[] = [
     title: "Phone app shell",
     group: "mobile",
     icon: "phone-flip",
-    summary: "Putting it together: .sw-app with an app bar, one scrolling main area, a tab bar and a bottom sheet.",
+    summary: "Full-height app shell combining AppBar, a single scrolling main region, BottomNav, and a pull-to-close bottom sheet.",
     imports: `import { AppBar, BottomNav, Modal } from "soulwindow/solid";`,
     render: () => (
       <>
         <Example
-          title="A phone screen"
-          desc="Tap a chapter for its bottom sheet. In a real app .sw-app is the whole page; here it sits in a 390px frame. Sizes follow the layout, so switch to Mobile to see the HIG sizes."
+          title="Phone app shell"
+          desc="Tap any chapter row to open its bottom sheet. In production, .sw-app fills the viewport; here it is framed at 390px. Switch the site layout to Mobile to see full mobile sizing."
           code={code("phone-app")}
         >
           <PhoneApp />
         </Example>
         <ClassTable
           rows={[
-            ["sw-app", "Full-height column: app bar, scrolling main, bottom nav."],
-            ["sw-app-main (--flush)", "The one scrolling region, padded by --sw-gutter and the safe area."],
-            ["sw-mobile-only / sw-desktop-only", "Show a part in the mobile layouts only, or on desktop only."],
+            ["sw-app", "Full-height flex column containing the app bar, main content, and bottom nav."],
+            ["sw-app-main (--flush)", "Scrollable content area with --sw-gutter and safe-area padding."],
+            ["sw-mobile-only / sw-desktop-only", "Responsive visibility helpers for mobile vs. desktop layouts."],
           ]}
         />
-        <P>Use one shell for both: on desktop the same app bar is compact, and the bottom nav can be hidden with sw-mobile-only.</P>
+        <P>
+          Share one shell across desktop and mobile: <code>AppBar</code> stays compact on desktop, and <code>BottomNav</code> can be hidden on
+          desktop with <code>sw-mobile-only</code>.
+        </P>
       </>
     ),
   },

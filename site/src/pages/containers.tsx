@@ -260,7 +260,7 @@ export const pages: PageDef[] = [
     title: "GroupBox",
     group: "containers",
     icon: "bounding-box",
-    summary: "The WinForms fieldset: a bordered box with the title on its top edge, optional actions and collapse.",
+    summary: "WinForms fieldset container with a top-edge title, optional header actions, and collapsible body. Turns into a clean grouped section on mobile.",
     imports: `import { GroupBox, IconText, Icon } from "soulwindow/solid";`,
     render: () => (
       <>
@@ -299,7 +299,7 @@ export const pages: PageDef[] = [
     title: "SubTabs",
     group: "containers",
     icon: "segmented-nav",
-    summary: "A row of tab buttons with counts and a slot on the right. Scrolls sideways when it does not fit.",
+    summary: "Tab strip with optional item counts and a right-aligned toolbar slot. Scrolls horizontally when tabs overflow.",
     imports: `import { SubTabs } from "soulwindow/solid";`,
     render: () => (
       <>
@@ -334,7 +334,7 @@ export const pages: PageDef[] = [
     title: "ListItem",
     group: "containers",
     icon: "list-ul",
-    summary: "A list row: leading visual, title and body, actions at the end. Selected, read, followed and blacklisted states.",
+    summary: "Structured list row with leading media, title/meta body, trailing actions, and selected, read, followed, or blacklisted states.",
     imports: `import { ListItem } from "soulwindow/solid";`,
     render: () => (
       <>
@@ -373,7 +373,7 @@ export const pages: PageDef[] = [
     title: "SettingsRow",
     group: "containers",
     icon: "sliders",
-    summary: "Label and description on the left, the control on the right. SettingsToggleRow is the common case with a Switch.",
+    summary: "Two-column settings row with label and description on the left and a control on the right. Stacks automatically on mobile.",
     imports: `import { SettingsRow, SettingsToggleRow } from "soulwindow/solid";`,
     render: () => (
       <>
@@ -408,7 +408,7 @@ export const pages: PageDef[] = [
     title: "Modal",
     group: "containers",
     icon: "window-stack",
-    summary: "A dialog rendered into <body>. Escape and the backdrop close it, Tab stays inside, focus returns to the opener.",
+    summary: "Accessible dialog portal with focus trapping, Escape/backdrop dismissal, and automatic full-screen or bottom-sheet presentation on mobile.",
     imports: `import { Modal } from "soulwindow/solid";`,
     render: () => (
       <>

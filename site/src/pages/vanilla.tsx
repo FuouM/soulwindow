@@ -90,7 +90,7 @@ export const pages: PageDef[] = [
     title: "Plain DOM helpers",
     group: "vanilla",
     icon: "code-slash",
-    summary: "soulwindow/vanilla builds the same markup without a framework: buttons, toggles, group boxes, banners, progress, app bar, tab bar.",
+    summary: "Framework-free DOM builders in soulwindow/vanilla that produce the exact same markup and styles as the Solid components.",
     imports: `import "soulwindow/css";\nimport * as v from "soulwindow/vanilla";`,
     render: () => (
       <>

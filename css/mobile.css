@@ -183,21 +183,97 @@
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
   }
+  [data-layout^="mobile"] :is(.ds-modal-backdrop, .ds-modal-body) {
+    overscroll-behavior: contain;
+  }
+
   /* ── The "mobile" layout only ───────────────────────────── */
+  /* AppBar: clean navigation header with borderless ghost back & action buttons. */
+  [data-layout="mobile"] .sw-appbar {
+    gap: var(--sw-space-2);
+    padding-left: max(6px, env(safe-area-inset-left, 0px));
+    padding-right: max(6px, env(safe-area-inset-right, 0px));
+  }
+  [data-layout="mobile"] .sw-appbar-title {
+    font-size: var(--font-lg);
+    font-weight: 600;
+  }
+  [data-layout="mobile"] .sw-appbar-leading:empty + .sw-appbar-title {
+    padding-left: 10px;
+  }
+  [data-layout="mobile"] .sw-appbar :is(.sw-appbar-back, .sw-appbar-leading > .win-button, .sw-appbar-actions > .win-button) {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    color: var(--sw-appbar-text);
+    text-shadow: var(--sw-appbar-text-shadow);
+    height: 44px;
+    min-height: 44px;
+  }
+  [data-layout="mobile"] .sw-appbar .ds-btn-icon {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    font-size: 18px;
+  }
+  [data-layout="mobile"] .sw-appbar-back.win-button {
+    padding: 0 10px 0 6px;
+    font-size: var(--font-md);
+    font-weight: 500;
+  }
+  [data-layout="mobile"] .sw-appbar :is(.sw-appbar-back, .sw-appbar-leading > .win-button, .sw-appbar-actions > .win-button):active {
+    background: var(--sw-ghost-active-bg);
+  }
+
+  /* BottomNav: no harsh cell dividers, generous touch area, subtle press feedback. */
+  [data-layout="mobile"] .sw-bottom-nav-item + .sw-bottom-nav-item {
+    border-left: none;
+  }
+  [data-layout="mobile"] .sw-bottom-nav-item {
+    gap: 3px;
+    padding: 4px 2px;
+    transition: background-color 0.12s ease, transform 0.1s ease;
+  }
+  [data-layout="mobile"] .sw-bottom-nav-item.active .sw-bottom-nav-text {
+    font-weight: 600;
+  }
+  [data-layout="mobile"] .sw-bottom-nav-item:active {
+    transform: scale(0.96);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-layout="mobile"] .sw-bottom-nav-item {
+      transition: none;
+    }
+    [data-layout="mobile"] .sw-bottom-nav-item:active {
+      transform: none;
+    }
+  }
+
+  /* Inputs & Selects: 44px height and 16px text so iOS never zooms on focus. */
   [data-layout="mobile"] :is(.input-field, input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea) {
     font-size: 16px;
   }
+  [data-layout="mobile"] :is(.input-field, .ds-select) {
+    min-height: 44px;
+    height: 44px;
+    padding: 0 12px;
+  }
+  [data-layout="mobile"] textarea.input-field {
+    height: auto;
+    min-height: 88px;
+    padding: 10px 12px;
+  }
   [data-layout="mobile"] .ds-select {
-    padding-right: 4px;
+    padding-right: 8px;
   }
   [data-layout="mobile"] .input-field.has-clear {
-    padding-right: 34px;
+    padding-right: 44px;
   }
   [data-layout="mobile"] .input-clear-btn {
     right: 4px;
-    width: 28px;
-    height: 28px;
-    font-size: var(--font-sm);
+    width: 36px;
+    height: 36px;
+    font-size: 16px;
   }
   /* Small buttons read at the secondary size; everything else stays at body size. */
   [data-layout="mobile"] :is(.ds-btn-compact, .ds-btn-sm, .ds-subtab.win-button, .ds-segmented-btn.win-button) {
@@ -209,7 +285,7 @@
   /* Extra-small buttons (Copy on a code block, a chip's action) are drawn at the small height. */
   [data-layout="mobile"] .ds-btn-xs {
     height: var(--sw-control-h-sm);
-    padding: 0 8px;
+    padding: 0 10px;
   }
   [data-layout="mobile"] .ds-switch {
     min-height: 44px;
@@ -217,8 +293,8 @@
     font-size: var(--font-md);
   }
   [data-layout="mobile"] .ds-switch-track {
-    width: 46px;
-    min-width: 46px;
+    width: 48px;
+    min-width: 48px;
     height: 28px;
   }
   [data-layout="mobile"] .ds-switch-thumb {
@@ -226,20 +302,33 @@
     height: 22px;
   }
   [data-layout="mobile"] .ds-switch.checked .ds-switch-thumb {
-    transform: translateX(18px);
+    transform: translateX(20px);
   }
-  /* Check boxes and radio buttons: the box is drawn at 20px (density.css) in a 44px row, like the
+  /* Check boxes and radio buttons: the box is drawn at 22px (density.css) in a 44px row, like the
    * switch; the mark scales with the box. */
   [data-layout="mobile"] :is(.sw-check, .sw-radio) {
     min-height: 44px;
     gap: 10px;
     font-size: var(--font-md);
   }
+  [data-layout="mobile"] .sw-radio-group:not(.sw-radio-group--row) {
+    width: 100%;
+  }
+  [data-layout="mobile"] .sw-radio-group:not(.sw-radio-group--row) .sw-radio {
+    width: 100%;
+  }
   [data-layout="mobile"] .sw-check-input:checked::before {
     border-width: 0 2.5px 2.5px 0;
   }
-  /* NumericUpDown: the up / down buttons sit side by side at the right as 36px squares (each takes
-   * taps over 44px, see the end of this file), with larger triangles. */
+  /* NumericUpDown: 44px tall, up / down buttons sit side by side at the right as 40px squares. */
+  [data-layout="mobile"] .sw-spin {
+    height: 44px;
+  }
+  [data-layout="mobile"] .sw-spin .sw-spin-input {
+    height: 100%;
+    min-height: 0;
+    padding: 0 10px;
+  }
   [data-layout="mobile"] .sw-spin-btns {
     flex-direction: row;
     width: auto;
@@ -263,28 +352,97 @@
     border-top-width: 7px;
   }
 
-  /* Group boxes: a little more air, and header buttons that sit on the border like desktop ones
-   * instead of hanging into the content. */
+  /* Group boxes: clean mobile grouped section with an integrated header strip. */
   [data-layout="mobile"] .group-box {
-    padding: 18px 12px 12px;
-    margin-top: 12px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    padding: 0;
+    margin-top: 0;
+    border-radius: var(--sw-radius-2);
+    overflow: hidden;
   }
   [data-layout="mobile"] .group-box-title {
-    top: -11px;
-    height: 22px;
-    line-height: 18px;
-    padding: 1px 10px;
+    position: static;
+    grid-column: 1 / -1;
+    grid-row: 1;
+    max-width: none;
+    height: auto;
+    min-height: 44px;
+    padding: 10px 14px;
+    border: none;
+    border-bottom: 1px solid var(--sys-border-medium);
+    border-radius: 0;
+    background: var(--sys-menu-bg);
+    box-shadow: none;
+    font-size: var(--font-sm);
+    font-weight: 600;
+    justify-content: space-between;
+  }
+  [data-layout="mobile"] .group-box--has-actions .group-box-title {
+    grid-column: 1;
+  }
+  [data-layout="mobile"] .group-box-title--collapsible:active {
+    background: var(--sys-hover-bg);
   }
   [data-layout="mobile"] .group-box-actions {
-    top: -14px;
+    position: static;
+    grid-column: 2;
+    grid-row: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 10px 0 4px;
+    background: var(--sys-menu-bg);
+    border-bottom: 1px solid var(--sys-border-medium);
   }
   [data-layout="mobile"] .group-box-actions .win-button {
+    height: var(--sw-control-h-sm);
     padding: 0 10px;
+    font-size: var(--font-sm);
+  }
+  [data-layout="mobile"] .group-box-collapse-btn {
+    width: 28px;
+    height: 28px;
+    font-size: var(--font-sm);
+  }
+  [data-layout="mobile"] .group-box.collapsed {
+    padding: 0;
+  }
+  [data-layout="mobile"] .group-box.collapsed :is(.group-box-title, .group-box-actions) {
+    border-bottom: none;
+  }
+  [data-layout="mobile"] .group-box-body {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    padding: 12px 14px;
+    gap: 10px;
   }
 
-  /* List rows: at least 44px, titles wrap to two lines instead of cutting off, meta can wrap. */
+  /* SubTabs: snap-scrolling pills with comfortable padding. */
+  [data-layout="mobile"] .ds-subtabs {
+    gap: 8px;
+  }
+  [data-layout="mobile"] .ds-subtabs-left {
+    gap: 6px;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    padding: 2px 16px 2px 0;
+  }
+  [data-layout="mobile"] .ds-subtab.win-button {
+    height: var(--sw-control-h);
+    padding: 0 14px;
+    font-size: var(--font-sm);
+    scroll-snap-align: start;
+  }
+  [data-layout="mobile"] .ds-subtabs-right {
+    gap: 8px;
+  }
+
+  /* List rows: at least 52px, titles wrap to two lines instead of cutting off, meta can wrap. */
   [data-layout="mobile"] .ds-item {
-    min-height: 44px;
+    min-height: 52px;
+    padding: 10px 12px;
+    gap: 12px;
     align-items: center;
   }
   [data-layout="mobile"] .ds-item .ds-item-title {
@@ -295,17 +453,39 @@
     overflow: hidden;
     white-space: normal;
     overflow-wrap: anywhere;
-    line-height: 1.3;
+    font-size: var(--font-md);
+    font-weight: 500;
+    line-height: 1.35;
   }
   [data-layout="mobile"] .ds-item .ds-item-meta {
-    margin-top: 3px;
+    font-size: var(--font-sm);
+    margin-top: 2px;
   }
   [data-layout="mobile"] .ds-item-actions {
-    gap: 6px;
+    gap: 8px;
+  }
+  [data-layout="mobile"] .ds-item-actions .win-button {
+    font-size: 16px;
   }
 
   [data-layout="mobile"] .ds-settings-row {
-    min-height: 44px;
+    min-height: 52px;
+    padding: 10px 0;
+    gap: 12px;
+  }
+  [data-layout="mobile"] .ds-settings-row:not(:has(.ds-switch)) {
+    gap: 8px;
+  }
+  [data-layout="mobile"] .ds-settings-row-title {
+    font-size: var(--font-md);
+    font-weight: 500;
+  }
+  [data-layout="mobile"] .ds-settings-row-desc {
+    font-size: var(--font-sm);
+    line-height: 1.4;
+  }
+  [data-layout="mobile"] .ds-settings-row:not(:has(.ds-switch)) .ds-settings-row-control :is(.input-wrapper, .ds-select) {
+    width: 100%;
   }
   /* Settings rows with a segmented choice: options share the width and wrap into a tidy grid
    * when they don't fit on one line. */
@@ -347,23 +527,60 @@
     border-left: none;
   }
 
-  /* Dialogs: 16px side margins like the rest of the screen; footers get full-width buttons drawn
-   * at 44px, like a sheet's main action. */
+  /* Dialogs & Bottom Sheets: 16px side margins, clean borderless close button, full-width 44px footer buttons. */
   [data-layout="mobile"] .ds-modal-header {
     padding-left: calc(16px + env(safe-area-inset-left, 0px));
   }
+  [data-layout="mobile"] .ds-modal-header .ds-modal-close.win-button {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    font-size: 18px;
+  }
+  [data-layout="mobile"] .ds-modal--sheet .ds-modal-window {
+    border-radius: 12px 12px 0 0;
+  }
+  [data-layout="mobile"] .ds-modal--sheet .ds-modal-window::before {
+    top: 8px;
+    width: 40px;
+    height: 4px;
+    margin-left: -20px;
+  }
+  [data-layout="mobile"] .ds-modal--sheet .ds-modal-header {
+    height: calc(var(--sw-header-h) + 12px);
+    padding: 14px 8px 4px 16px;
+  }
+  [data-layout="mobile"] .ds-modal--floating .ds-modal-window {
+    max-width: min(340px, calc(100% - 32px));
+    border-radius: 8px;
+  }
   [data-layout="mobile"] .ds-modal-body {
-    padding: 12px max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px));
+    padding: 14px max(16px, env(safe-area-inset-right, 0px)) 16px max(16px, env(safe-area-inset-left, 0px));
   }
   [data-layout="mobile"] .ds-modal-footer {
-    gap: 8px;
-    padding-top: 8px;
-    padding-right: max(16px, env(safe-area-inset-right, 0px));
-    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    gap: 10px;
+    padding: 10px max(16px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px))
+      max(16px, env(safe-area-inset-left, 0px));
   }
   [data-layout="mobile"] .ds-modal-footer > .win-button {
     flex: 1 1 0;
     height: 44px;
+  }
+
+  /* Banners & StatCards: comfortable mobile padding and wrapping actions. */
+  [data-layout="mobile"] .ds-banner {
+    padding: 10px 14px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  [data-layout="mobile"] .ds-banner-actions {
+    margin-left: auto;
+  }
+  [data-layout="mobile"] .ds-stat-card {
+    padding: 10px 14px;
   }
 }
 
