@@ -360,6 +360,9 @@
     margin-top: 0;
     border-radius: var(--sw-radius-2);
     overflow: hidden;
+    /* overflow: hidden drops the automatic minimum height, so in a column flex container (a
+     * scrolling settings page) the box would shrink and clip its body. */
+    flex-shrink: 0;
   }
   [data-layout="mobile"] .group-box-title {
     position: static;
