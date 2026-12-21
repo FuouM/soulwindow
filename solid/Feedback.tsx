@@ -148,3 +148,70 @@ export function DropZone(props: DropZoneProps) {
     </div>
   );
 }
+
+export interface ToastProps {
+  tone?: "info" | "ok" | "warn" | "error";
+  icon?: string;
+  children: JSX.Element;
+  actions?: JSX.Element;
+  onDismiss?: () => void;
+  /** Static positioning for demos and stacked lists. */
+  inline?: boolean;
+  class?: string;
+}
+
+/** Transient status notification (`.sw-toast`). */
+export function Toast(props: ToastProps) {
+  const toneClass = () => {
+    if (props.tone === "ok") return " sw-toast--ok";
+    if (props.tone === "warn") return " sw-toast--warn";
+    if (props.tone === "error") return " sw-toast--err";
+    return "";
+  };
+  const iconName = () => props.icon ?? (props.tone === "error" ? "exclamation-circle" : props.tone === "ok" ? "check-circle" : "info-circle");
+  return (
+    <div
+      class={`sw-toast${toneClass()}${props.inline ? " sw-toast--inline" : ""}${props.class ? ` ${props.class}` : ""}`}
+      role={props.tone === "error" ? "alert" : "status"}
+    >
+      <Icon name={iconName()} />
+      <span class="sw-toast-msg">{props.children}</span>
+      <Show when={props.actions || props.onDismiss}>
+        <span class="sw-toast-actions">
+          {props.actions}
+          <Show when={props.onDismiss}>
+            <Button size="icon-sm" icon={<Icon name="x-lg" />} title={label("dismiss")} onClick={() => props.onDismiss?.()} />
+          </Show>
+        </span>
+      </Show>
+    </div>
+  );
+}
+
+export interface BusyOverlayProps {
+  title: JSX.Element;
+  /** Progress fraction 0..1; omit for indeterminate. */
+  progress?: number;
+  onCancel?: () => void;
+  cancelText?: string;
+  /** Static positioning for demos. */
+  inline?: boolean;
+  class?: string;
+}
+
+/** Blocking modal progress overlay (`.sw-busy`). */
+export function BusyOverlay(props: BusyOverlayProps) {
+  return (
+    <div class={`sw-busy${props.inline ? " sw-busy--inline" : ""}${props.class ? ` ${props.class}` : ""}`} role="status" aria-live="polite">
+      <div class="sw-busy-card">
+        <h3 class="sw-busy-title">{props.title}</h3>
+        <ProgressBar value={props.progress} aria-label={typeof props.title === "string" ? props.title : label("loading")} />
+        <Show when={props.onCancel}>
+          <div class="sw-busy-actions">
+            <Button size="sm" text={props.cancelText ?? label("cancel")} onClick={() => props.onCancel?.()} />
+          </div>
+        </Show>
+      </div>
+    </div>
+  );
+}

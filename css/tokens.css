@@ -86,6 +86,10 @@
     --sw-knob-ring: 3px;       /* .daw-knob value arc width */
     --sw-meter-w: 8px;         /* .daw-meter rail thickness (pro) */
     --sw-toggle-size: 20px;    /* .daw-toggle square (pro): mute / solo / arm / monitor */
+    --sw-fader-w: 22px;        /* .daw-fader width (vertical) / height (horizontal) (pro) */
+    --sw-fader-cap-h: 12px;    /* .daw-fader cap thickness along travel axis (pro) */
+    --sw-fader-track-w: 4px;   /* .daw-fader sunken slot thickness (pro) */
+    --sw-tree-indent: 14px;    /* .sw-tree indentation per depth level */
 
     /* ── colours: light ─────────────────────────────────────── */
     --sys-accent: #0078d4; /* the raw accent; the runtime overrides it with the chosen colour */
@@ -459,6 +463,13 @@
     --sw-toggle-monitor-bg: var(--sys-button-primary-bg);   /* monitor follows the accent */
     --sw-toggle-monitor-text: var(--sys-highlight-text);
     --sw-toggle-monitor-border: var(--sys-button-primary-border);
+
+    /* ── pro: fader (.daw-fader) ── */
+    --sw-fader-track-bg: var(--sys-window-bg);
+    --sw-fader-fill: var(--sys-highlight-bg);
+    --sw-fader-cap-bg: var(--sys-button-bg);
+    --sw-fader-cap-notch: var(--sys-control-text);
+    --sw-fader-unity: var(--sw-warn);
   }
 
   /* Theme-switch guard. In the earliest layer so its !important beats every later layer.

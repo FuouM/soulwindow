@@ -3,6 +3,7 @@ import {
   Button,
   Checkbox,
   ConfirmDeleteButton,
+  ContextMenu,
   Icon,
   IconText,
   InputField,
@@ -17,6 +18,39 @@ import { regions } from "../snippet";
 import source from "./controls.tsx?raw";
 
 const code = regions(source);
+
+// #region context-menu
+function ContextMenuDemo() {
+  const [menu, setMenu] = createSignal<{ x: number; y: number } | undefined>(undefined);
+  const [loop, setLoop] = createSignal(true);
+  const [last, setLast] = createSignal("Right-click or press the button");
+  return (
+    <div class="site-row">
+      <Button
+        text="Open context menu"
+        onClick={(ev) => {
+          const r = (ev.currentTarget as HTMLElement).getBoundingClientRect();
+          setMenu({ x: r.left, y: r.bottom + 4 });
+        }}
+      />
+      <span class="ds-muted">{last()}</span>
+      {menu() && (
+        <ContextMenu
+          x={menu()!.x}
+          y={menu()!.y}
+          aria-label="Clip actions"
+          onClose={() => setMenu(undefined)}
+          items={[
+            { label: "Split at playhead", shortcut: "S", action: () => setLast("Split") },
+            { label: "Loop region", checked: loop(), action: () => setLoop(!loop()) },
+            { label: "Delete", shortcut: "Del", separator: true, action: () => setLast("Deleted") },
+          ]}
+        />
+      )}
+    </div>
+  );
+}
+// #endregion
 
 // #region button-variants
 function ButtonVariants() {
@@ -693,6 +727,30 @@ export const pages: PageDef[] = [
             ["input-clear-btn", "The clear button."],
           ]}
         />
+      </>
+    ),
+  },
+  {
+    id: "context-menu",
+    title: "ContextMenu",
+    group: "controls",
+    icon: "menu-button-wide",
+    summary: "Viewport-clamped floating menu with arrow-key navigation, checkmarks, shortcuts, and separators.",
+    imports: `import { ContextMenu } from "soulwindow/solid";`,
+    render: () => (
+      <>
+        <Example title="Context menu" code={code("context-menu")}>
+          <ContextMenuDemo />
+        </Example>
+        <PropsTable
+          title="ContextMenuProps"
+          rows={[
+            ["x / y", "number", "", "Viewport coordinates; clamped inside the window."],
+            ["items", "ContextMenuItem[]", "", "{ label, action, shortcut?, disabled?, checked?, separator? }."],
+            ["onClose", "() => void", "", "Escape, outside click, or after an item runs."],
+          ]}
+        />
+        <ClassTable rows={[["sw-menu, sw-menu-item, sw-menu-check, sw-menu-label, sw-menu-shortcut, sw-menu-sep", "Floating menu markup."]]} />
       </>
     ),
   },

@@ -1,7 +1,7 @@
 import { createSignal, For, onSettled } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { Button, GroupBox, Icon, label, useSoulWindow } from "../../../solid";
-import { dbToLevel, Knob, LcdDigits, LevelMeter, MenuBar, SeekBar, TrackToggle, type TrackToggleKind } from "../../../solid/pro";
+import { Button, GroupBox, Icon, label, useSoulWindow, type IconNode } from "../../../solid";
+import { dbToLevel, Fader, Knob, LcdDigits, LevelMeter, MenuBar, SeekBar, TrackToggle, type TrackToggleKind } from "../../../solid/pro";
 import { Daw } from "../../../showcase/src/App";
 import "../../../showcase/src/showcase.css";
 import showcaseSource from "../../../showcase/src/App.tsx?raw";
@@ -237,6 +237,95 @@ function LevelMeterDemo() {
           <Button size="xs" text="Reset clip" onClick={() => setClipped(false)} />
         </div>
       </div>
+    </div>
+  );
+}
+// #endregion
+
+// #region fader
+function FaderDemo() {
+  const [gain, setGain] = createSignal(0);
+  const [mute, setMute] = createSignal(false);
+  const [solo, setSolo] = createSignal(false);
+  const level = () => (mute() ? 0 : Math.max(0, Math.min(1, (gain() + 60) / 72)));
+  return (
+    <div class="site-row">
+      <div class="daw-channel" role="group" aria-label="Lead Vocal channel">
+        <button type="button" class="daw-channel-header" aria-pressed="true">
+          <span class="daw-channel-index">01</span>
+          <span class="daw-channel-name">Lead</span>
+        </button>
+        <div class="daw-channel-toggles">
+          <TrackToggle kind="mute" pressed={mute()} onChange={setMute} aria-label="Mute Lead" />
+          <TrackToggle kind="solo" pressed={solo()} onChange={setSolo} aria-label="Solo Lead" />
+        </div>
+        <div class="daw-channel-slot">
+          <Fader
+            aria-label="Lead gain"
+            value={gain()}
+            min={-60}
+            max={12}
+            step={0.5}
+            defaultValue={0}
+            marks={[
+              { value: 12, label: "+12" },
+              { value: 0, label: "0", unity: true },
+              { value: -12, label: "-12" },
+              { value: -24, label: "-24" },
+              { value: -48, label: "-48" },
+            ]}
+            format={(v) => `${v.toFixed(1)} dB`}
+            onChange={setGain}
+          />
+          <LevelMeter level={level()} gradient aria-label="Lead peak" />
+        </div>
+        <div class="daw-channel-readout">
+          <span>{gain().toFixed(1)} dB</span>
+        </div>
+      </div>
+      <div class="site-col site-meter-col">
+        <Fader
+          orientation="horizontal"
+          aria-label="Send level"
+          value={gain()}
+          min={-60}
+          max={12}
+          step={0.5}
+          defaultValue={0}
+          onChange={setGain}
+        />
+        <span class="ds-muted">Drag, use wheel or arrow keys, double-click to reset to 0 dB.</span>
+      </div>
+    </div>
+  );
+}
+// #endregion
+
+// #region musical-icons
+const ICON_VOCALS: IconNode = [
+  ["path", { d: "m11 7.601-5.994 8.19a1 1 0 0 0 .1 1.298l.817.818a1 1 0 0 0 1.314.087L15.09 12" }],
+  ["circle", { cx: "16", cy: "7", r: "5" }],
+];
+const ICON_DRUMS: IconNode = [
+  ["path", { d: "m2 2 8 8" }],
+  ["path", { d: "m22 2-8 8" }],
+  ["ellipse", { cx: "12", cy: "9", rx: "10", ry: "5" }],
+  ["path", { d: "M7 13.4v7.9" }],
+  ["path", { d: "M12 14v8" }],
+  ["path", { d: "M17 13.4v7.9" }],
+  ["path", { d: "M2 9v8a10 5 0 0 0 20 0V9" }],
+];
+const ICON_WAVE: IconNode = [
+  ["path", { d: "M2 13a2 2 0 0 0 2-2V7a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0V4a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0v-4a2 2 0 0 1 2-2" }],
+];
+
+function MusicalIconsDemo() {
+  return (
+    <div class="site-row">
+      <span class="daw-chip"><Icon node={ICON_VOCALS} size={13} /> Vocals</span>
+      <span class="daw-chip"><Icon node={ICON_DRUMS} size={13} /> Drums</span>
+      <span class="daw-chip"><Icon node={ICON_DRUMS} size={13} struck /> No Drums</span>
+      <span class="daw-chip"><Icon node={ICON_WAVE} size={13} /> Waveform</span>
     </div>
   );
 }
@@ -570,6 +659,42 @@ export const pages: PageDef[] = [
     ),
   },
   {
+    id: "fader",
+    title: "Fader and channel strip",
+    group: "pro",
+    icon: "sliders",
+    summary: "Linear mixer fader with dB scale marks, shift-fine drag, wheel/keyboard stepping, and channel strip chrome.",
+    imports: `import "soulwindow/css/pro/daw.css";\nimport { Fader, LevelMeter, TrackToggle } from "soulwindow/solid/pro";`,
+    render: () => (
+      <>
+        <Example title="Channel strip & fader" desc="Vertical fader with unity mark inside a .daw-channel, plus a horizontal fader." code={code("fader")}>
+          <FaderDemo />
+        </Example>
+        <PropsTable
+          title="FaderProps"
+          rows={[
+            ["value", "number", "", "min..max."],
+            ["min / max / step", "number", "0 / 1 / range/100", ""],
+            ["defaultValue", "number", "min", "Double-click reset value."],
+            ["orientation", "\"vertical\" | \"horizontal\"", "\"vertical\"", ""],
+            ["marks", "FaderMark[]", "", "Optional scale ticks { value, label, unity? }."],
+            ["onChange / onCommit", "(value: number) => void", "", "Live value and once-per-gesture commit."],
+            ["format", "(value: number) => string", "", "aria-valuetext."],
+            ["disabled", "boolean", "false", ""],
+          ]}
+        />
+        <ClassTable
+          rows={[
+            ["daw-fader (--horizontal), daw-fader-track, daw-fader-fill, daw-fader-cap, daw-fader-notch", "Fader geometry; set --daw-fader-pos (0..1)."],
+            ["daw-fader-wrap, daw-fader-marks, daw-fader-mark (--unity)", "Scale marks beside a fader."],
+            ["daw-channel (--selected, --master), daw-channel-*", "Mixer channel strip container."],
+            ["daw-doc-tabs, daw-doc-tab (--active), daw-doc-tab-btn, daw-doc-tab-close", "Closeable document tab strip."],
+          ]}
+        />
+      </>
+    ),
+  },
+  {
     id: "track-toggles",
     title: "TrackToggle",
     group: "pro",
@@ -610,6 +735,30 @@ export const pages: PageDef[] = [
         />
         <P>Without Solid:</P>
         <CodeBlock code={TOGGLE_MARKUP} />
+      </>
+    ),
+  },
+  {
+    id: "musical-icons",
+    title: "Musical icons (Lucide)",
+    group: "pro",
+    icon: "music-note-beamed",
+    summary: "Render Lucide IconNode SVG tuples via <Icon node={...} /> or svgIcon(), with optional diagonal strike-through for negated stems.",
+    imports: `import { Icon } from "soulwindow/solid";\nimport { Drum, Guitar, MicVocal, Piano } from "lucide";`,
+    render: () => (
+      <>
+        <Example title="Stem icons" desc="Bootstrap Icons handle standard UI chrome; pass optional Lucide IconNode tuples to <Icon node={...} /> for musical/DAW symbols." code={code("musical-icons")}>
+          <MusicalIconsDemo />
+        </Example>
+        <P>
+          <code>lucide</code> is an optional peer dependency matching the pattern used in Sabitori. Pass <code>struck</code> for negated stems such as &ldquo;No Drums&rdquo;.
+        </P>
+        <ClassTable
+          rows={[
+            ["sw-icon-svg", "Inline SVG wrapper with currentColor stroke styling and 1em sizing."],
+            ["sw-icon-svg--struck", "Adds a diagonal strike-through line (e.g. No Drums)."],
+          ]}
+        />
       </>
     ),
   },

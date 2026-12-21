@@ -5,6 +5,8 @@ import { createStore } from "solid-js";
 
 export interface SoulWindowLabels {
   close: string;
+  cancel: string;
+  dismiss: string;
   clear: string;
   retry: string;
   delete: string;
@@ -33,6 +35,8 @@ export interface SoulWindowLabels {
 
 const [labels, setStore] = createStore<SoulWindowLabels>({
   close: "Close",
+  cancel: "Cancel",
+  dismiss: "Dismiss",
   clear: "Clear",
   retry: "Retry",
   delete: "Delete",

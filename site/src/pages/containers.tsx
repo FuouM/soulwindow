@@ -1,10 +1,53 @@
 import { createSignal, For } from "solid-js";
-import { Button, GroupBox, Icon, IconText, InputField, ListItem, Modal, SegmentedSwitch, SettingsRow, SettingsToggleRow, SubTabs } from "../../../solid";
+import { Button, Fold, GroupBox, Icon, IconText, InputField, ListItem, Modal, SegmentedSwitch, SettingsRow, SettingsToggleRow, SubTabs, TreeView, type TreeNode } from "../../../solid";
 import { ClassTable, Example, P, PropsTable, type PageDef } from "../ui";
 import { regions } from "../snippet";
 import source from "./containers.tsx?raw";
 
 const code = regions(source);
+
+// #region fold-demo
+function FoldDemo() {
+  return (
+    <div class="site-col">
+      <Fold title="Clip" defaultOpen actions={<Button size="xs" text="Reset" />}>
+        <SettingsToggleRow label="Reverse playback" checked={false} onChange={() => {}} />
+      </Fold>
+      <Fold title="Pitch & Formant" defaultOpen={false}>
+        <span class="ds-muted">Collapsed by default.</span>
+      </Fold>
+    </div>
+  );
+}
+// #endregion
+
+// #region tree-demo
+const TREE_NODES: TreeNode[] = [
+  {
+    id: "vocals",
+    label: "Vocals",
+    icon: "folder2",
+    meta: "2",
+    children: [
+      { id: "lead", label: "Lead take 1", icon: "file-earmark-music", meta: "04.2s" },
+      { id: "harm", label: "Harmony", icon: "file-earmark-music", meta: "03.8s" },
+    ],
+  },
+  { id: "kick", label: "Kick.wav", icon: "file-earmark-music", meta: "00.4s" },
+];
+
+function TreeDemo() {
+  const [selected, setSelected] = createSignal("lead");
+  const [expanded, setExpanded] = createSignal(new Set(["vocals"]));
+  const toggle = (id: string) => {
+    const next = new Set(expanded());
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    setExpanded(next);
+  };
+  return <TreeView nodes={TREE_NODES} selectedId={selected()} expandedIds={expanded()} onSelect={(n) => setSelected(n.id)} onToggle={toggle} aria-label="Library" />;
+}
+// #endregion
 
 // #region groupbox-basic
 function GroupBoxBasic() {
@@ -452,6 +495,56 @@ export const pages: PageDef[] = [
           ]}
         />
         <P>Use Modal for every dialog rather than a custom one, so focus, Escape and the phone sheet behave the same everywhere.</P>
+      </>
+    ),
+  },
+  {
+    id: "fold",
+    title: "Fold",
+    group: "containers",
+    icon: "chevron-bar-contract",
+    summary: "Compact collapsible inspector section with rotating chevron and optional header actions.",
+    imports: `import { Fold } from "soulwindow/solid";`,
+    render: () => (
+      <>
+        <Example title="Inspector folds" code={code("fold-demo")}>
+          <FoldDemo />
+        </Example>
+        <PropsTable
+          title="FoldProps"
+          rows={[
+            ["title", "JSX.Element", "", "Header label."],
+            ["open / defaultOpen", "boolean", "true", "Controlled or uncontrolled open state."],
+            ["onToggle", "(open: boolean) => void", "", ""],
+            ["actions", "JSX.Element", "", "Right-aligned compact controls."],
+          ]}
+        />
+        <ClassTable rows={[["sw-fold, sw-fold-header, sw-fold-toggle, sw-fold-chevron, sw-fold-title, sw-fold-actions, sw-fold-body", "Collapsible section markup."]]} />
+      </>
+    ),
+  },
+  {
+    id: "tree-view",
+    title: "TreeView",
+    group: "containers",
+    icon: "diagram-3",
+    summary: "Recursive folder and item tree with expand/collapse, selection, and arrow-key navigation.",
+    imports: `import { TreeView } from "soulwindow/solid";`,
+    render: () => (
+      <>
+        <Example title="Library tree" code={code("tree-demo")}>
+          <TreeDemo />
+        </Example>
+        <PropsTable
+          title="TreeViewProps"
+          rows={[
+            ["nodes", "TreeNode[]", "", "Tree items with optional children, icon, meta."],
+            ["selectedId", "string", "", "Currently selected node id."],
+            ["expandedIds", "Set<string>", "", "Ids of expanded parent nodes."],
+            ["onSelect / onToggle", "callback", "", "Selection and expand/collapse handlers."],
+          ]}
+        />
+        <ClassTable rows={[["sw-tree, sw-tree-row (.is-selected, .is-drop-target), sw-tree-toggle, sw-tree-chevron, sw-tree-icon, sw-tree-label, sw-tree-meta", "Tree markup."]]} />
       </>
     ),
   },

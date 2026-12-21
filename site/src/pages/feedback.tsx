@@ -1,10 +1,24 @@
 import { createSignal, For, onSettled, Show } from "solid-js";
-import { Banner, Button, DropZone, EmptyState, ErrorRetryRow, GroupBox, Loading, ProgressBar, StatCard, useDelayedSpinner } from "../../../solid";
+import { Banner, BusyOverlay, Button, DropZone, EmptyState, ErrorRetryRow, GroupBox, Loading, ProgressBar, StatCard, Toast, useDelayedSpinner } from "../../../solid";
 import { ClassTable, Example, PropsTable, type PageDef } from "../ui";
 import { regions } from "../snippet";
 import source from "./feedback.tsx?raw";
 
 const code = regions(source);
+
+// #region toast-busy
+function ToastAndBusyDemo() {
+  return (
+    <div class="site-col">
+      <Toast inline tone="ok">Saved locally.</Toast>
+      <Toast inline tone="error" actions={<Button size="xs" text="Keep both" />} onDismiss={() => {}}>
+        Autosave failed.
+      </Toast>
+      <BusyOverlay inline title="Rendering mix…" progress={0.62} onCancel={() => {}} />
+    </div>
+  );
+}
+// #endregion
 
 // #region banner-tones
 function BannerTones() {
@@ -285,6 +299,27 @@ export const pages: PageDef[] = [
           rows={[
             ["ds-stat-card (--primary …), ds-stat-val, ds-stat-lbl", "Stat card."],
             ["tag-pill + tag-character, tag-copyright, tag-meta, tag-artist, tag-pairing, tag-status, tag-rank-3", "Tag pills."],
+          ]}
+        />
+      </>
+    ),
+  },
+  {
+    id: "toast-busy",
+    title: "Toast and BusyOverlay",
+    group: "feedback",
+    icon: "chat-square-text",
+    summary: "Transient status toasts and blocking progress overlays for long-running operations.",
+    imports: `import { Toast, BusyOverlay } from "soulwindow/solid";`,
+    render: () => (
+      <>
+        <Example title="Toasts and busy overlay" desc="Shown inline here; omit inline to float over the viewport." code={code("toast-busy")}>
+          <ToastAndBusyDemo />
+        </Example>
+        <ClassTable
+          rows={[
+            ["sw-toast (--inline, --ok, --warn, --err), sw-toast-msg, sw-toast-actions", "Toast notification."],
+            ["sw-busy (--inline), sw-busy-card, sw-busy-title, sw-busy-actions", "Blocking progress overlay."],
           ]}
         />
       </>

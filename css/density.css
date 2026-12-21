@@ -24,6 +24,9 @@
     --sw-knob-size: 26px;
     --sw-meter-w: 6px;
     --sw-toggle-size: 18px;
+    --sw-fader-w: 18px;
+    --sw-fader-cap-h: 10px;
+    --sw-tree-indent: 12px;
   }
 
   /* Touch keeps the 24px toolbar chrome DynastyReader uses on phones, and enlarges what a thumb
@@ -42,6 +45,9 @@
     --sw-knob-size: 36px;
     --sw-meter-w: 10px;
     --sw-toggle-size: 24px;
+    --sw-fader-w: 28px;
+    --sw-fader-cap-h: 16px;
+    --sw-tree-indent: 16px;
   }
 
   /* Mobile layout: Apple's Human Interface Guidelines in the same flat WinForms chrome.
@@ -78,5 +84,8 @@
     --sw-knob-ring: 4px;
     --sw-meter-w: 10px;
     --sw-toggle-size: 32px;    /* 32px drawn, 44px touch area */
+    --sw-fader-w: 36px;
+    --sw-fader-cap-h: 20px;
+    --sw-tree-indent: 18px;
   }
 }

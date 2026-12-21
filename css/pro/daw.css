@@ -1159,4 +1159,332 @@
     background: color-mix(in srgb, var(--sys-highlight-text) 28%, transparent);
     color: inherit;
   }
+
+  /* ── Fader: linear channel fader, vertical (default) or --horizontal ──
+   *   <div class="daw-fader" role="slider" tabindex="0" style="--daw-fader-pos: 0.72">
+   *     <span class="daw-fader-track"><span class="daw-fader-fill"></span></span>
+   *     <span class="daw-fader-cap"><span class="daw-fader-notch"></span></span>
+   *   </div>
+   * --daw-fader-pos is 0..1 (0 bottom/left, 1 top/right). Wrap with .daw-fader-wrap to place
+   * .daw-fader-marks ticks beside it (--daw-fader-mark: 0..1, .daw-fader-mark--unity highlights 0 dB). */
+  .daw-fader-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: stretch;
+    gap: 2px;
+    height: 120px;
+    vertical-align: bottom;
+  }
+  .daw-fader-wrap--horizontal {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: auto;
+  }
+  .daw-fader {
+    position: relative;
+    display: inline-block;
+    flex: none;
+    width: var(--sw-fader-w);
+    height: 120px;
+    cursor: ns-resize;
+    touch-action: none;
+    user-select: none;
+    outline: none;
+  }
+  .daw-fader-wrap > .daw-fader {
+    height: 100%;
+  }
+  .daw-fader:focus-visible {
+    outline: 2px solid var(--sw-focus-ring);
+    outline-offset: 1px;
+  }
+  .daw-fader[aria-disabled="true"] {
+    opacity: var(--sw-disabled-opacity);
+    cursor: default;
+  }
+  .daw-fader-track {
+    position: absolute;
+    left: 50%;
+    top: calc(var(--sw-fader-cap-h) / 2);
+    bottom: calc(var(--sw-fader-cap-h) / 2);
+    width: var(--sw-fader-track-w);
+    transform: translateX(-50%);
+    background: var(--sw-fader-track-bg);
+    border: 1px solid;
+    border-color: var(--sys-border-dark) var(--sys-border-light) var(--sys-border-light) var(--sys-border-dark);
+    overflow: hidden;
+  }
+  .daw-fader-fill {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc(clamp(0, var(--daw-fader-pos, 0), 1) * 100%);
+    background: var(--sw-fader-fill);
+    pointer-events: none;
+  }
+  .daw-fader-cap {
+    position: absolute;
+    left: 1px;
+    right: 1px;
+    height: var(--sw-fader-cap-h);
+    bottom: calc(clamp(0, var(--daw-fader-pos, 0), 1) * (100% - var(--sw-fader-cap-h)));
+    box-sizing: border-box;
+    background: var(--sw-fader-cap-bg);
+    border: 1px solid var(--sys-button-border);
+    box-shadow: inset 1px 1px 0 var(--sw-knob-bevel-hi), inset -1px -1px 0 var(--sw-knob-bevel-lo);
+    pointer-events: none;
+  }
+  .daw-fader-notch {
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    top: 50%;
+    height: 1px;
+    transform: translateY(-50%);
+    background: var(--sw-fader-cap-notch);
+  }
+  @media (hover: hover) {
+    .daw-fader:hover:not([aria-disabled="true"]) .daw-fader-cap {
+      background: var(--sys-button-hover);
+      border-color: var(--sys-border-focus);
+    }
+  }
+  .daw-fader:is(:active, .is-dragging):not([aria-disabled="true"]) .daw-fader-cap {
+    background: var(--sys-button-active);
+    border-color: var(--sys-primary-border);
+  }
+  .daw-fader-marks {
+    position: relative;
+    width: 24px;
+    margin: calc(var(--sw-fader-cap-h) / 2) 0;
+    color: var(--sys-text-muted);
+    font: var(--font-xs) / 1 var(--sw-font-mono);
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+  }
+  .daw-fader-mark {
+    position: absolute;
+    left: 0;
+    bottom: calc(clamp(0, var(--daw-fader-mark, 0), 1) * 100%);
+    transform: translateY(50%);
+    white-space: nowrap;
+  }
+  .daw-fader-mark--unity {
+    color: var(--sw-fader-unity);
+    font-weight: 700;
+  }
+  .daw-fader--horizontal {
+    width: 100%;
+    height: var(--sw-fader-w);
+    cursor: ew-resize;
+  }
+  .daw-fader--horizontal .daw-fader-track {
+    left: calc(var(--sw-fader-cap-h) / 2);
+    right: calc(var(--sw-fader-cap-h) / 2);
+    top: 50%;
+    bottom: auto;
+    width: auto;
+    height: var(--sw-fader-track-w);
+    transform: translateY(-50%);
+  }
+  .daw-fader--horizontal .daw-fader-fill {
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: auto;
+    width: calc(clamp(0, var(--daw-fader-pos, 0), 1) * 100%);
+    height: auto;
+  }
+  .daw-fader--horizontal .daw-fader-cap {
+    top: 1px;
+    bottom: 1px;
+    right: auto;
+    width: var(--sw-fader-cap-h);
+    height: auto;
+    left: calc(clamp(0, var(--daw-fader-pos, 0), 1) * (100% - var(--sw-fader-cap-h)));
+  }
+  .daw-fader--horizontal .daw-fader-notch {
+    top: 2px;
+    bottom: 2px;
+    left: 50%;
+    right: auto;
+    width: 1px;
+    height: auto;
+    transform: translateX(-50%);
+  }
+  [data-layout="mobile"] .daw-fader::after {
+    content: "";
+    position: absolute;
+    top: min(0px, calc((100% - 44px) / 2));
+    bottom: min(0px, calc((100% - 44px) / 2));
+    left: min(0px, calc((100% - 44px) / 2));
+    right: min(0px, calc((100% - 44px) / 2));
+  }
+
+  /* ── Channel strip (.daw-channel) ───────────────────────── */
+  .daw-channel {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 4px;
+    min-width: 78px;
+    background: var(--sys-control-bg);
+    border: 1px solid var(--sys-border-dark);
+    border-top: 3px solid var(--daw-channel-color, var(--sys-highlight-bg));
+    color: var(--sys-control-text);
+  }
+  .daw-channel--selected {
+    border-color: var(--sys-border-focus);
+    background: var(--sys-bg-active);
+  }
+  .daw-channel--master {
+    border-left-width: 2px;
+    border-left-color: var(--sys-border-dark);
+  }
+  .daw-channel-header {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    width: 100%;
+    min-height: var(--sw-control-h);
+    padding: 0 4px;
+    border: 1px solid var(--sys-border-medium);
+    background: var(--sys-button-bg);
+    color: var(--sys-control-text);
+    font-size: var(--font-sm);
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+  }
+  .daw-channel-header:hover {
+    background: var(--sys-button-hover);
+    border-color: var(--sys-border-focus);
+  }
+  .daw-channel-header[aria-pressed="true"] {
+    background: var(--sys-highlight-bg);
+    border-color: var(--sys-primary-border);
+    color: var(--sys-highlight-text);
+  }
+  .daw-channel-index {
+    flex: none;
+    font: 600 var(--font-xs) / 1 var(--sw-font-mono);
+    opacity: 0.75;
+  }
+  .daw-channel-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .daw-channel-toggles {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+  }
+  .daw-channel-slot {
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    gap: 4px;
+    flex: 1 1 auto;
+    min-height: 110px;
+    padding: 2px 0;
+  }
+  .daw-channel-readout {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2px;
+    font: var(--font-xs) / 1 var(--sw-font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+  .daw-channel-route {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    height: var(--sw-control-h-sm);
+    padding: 0 4px;
+    border: 1px solid var(--sys-border-medium);
+    background: var(--sys-window-bg);
+    color: var(--sys-text-secondary);
+    font-size: var(--font-xs);
+    cursor: pointer;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .daw-channel-route:hover {
+    border-color: var(--sys-border-focus);
+    color: var(--sys-control-text);
+  }
+
+  /* ── Closeable document tabs (.daw-doc-tabs) ────────────── */
+  .daw-doc-tabs {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: var(--sw-tab-h);
+    padding: 0 4px;
+    background: var(--sys-control-bg);
+    border-bottom: 1px solid var(--sys-border-dark);
+    overflow-x: auto;
+    flex: none;
+  }
+  .daw-doc-tab {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    max-width: 220px;
+    height: calc(var(--sw-tab-h) - 2px);
+    border: 1px solid var(--sys-border-dark);
+    border-bottom: none;
+    border-radius: var(--sw-radius-1) var(--sw-radius-1) 0 0;
+    background: var(--sys-button-bg);
+    color: var(--sys-control-text);
+    position: relative;
+    top: 1px;
+  }
+  .daw-doc-tab--active {
+    background: var(--sys-window-bg);
+    border-bottom: 1px solid var(--sys-window-bg);
+    font-weight: 600;
+    z-index: 1;
+  }
+  .daw-doc-tab-btn {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    padding: 0 8px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: var(--font-sm);
+    cursor: pointer;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .daw-doc-tab-close {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    margin-right: 2px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--sys-text-secondary);
+    cursor: pointer;
+  }
+  .daw-doc-tab-close:hover {
+    background: var(--sys-hover-bg);
+    color: var(--sys-control-text);
+  }
 }

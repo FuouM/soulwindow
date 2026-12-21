@@ -66,6 +66,7 @@
   "peerDependencies": {
     "@solidjs/web": "^2.0.0",
     "bootstrap-icons": "^1.11.0",
+    "lucide": "^1.0.0",
     "solid-js": "^2.0.0"
   },
   "peerDependenciesMeta": {
@@ -76,6 +77,9 @@
       "optional": true
     },
     "bootstrap-icons": {
+      "optional": true
+    },
+    "lucide": {
       "optional": true
     }
   },

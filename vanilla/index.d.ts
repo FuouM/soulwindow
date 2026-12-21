@@ -1,7 +1,12 @@
 import type { LayoutPref, SoulWindow } from "../runtime/index";
 export type ButtonSize = "compact" | "sm" | "xs" | "icon" | "icon-sm";
 
+export type IconNode = readonly [tag: string, attrs: Readonly<Record<string, string | number>>][];
 export function icon(name: string): HTMLElement;
+export function svgIcon(
+  node: IconNode,
+  opts?: { size?: number | string; color?: string; strokeWidth?: number; struck?: boolean; title?: string; class?: string },
+): HTMLSpanElement;
 export function button(opts: {
   text?: string | Node;
   icon?: string | Node;

@@ -19,6 +19,29 @@ export function icon(name) {
   return el("i", "bi bi-" + name, { "aria-hidden": "true" });
 }
 
+/** Inline SVG icon from a Lucide `IconNode` tuple array (`.sw-icon-svg`). */
+export function svgIcon(node, opts) {
+  opts = opts || {};
+  var span = el("span", "sw-icon-svg" + (opts.struck ? " sw-icon-svg--struck" : "") + (opts.class ? " " + opts.class : ""), {
+    title: opts.title,
+    "aria-hidden": opts.title ? null : "true",
+  });
+  if (opts.size != null) span.style.fontSize = typeof opts.size === "number" ? opts.size + "px" : opts.size;
+  if (opts.color) span.style.color = opts.color;
+  var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  if (opts.strokeWidth != null) svg.style.strokeWidth = String(opts.strokeWidth);
+  for (var i = 0; i < node.length; i++) {
+    var entry = node[i];
+    var child = document.createElementNS("http://www.w3.org/2000/svg", entry[0]);
+    var attrs = entry[1];
+    for (var k in attrs) child.setAttribute(k, String(attrs[k]));
+    svg.appendChild(child);
+  }
+  span.appendChild(svg);
+  return span;
+}
+
 /** A `.win-button`. size: "compact" (default with text) | "sm" | "xs" | "icon" (default without text) | "icon-sm". */
 export function button(opts) {
   var hasText = opts.text != null && opts.text !== "";

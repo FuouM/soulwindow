@@ -1,3 +1,5 @@
+export { Fader } from "./Fader";
+export type { FaderMark, FaderProps } from "./Fader";
 export { Knob } from "./Knob";
 export type { KnobProps } from "./Knob";
 export { LcdDigits } from "./LcdDigits";
