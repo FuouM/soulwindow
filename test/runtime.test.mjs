@@ -29,6 +29,34 @@ test("accentPalette covers the same keys for every theme family", () => {
   assert.equal(kit.accentPalette("#ffffff", "light")["--sys-highlight-text"], "#000000");
 });
 
+test("accent fills keep 4.5:1 text in every state, theme and accent", () => {
+  const accents = kit.PRESETS.map((p) => p.hex);
+  for (let r = 0; r < 256; r += 51) for (let g = 0; g < 256; g += 51) for (let b = 0; b < 256; b += 51) accents.push(kit.toHex(r, g, b));
+  const surface = { light: "#ececec", dark: "#2f3a44", "high-contrast": "#000000", aero: "#ffffff" };
+  for (const hex of accents) {
+    for (const f of Object.keys(surface)) {
+      const p = kit.accentPalette(hex, f);
+      for (const bg of ["--sys-highlight-bg", "--sys-button-primary-bg", "--sys-button-primary-hover", "--sys-button-primary-active"]) {
+        const ratio = kit.contrastRatio(p[bg], p["--sys-highlight-text"]);
+        assert.ok(ratio >= 4.5, `${hex} ${f} ${bg}: ${ratio.toFixed(2)}`);
+      }
+      const link = kit.contrastRatio(p["--sys-link"], surface[f]);
+      assert.ok(link >= 4.5, `${hex} ${f} link: ${link.toFixed(2)}`);
+    }
+    assert.ok(kit.contrastRatio(hex, kit.contrastText(hex)) >= 4.5, `${hex} contrastText`);
+  }
+});
+
+test("accentFill leaves accents that already work alone and only nudges the rest", () => {
+  assert.deepEqual(kit.accentFill("default"), { bg: "#0078d4", text: "#ffffff" });
+  assert.deepEqual(kit.accentFill("green-yuri"), { bg: "#b1fe00", text: "#000000" });
+  for (const id of ["purple", "pink", "red"]) {
+    const { bg, text } = kit.accentFill(id);
+    assert.equal(text, "#ffffff", id);
+    assert.ok(kit.contrastRatio(bg, text) < 4.7, `${id} is darkened no more than needed`);
+  }
+});
+
 test("the aero family keeps the light colours but darker primaries, and every family carries the Aero tints", () => {
   const light = kit.accentPalette("teal", "light");
   const aero = kit.accentPalette("teal", "aero");

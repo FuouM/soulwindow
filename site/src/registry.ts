@@ -1,14 +1,14 @@
-/** Every page, in sidebar order (the order of GROUPS). */
-import { pages as overview } from "./pages/overview";
-import { pages as foundations } from "./pages/foundations";
-import { pages as controls } from "./pages/controls";
-import { pages as containers } from "./pages/containers";
-import { pages as feedback } from "./pages/feedback";
-import { pages as mobile } from "./pages/mobile";
-import { pages as pro } from "./pages/pro";
-import { pages as vanilla } from "./pages/vanilla";
+/**
+ * Every page, in sidebar order: the order of GROUPS, then the order inside each pages/*.tsx file.
+ * A new file in pages/ that exports `pages` is picked up on its own; nothing to register here.
+ */
 import { GROUPS, type PageDef } from "./ui";
 
-const all = [...overview, ...foundations, ...controls, ...containers, ...feedback, ...mobile, ...pro, ...vanilla];
+const modules = import.meta.glob<{ pages: PageDef[] }>("./pages/*.tsx", { eager: true });
+const all = Object.values(modules).flatMap((m) => m.pages);
 export const PAGES: PageDef[] = GROUPS.flatMap((g) => all.filter((p) => p.group === g.id));
 export const pageById = new Map(PAGES.map((p) => [p.id, p]));
+if (pageById.size !== PAGES.length) throw new Error("Two site pages share an id");
+
+/** For scripts/audit.mjs, which visits every page. */
+Object.assign(window, { __SITE_PAGES__: PAGES.map((p) => p.id) });

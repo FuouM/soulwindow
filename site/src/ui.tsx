@@ -91,9 +91,9 @@ export function Example(props: { title: string; desc?: JSX.Element; code: string
 }
 
 /** A WinForms list view in details mode: column headers, grid lines. */
-export function DocTable(props: { headers: string[]; rows: JSX.Element[][]; "aria-label"?: string }) {
+export function DocTable(props: { headers: string[]; rows: JSX.Element[][]; class?: string; "aria-label"?: string }) {
   return (
-    <div class="site-table-wrap">
+    <div class={`site-table-wrap${props.class ? ` ${props.class}` : ""}`}>
       <table class="site-table" aria-label={props["aria-label"]}>
         <thead>
           <tr>
@@ -117,17 +117,21 @@ export function DocTable(props: { headers: string[]; rows: JSX.Element[][]; "ari
 /** [name, type, default, description]; default "" for none. */
 export type PropRow = [name: string, type: string, def: string, desc: JSX.Element];
 
+/** An empty cell: a dash in the table, left out where phones stack the rows. */
+const none = () => <span class="ds-muted site-none">–</span>;
+
 export function PropsTable(props: { title: string; rows: PropRow[] }) {
   return (
     <GroupBox class="site-props" title={<span class="site-props-title">{props.title}</span>}>
       <DocTable
+        class="site-table--props"
         aria-label={props.title}
         headers={["Prop", "Type", "Default", "Description"]}
         rows={props.rows.map(([name, type, def, desc]) => [
           <code>{name}</code>,
-          <code class="site-type">{type}</code>,
-          def ? <code>{def}</code> : <span class="ds-muted">–</span>,
-          desc,
+          type ? <code class="site-type">{type}</code> : none(),
+          def ? <code>{def}</code> : none(),
+          desc || none(),
         ])}
       />
     </GroupBox>

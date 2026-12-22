@@ -263,7 +263,7 @@ export const pages: PageDef[] = [
         </Example>
         <Example
           title="Accent colour"
-          desc="Pick a preset or any hex value. SoulWindow derives hover, active, focus ring, and link shades per theme so contrast stays readable."
+          desc="Pick a preset or any hex value. SoulWindow derives hover, pressed, focus and link shades per theme, and picks black or white button text; when white is the better fit the fill is darkened just enough to keep 4.5:1."
           code={code("accent")}
         >
           <AccentPicker />
@@ -277,6 +277,9 @@ export const pages: PageDef[] = [
             ["isDark()", "boolean", "", "True when the active theme is dark or high-contrast."],
             ["accent() / setAccent(color)", "string", '"default"', 'Preset ID (e.g. "pink"), "default", or any hex colour.'],
             ["themes / kit.PRESETS", "", "", "Theme registry and built-in accent presets."],
+            ["kit.accentFill(color)", "{ bg, text }", "", "Any colour as a button fill and its text, at 4.5:1 or more."],
+            ["kit.contrastText(hex)", '"#000000" | "#ffffff"', "", "Text for a background you cannot change (a swatch, a user's tag colour)."],
+            ["kit.contrastRatio(a, b) / kit.ensureContrast(hex, against, min)", "number / string", "", "WCAG 2 ratio, and a colour moved only as far as the ratio needs."],
             ["subscribe(fn)", "() => void", "", "Runs on every change and returns an unsubscribe function. In Solid, use useSoulWindow(sw)."],
           ]}
         />

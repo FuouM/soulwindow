@@ -68,7 +68,7 @@ box.body.append(button({ text: "Save", variant: "primary", onClick: save }));
 
 SoulWindow ships **Light**, **Dark**, and **High Contrast** out of the box, plus an opt-in **Aero** (Windows 7 glass & gradients) theme. Themes only change tokens, so components need zero per-theme CSS.
 
-Pick any of the 10 built-in accent presets or pass any hex colour—SoulWindow automatically adjusts shades per theme to keep text and focus rings readable.
+Pick any of the 10 built-in accent presets or pass any hex colour—SoulWindow adjusts shades per theme and picks black or white button text, so labels keep at least 4.5:1 contrast at rest, on hover and pressed.
 
 ![The same buttons, inputs and settings rows in the light, dark and high-contrast themes](docs/images/themes.png)
 
@@ -81,7 +81,7 @@ Enable `layout: "auto"` in `createSoulWindow()` and the Vite plugin to give user
 | Layout | What it is |
 |---|---|
 | `desktop` | Compact WinForms UI sized for mouse and keyboard. |
-| `mobile` | Touch-first mobile UI in the WinForms look: 40px–44px controls with 44px+ tap targets, 16px inputs (prevents iOS zoom), grouped section headers, 16px gutters, `AppBar`, `BottomNav`, and pull-to-close `<Modal sheet>`. |
+| `mobile` | Touch-first mobile UI in the WinForms look: 40px–44px controls with 44px+ tap targets, 16px inputs (prevents iOS zoom), grouped section headers, 16px gutters, `AppBar`, `BottomNav`, pull-to-close `<Modal sheet>`, and `ContextMenu` as a bottom action sheet. |
 | `mobile-dense` | The desktop UI made tappable with touch density sizing, for users who want more on screen. |
 
 ```tsx
@@ -192,7 +192,8 @@ npm run dev              # run showcase on localhost
 npm run site             # run component docs site on localhost
 npm run check            # typecheck + unit tests + library build
 npm run build:site       # build static docs site into site/dist
+npm run audit            # after build:site: every page in every theme, for errors, overflow, contrast and tap targets (needs Playwright)
 npm run build:showcase && npm run screenshots   # generate screenshots across themes, densities & layouts
 ```
 
-See [docs/migration.md](docs/migration.md) for app migration plans and [AGENTS.md](AGENTS.md) for coding conventions.
+See [docs/new-component.md](docs/new-component.md) for adding a component, [docs/migration.md](docs/migration.md) for app migration plans, and [AGENTS.md](AGENTS.md) for coding conventions.

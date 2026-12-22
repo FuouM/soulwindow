@@ -20,7 +20,7 @@ export function button(opts: {
   onClick?: (ev: MouseEvent) => void;
 }): HTMLButtonElement;
 export function iconText(iconName: string, text: string | Node): HTMLSpanElement;
-export function groupBox(opts: { title: string | Node; icon?: string; actions?: HTMLElement[]; class?: string }): {
+export function groupBox(opts: { title: string | Node; icon?: string; actions?: HTMLElement[]; flush?: boolean; class?: string }): {
   root: HTMLDivElement;
   body: HTMLDivElement;
 };

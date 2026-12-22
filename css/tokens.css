@@ -90,6 +90,9 @@
     --sw-fader-cap-h: 12px;    /* .daw-fader cap thickness along travel axis (pro) */
     --sw-fader-track-w: 4px;   /* .daw-fader sunken slot thickness (pro) */
     --sw-tree-indent: 14px;    /* .sw-tree indentation per depth level */
+    --sw-seek-h: 14px;         /* pro: .daw-seek */
+    --sw-tbtn-size: 26px;      /* pro: .daw-tbtn */
+    --sw-toast-bottom: 32px;   /* .sw-toast: distance from the window's bottom edge */
 
     /* ── colours: light ─────────────────────────────────────── */
     --sys-accent: #0078d4; /* the raw accent; the runtime overrides it with the chosen colour */
@@ -101,7 +104,7 @@
     --sys-border-dark: #b0b0b0;
     --sys-border-medium: #cccccc;
     --sys-border-focus: #0078d7;
-    --sys-highlight-bg: #0078d7;
+    --sys-highlight-bg: #0078d4;
     --sys-highlight-text: #ffffff;
     --sys-button-bg: #f0f0f0;
     --sys-button-border: #707070;
@@ -135,7 +138,7 @@
     --ds-status-fresh-text: #137333;
     --ds-status-fresh-border: #ceead6;
     --ds-status-stale-bg: #fef7e0;
-    --ds-status-stale-text: #b06000;
+    --ds-status-stale-text: #a05700;
     --ds-status-stale-border: #feefc3;
     --ds-danger-bg: #fde7e9;
     --ds-danger-text: #a80000;
@@ -193,23 +196,23 @@
     --tag-rank-3-hover-bg: #d6e6f1;
     --tag-rank-3-hover-border: #b9d2e4;
     --tag-rank-3-hover-text: #25404d;
-    --sys-link: #0284c7;
-    --sys-link-hover: #0078d7;
+    --sys-link: #0369a1;
+    --sys-link-hover: #075985;
     --skeleton-shimmer: rgba(255, 255, 255, 0.4);
     --sys-switch-thumb-bg: var(--sys-window-bg);
     --sys-switch-thumb-border: var(--sys-border-dark);
-    --sys-switch-thumb-checked-bg: #ffffff;
+    --sys-switch-thumb-checked-bg: var(--sys-highlight-text); /* a white thumb vanishes on a pale accent */
     --sys-button-primary-bg: var(--sys-highlight-bg);
     --sys-button-primary-border: var(--sys-primary-border);
     --sys-button-primary-hover: var(--sys-primary-hover);
     --sys-button-primary-active: var(--sys-primary-active);
 
     /* ── status (generic names; prefer these in new code) ──── */
-    --sw-ok: #107c41;
+    --sw-ok: #10783f;
     --sw-ok-bg: #e6f4ea;
-    --sw-warn: #b06000;
+    --sw-warn: #a05700;
     --sw-warn-bg: #fff8e1;
-    --sw-err: #d13438;
+    --sw-err: #c43135;
     --sw-err-bg: #fde7e9;
     --sw-busy: #f0a640;
 
@@ -227,7 +230,7 @@
     --sw-ghost-active-bg: rgba(0, 0, 0, 0.16);
     --sw-ghost-active-border: rgba(0, 0, 0, 0.35);
     --sw-count-bg: var(--sys-hover-bg, rgba(0, 0, 0, 0.08));
-    --sw-count-active-bg: rgba(255, 255, 255, 0.22);
+    --sw-count-active-bg: var(--sys-highlight-text);   /* inverted, so it reads as well as the tab does */
     --sw-focus-ring: var(--sys-border-focus);
     --sw-disabled-opacity: 0.45;
     --sw-check-border: var(--sys-button-border);   /* .sw-check / .sw-radio box edge */
@@ -236,7 +239,7 @@
     --sw-cm-active-line: rgba(0, 0, 0, 0.04);   /* .daw-cm-host: CodeMirror active line, selection */
     --sw-cm-selection: rgba(0, 120, 215, 0.22);
     --sw-count-text: var(--sys-text-muted);
-    --sw-count-active-text: var(--sys-highlight-text);
+    --sw-count-active-text: var(--sys-highlight-bg);
 
     /* ── skin: how surfaces are painted ─────────────────────────
      * Backgrounds (any CSS background, gradients included), shadows, corners and weights. The flat
@@ -376,14 +379,14 @@
     --sw-item-hover-border: var(--sys-primary-border);
     --sw-item-transition: background-color 0.12s ease, border-color 0.12s ease; /* none for gradient skins */
     /* .ds-settings-row.has-divider */
-    --sw-divider: var(--sys-border-light);
+    --sw-divider: var(--sys-border-medium);
     --sw-divider-shadow: none;
     /* .ds-stat-card */
     --sw-stat-bg: var(--sys-control-bg);
     --sw-stat-border: var(--sys-border-light);
     --sw-stat-radius: var(--sw-radius-2);
     --sw-stat-shadow: none;
-    --sw-stat-value: var(--sys-primary);
+    --sw-stat-value: var(--sys-link); /* text, so the readable accent */
     --sw-stat-label: var(--sys-text-secondary);
     /* .sw-appbar, .sw-bottom-nav */
     --sw-appbar-bg: var(--sys-menu-bg);

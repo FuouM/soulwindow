@@ -41,9 +41,9 @@ function ContextMenuDemo() {
           aria-label="Clip actions"
           onClose={() => setMenu(undefined)}
           items={[
-            { label: "Split at playhead", shortcut: "S", action: () => setLast("Split") },
+            { label: "Split at playhead", icon: "scissors", shortcut: "S", action: () => setLast("Split") },
             { label: "Loop region", checked: loop(), action: () => setLoop(!loop()) },
-            { label: "Delete", shortcut: "Del", separator: true, action: () => setLast("Deleted") },
+            { label: "Delete", icon: "trash", danger: true, shortcut: "Del", separator: true, action: () => setLast("Deleted") },
           ]}
         />
       )}
@@ -735,7 +735,7 @@ export const pages: PageDef[] = [
     title: "ContextMenu",
     group: "controls",
     icon: "menu-button-wide",
-    summary: "Viewport-clamped floating menu with arrow-key navigation, checkmarks, shortcuts, and separators.",
+    summary: "Floating menu with arrow-key navigation, checkmarks, icons, and shortcuts. Becomes a bottom action sheet in the mobile layout.",
     imports: `import { ContextMenu } from "soulwindow/solid";`,
     render: () => (
       <>
@@ -746,11 +746,11 @@ export const pages: PageDef[] = [
           title="ContextMenuProps"
           rows={[
             ["x / y", "number", "", "Viewport coordinates; clamped inside the window."],
-            ["items", "ContextMenuItem[]", "", "{ label, action, shortcut?, disabled?, checked?, separator? }."],
-            ["onClose", "() => void", "", "Escape, outside click, or after an item runs."],
+            ["items", "ContextMenuItem[]", "", "{ label, action, icon?, shortcut?, checked?, danger?, disabled?, separator? }. separator draws a line above the item."],
+            ["onClose", "() => void", "", "Escape, outside click, or just before an item's action runs. Focus returns to the opener."],
           ]}
         />
-        <ClassTable rows={[["sw-menu, sw-menu-item, sw-menu-check, sw-menu-label, sw-menu-shortcut, sw-menu-sep", "Floating menu markup."]]} />
+        <ClassTable rows={[["sw-menu, sw-menu-item, sw-menu-check, sw-menu-label, sw-menu-shortcut, sw-menu-sep", "Floating menu markup."], ["sw-menu-item--danger", "A destructive item."], ["sw-menu-backdrop", "Dims the page behind the action sheet (mobile layout only)."]]} />
       </>
     ),
   },

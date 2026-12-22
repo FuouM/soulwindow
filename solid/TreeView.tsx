@@ -1,5 +1,5 @@
 /** Recursive tree view (`.sw-tree`) with expand/collapse, selection and keyboard navigation. */
-import { For, Show } from "solid-js";
+import { createMemo, For, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { Icon } from "./Icon";
 import { ariaBool } from "./aria";
@@ -27,6 +27,8 @@ function TreeBranch(props: {
   node: TreeNode;
   depth: number;
   selectedId?: string;
+  /** The one row Tab reaches. */
+  tabId?: string;
   expandedIds: Set<string>;
   onSelect?: (node: TreeNode) => void;
   onToggle?: (id: string) => void;
@@ -41,7 +43,7 @@ function TreeBranch(props: {
         role="treeitem"
         class={["sw-tree-row", { "is-selected": selected() }]}
         style={{ "--sw-tree-depth": String(props.depth) }}
-        tabindex={selected() ? 0 : -1}
+        tabindex={props.tabId === props.node.id ? 0 : -1}
         aria-selected={ariaBool(selected())}
         aria-expanded={hasChildren() ? ariaBool(expanded()) : undefined}
         aria-disabled={props.node.disabled ? "true" : undefined}
@@ -105,6 +107,7 @@ function TreeBranch(props: {
                 node={child}
                 depth={props.depth + 1}
                 selectedId={props.selectedId}
+                tabId={props.tabId}
                 expandedIds={props.expandedIds}
                 onSelect={props.onSelect}
                 onToggle={props.onToggle}
@@ -117,15 +120,46 @@ function TreeBranch(props: {
   );
 }
 
+/** The rows on screen, top to bottom. */
+function visibleIds(nodes: TreeNode[], expanded: Set<string>): string[] {
+  return nodes.flatMap((n) => [n.id, ...(n.children && expanded.has(n.id) ? visibleIds(n.children, expanded) : [])]);
+}
+
 export function TreeView(props: TreeViewProps) {
+  // Tab lands on the selected row, or the first one when nothing (visible) is selected.
+  const tabId = createMemo(() => {
+    const ids = visibleIds(props.nodes, props.expandedIds);
+    return props.selectedId !== undefined && ids.includes(props.selectedId) ? props.selectedId : ids[0];
+  });
+
+  // Rows handle Enter, Space and their own expand / collapse; everything that moves focus is here.
+  const onKeyDown = (ev: KeyboardEvent & { currentTarget: HTMLUListElement }) => {
+    if (ev.defaultPrevented) return;
+    const rows = [...ev.currentTarget.querySelectorAll<HTMLElement>(".sw-tree-row")];
+    const row = (ev.target as HTMLElement).closest<HTMLElement>(".sw-tree-row");
+    const at = row ? rows.indexOf(row) : -1;
+    if (!row || at < 0) return;
+    let next: HTMLElement | null | undefined;
+    if (ev.key === "ArrowDown") next = rows[at + 1];
+    else if (ev.key === "ArrowUp") next = rows[at - 1];
+    else if (ev.key === "Home") next = rows[0];
+    else if (ev.key === "End") next = rows[rows.length - 1];
+    else if (ev.key === "ArrowRight" && row.getAttribute("aria-expanded") === "true") next = rows[at + 1];
+    else if (ev.key === "ArrowLeft") next = row.parentElement?.parentElement?.closest("li")?.querySelector<HTMLElement>(".sw-tree-row");
+    else return;
+    ev.preventDefault();
+    next?.focus();
+  };
+
   return (
-    <ul class={`sw-tree${props.class ? ` ${props.class}` : ""}`} role="tree" aria-label={props["aria-label"]}>
+    <ul class={`sw-tree${props.class ? ` ${props.class}` : ""}`} role="tree" aria-label={props["aria-label"]} onKeyDown={onKeyDown}>
       <For each={props.nodes}>
         {(node) => (
           <TreeBranch
             node={node}
             depth={0}
             selectedId={props.selectedId}
+            tabId={tabId()}
             expandedIds={props.expandedIds}
             onSelect={(n) => props.onSelect?.(n)}
             onToggle={(id) => props.onToggle?.(id)}

@@ -78,6 +78,26 @@ function GroupBoxActions() {
 }
 // #endregion
 
+// #region groupbox-flush
+function GroupBoxFlush() {
+  const [opened, setOpened] = createSignal("nothing yet");
+  return (
+    <GroupBox flush title={<IconText icon={<Icon name="collection" />}>Library ({opened()})</IconText>}>
+      <For each={["Reading", "Finished", "On hold"]}>
+        {(shelf) => (
+          <ListItem
+            title={<div class="ds-item-title">{shelf}</div>}
+            body={<div class="ds-item-meta">Updated today</div>}
+            actions={<Icon name="chevron-right" />}
+            onClick={() => setOpened(shelf)}
+          />
+        )}
+      </For>
+    </GroupBox>
+  );
+}
+// #endregion
+
 // #region groupbox-collapsible
 function GroupBoxCollapsible() {
   const [collapsed, setCollapsed] = createSignal(false);
@@ -313,6 +333,9 @@ export const pages: PageDef[] = [
         <Example title="With actions" desc="Small buttons sit on the right of the top edge. The title shrinks so it never runs under them." code={code("groupbox-actions")}>
           <GroupBoxActions />
         </Example>
+        <Example title="Grouped list" desc="flush runs ListItem and SettingsRow children edge to edge, split by hairlines: the usual phone settings or library list." code={code("groupbox-flush")}>
+          <GroupBoxFlush />
+        </Example>
         <Example title="Collapsible" desc="Click the title or the chevron." code={code("groupbox-collapsible")}>
           <GroupBoxCollapsible />
         </Example>
@@ -321,6 +344,7 @@ export const pages: PageDef[] = [
           rows={[
             ["title", "JSX.Element", "", <>Usually <code>{"<IconText icon={…}>Title</IconText>"}</code>.</>],
             ["actions", "JSX.Element", "", "Buttons on the top edge; use size xs."],
+            ["flush", "boolean", "false", "Rows run edge to edge with hairlines between them: a grouped list."],
             ["collapsible", "boolean", "false", "Adds the chevron and makes the title clickable."],
             ["collapsed", "boolean", "false", "Controlled by the app."],
             ["onToggle", "() => void", "", "Title or chevron clicked."],
@@ -329,7 +353,7 @@ export const pages: PageDef[] = [
         />
         <ClassTable
           rows={[
-            ["group-box (.collapsed, .group-box--has-actions)", "The box."],
+            ["group-box (.collapsed, .group-box--has-actions, .group-box--flush)", "The box."],
             ["group-box-title, group-box-actions, group-box-body", "Its parts."],
             ["ds-drop-active", "On the box while files are dragged over it."],
           ]}

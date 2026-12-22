@@ -41,8 +41,13 @@
     padding: 0;
     font-size: var(--font-md);
   }
-  .ds-segmented-btn.win-button:hover {
-    background: var(--sw-segmented-hover-bg);
+  @media (hover: hover) {
+    .ds-segmented-btn.win-button:hover {
+      background: var(--sw-segmented-hover-bg);
+    }
+  }
+  .ds-segmented-btn.win-button:active:not(:disabled) {
+    background: var(--sw-button-pressed-bg);
   }
   .ds-segmented-btn.win-button.active {
     background: var(--sw-tab-selected-bg);
@@ -106,17 +111,21 @@
     box-shadow: var(--sw-switch-track-shadow);
     transition: background 0.12s ease, border-color 0.12s ease;
   }
-  .ds-switch:hover:not(:disabled) .ds-switch-track {
-    background: var(--sw-switch-track-hover-bg);
-    border-color: var(--sw-switch-track-hover-border);
+  @media (hover: hover) {
+    .ds-switch:hover:not(:disabled) .ds-switch-track {
+      background: var(--sw-switch-track-hover-bg);
+      border-color: var(--sw-switch-track-hover-border);
+    }
   }
   .ds-switch.checked .ds-switch-track {
     background: var(--sw-switch-on-bg);
     border-color: var(--sw-switch-on-border);
   }
-  .ds-switch.checked:hover:not(:disabled) .ds-switch-track {
-    background: var(--sw-switch-on-hover-bg);
-    border-color: var(--sw-switch-on-hover-border);
+  @media (hover: hover) {
+    .ds-switch.checked:hover:not(:disabled) .ds-switch-track {
+      background: var(--sw-switch-on-hover-bg);
+      border-color: var(--sw-switch-on-hover-border);
+    }
   }
   .ds-switch-thumb {
     position: absolute;
@@ -528,9 +537,11 @@
   .ds-item[role="button"] {
     cursor: pointer;
   }
-  .ds-item[role="button"]:hover {
-    background: var(--sw-item-hover-bg);
-    border-color: var(--sw-item-hover-border);
+  @media (hover: hover) {
+    .ds-item[role="button"]:hover {
+      background: var(--sw-item-hover-bg);
+      border-color: var(--sw-item-hover-border);
+    }
   }
   .ds-item[role="button"]:active {
     background: var(--sys-bg-active);
@@ -547,6 +558,35 @@
   .ds-item-blacklisted {
     opacity: 0.8;
     background: var(--sys-bg-active);
+  }
+  /* A grouped list: rows run edge to edge inside a flush group box, split by hairlines. */
+  .group-box--flush .ds-item {
+    margin-bottom: 0;
+    border-width: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+  .group-box--flush .ds-item + .ds-item {
+    border-top: 1px solid var(--sw-divider);
+  }
+  .group-box--flush .ds-item.ds-item-read {
+    border-left-width: 3px;
+  }
+  .group-box--flush .ds-item.selected {
+    background: var(--sys-bg-active);
+  }
+  .group-box--flush .ds-item[role="button"]:active {
+    background: var(--sys-bg-active);
+  }
+  @media (hover: hover) {
+    .group-box--flush .ds-item[role="button"]:hover {
+      background: var(--sw-item-hover-bg);
+      border-color: var(--sw-divider);
+    }
+  }
+  .group-box--flush > .group-box-body > .ds-settings-row {
+    padding-left: 10px;
+    padding-right: 10px;
   }
   .ds-fill {
     flex: 1;
@@ -928,11 +968,19 @@
     background: var(--sys-border-medium);
   }
 
+  .sw-menu-item--danger:not(:disabled) {
+    color: var(--ds-danger-text);
+  }
+  /* Only the bottom-sheet form (mobile.css) shows it. */
+  .sw-menu-backdrop {
+    display: none;
+  }
+
   /* ── Toast (.sw-toast) ──────────────────────────────────── */
   .sw-toast {
     position: fixed;
     left: 50%;
-    bottom: 32px;
+    bottom: var(--sw-toast-bottom);
     transform: translateX(-50%);
     z-index: var(--z-banner);
     display: flex;
@@ -1049,8 +1097,10 @@
     text-align: left;
     cursor: pointer;
   }
-  .sw-fold-toggle:hover {
-    background: var(--sys-hover-bg);
+  @media (hover: hover) {
+    .sw-fold-toggle:hover {
+      background: var(--sys-hover-bg);
+    }
   }
   .sw-fold-toggle:focus-visible {
     outline: 1px solid var(--sw-focus-ring);
@@ -1109,8 +1159,10 @@
     color: inherit;
     outline: none;
   }
-  .sw-tree-row:hover {
-    background: var(--sys-hover-bg);
+  @media (hover: hover) {
+    .sw-tree-row:hover {
+      background: var(--sys-hover-bg);
+    }
   }
   .sw-tree-row:focus-visible {
     outline: 1px solid var(--sw-focus-ring);

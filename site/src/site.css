@@ -348,13 +348,8 @@
     gap: var(--space-5);
     align-items: start;
   }
-  .site-index .group-box-body {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-  }
   .site-index-row.ds-item {
-    margin-bottom: 0;
+    align-items: center;
   }
   .site-index-icon {
     display: inline-flex;
@@ -380,6 +375,11 @@
   .site-frame {
     border: 1px solid var(--sys-border-dark);
     background: var(--sys-window-bg);
+  }
+  /* A field in a row of controls keeps a usable width and wraps instead of collapsing. */
+  .site-row > .input-wrapper {
+    flex: 1 1 160px;
+    min-width: 140px;
   }
   .site-range {
     width: 120px;
@@ -473,34 +473,12 @@
   [data-layout="mobile"] .site-summary {
     font-size: var(--sw-font-base);
   }
-  /* Index screens read as iOS grouped lists: flush rows split by hairlines, a chevron at the end. */
   [data-layout^="mobile"] .site-index {
     gap: var(--space-6);
   }
-  [data-layout="mobile"] .site-index .group-box-body {
-    gap: 0;
-    padding: 0;
-  }
-  [data-layout="mobile-dense"] .site-index .group-box-body {
-    gap: 0;
-    padding-left: 0;
-    padding-right: 0;
-    padding-bottom: 0;
-  }
-  [data-layout^="mobile"] .site-index-row.ds-item {
-    border: none;
-    border-top: 1px solid var(--sys-border-light);
-    border-radius: 0;
-    background: transparent;
-    padding: var(--space-3) var(--space-4);
-    gap: var(--space-4);
-    align-items: center;
-  }
-  [data-layout="mobile"] .site-index-row.ds-item {
-    padding: 12px 14px;
-  }
-  [data-layout^="mobile"] .site-index-row.ds-item:first-child {
-    border-top: none;
+  /* The app bar already shows the title, so the empty header must not leave a gap. */
+  [data-layout^="mobile"] .site-head--title-only {
+    display: none;
   }
   [data-layout^="mobile"] .site-index-row .ds-item-meta {
     display: -webkit-box;
@@ -513,7 +491,7 @@
     width: 36px;
     height: 36px;
     color: var(--sys-highlight-text);
-    background: var(--sys-primary);
+    background: var(--sys-highlight-bg);
     border-color: transparent;
     border-radius: var(--radius-3);
   }
@@ -558,16 +536,30 @@
     font-size: var(--font-md);
     padding-bottom: 4px;
   }
-  [data-layout="mobile"] .site-table td:not(:first-child):empty {
+  [data-layout="mobile"] .site-table td:has(> .site-none) {
     display: none;
   }
-  [data-layout="mobile"] .site-table td:not(:first-child)::before {
-    content: attr(data-label) ": ";
-    color: var(--sys-text-muted);
-    font-size: var(--font-xs);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.02em;
+  /* Props: name and type share the first line, then the default, then the description. */
+  [data-layout="mobile"] .site-table--props tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 10px;
+  }
+  [data-layout="mobile"] .site-table--props td {
+    width: auto;
+    overflow-wrap: anywhere;
+  }
+  [data-layout="mobile"] .site-table--props td:nth-child(3) {
+    width: 100%;
+    color: var(--sys-text-secondary);
+    font-size: var(--font-sm);
+  }
+  [data-layout="mobile"] .site-table--props td:nth-child(3)::before {
+    content: "Default ";
+  }
+  [data-layout="mobile"] .site-table--props td:nth-child(4) {
+    width: 100%;
   }
   [data-layout="mobile"] .site-categories {
     grid-template-columns: 1fr;
@@ -575,24 +567,39 @@
   /* Swatches fill the row in even columns instead of wrapping raggedly. */
   [data-layout="mobile"] .site-swatches {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
     gap: var(--space-3);
     width: 100%;
     justify-items: center;
   }
   [data-layout="mobile"] .site-swatch,
   [data-layout="mobile"] .site-color {
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
   }
-  /* Copy sits in its own strip above the code instead of over the first line. */
+  /* Copy is an icon beside the code, so it neither covers a line nor takes one. */
+  [data-layout^="mobile"] .site-code {
+    display: flex;
+    align-items: flex-start;
+  }
   [data-layout^="mobile"] .site-code pre {
-    padding-right: var(--space-5);
-    padding-top: calc(var(--sw-control-h) + var(--space-3));
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-right: var(--space-4);
+  }
+  [data-layout="mobile"] .site-code pre {
+    padding-top: 13px;
+    padding-bottom: 13px;
   }
   [data-layout^="mobile"] .site-code-copy.win-button {
-    top: var(--space-2);
-    right: var(--space-2);
+    position: relative;
+    top: auto;
+    right: auto;
+    flex: none;
+    margin: var(--space-3);
+  }
+  [data-layout^="mobile"] .site-code-copy .ds-btn-text {
+    display: none;
   }
   /* Pager: two equal halves. */
   [data-layout^="mobile"] .site-pager {

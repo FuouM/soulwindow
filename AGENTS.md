@@ -15,6 +15,7 @@ These rules apply in this repo **and** in every app that uses SoulWindow (Dynast
 
 ## In this repo
 
+- Adding a component: follow `docs/new-component.md`. A test fails while a public component is missing from the components site.
 - Every component works in all three themes, all three densities and all three layouts; check the showcase in each (`npm run screenshots`).
 - Themes change colours only, plus the skin tokens in `tokens.css` (backgrounds including gradients, shadows, corners, weights; never sizes); density changes sizes only; the `mobile` layout sets its sizes in density.css and its arrangement in mobile.css, following Apple's HIG (44px tap targets: buttons drawn at 36px with a 44px touch area, rows and bars 44px) with the WinForms look unchanged; `mobile-dense` is touch density and stays the dense mode. A component never has `[data-theme=…]` selectors: if a theme needs a different value, add a component token (`--sw-groupbox-title-bg`) whose default is the current look and set it in the theme file. `themes/aero.css` is opt-in (not in `css/index.css`, not in `DEFAULT_THEMES`); its accent tints come from `aeroTints()` in `runtime/color-kit.js`, which every family returns so the keys stay the same. (The one exception is high-contrast focus/hover text that must be pure black or white.)
 - `runtime/color-kit.js` must stay self-contained (it is serialised into the `<head>` boot script). Plain ES5-ish JS, no imports, no outside references.
@@ -22,5 +23,6 @@ These rules apply in this repo **and** in every app that uses SoulWindow (Dynast
 - Solid components are Solid 2 (`solid-js` / `@solidjs/web` 2.x; read `node_modules/solid-js/CHEATSHEET.md` before writing one). Boolean ARIA on native elements goes through `ariaBool()` (Solid 2 drops a `false` attribute); handler props are forwarded as `onClick={(ev) => props.onClick?.(ev)}` so a changed handler is used. Run the showcase with `npm run dev` and fix every `[CODE]` dev warning in the console.
 - Solid components get no app dependencies: no i18n library (use `label()` / `setLabels()`), no platform stores (use `isTouch()`), no `@solid-primitives`.
 - Class names: keep the shared vocabulary (`win-button`, `group-box`, `input-field`, `tag-pill`, `ds-*`, `daw-*` in pro). New generic utilities use `sw-`.
-- `npm run check` must pass. The test suite rejects hex colours in CSS outside `tokens.css`, `themes/` and the VFD glass in `pro/daw.css`.
+- An effect callback returns a cleanup function or nothing: write `() => { el.scrollTo(0, 0); }`, not `() => el.scrollTo(0, 0)` (it returns a Promise in new browsers and halts Solid 2).
+- `npm run check` must pass, and so must `npm run build:site && npm run audit` after a visual change. The test suite rejects hex colours in CSS outside `tokens.css`, `themes/` and the VFD glass in `pro/daw.css`.
 - Releases are git tags (`v0.2.0`); apps pin a tag. Note breaking class or token renames in the tag message.

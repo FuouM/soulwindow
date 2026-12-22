@@ -155,7 +155,7 @@ export const pages: PageDef[] = [
 
         <LivePlayground />
 
-        <GroupBox title={<IconText icon={<Icon name="grid-3x3-gap" />}>Browse components</IconText>}>
+        <GroupBox flush={sw.isMobile()} title={<IconText icon={<Icon name="grid-3x3-gap" />}>Browse components</IconText>}>
           <div class="site-categories">
             <For each={CATEGORIES}>
               {(cat) => (

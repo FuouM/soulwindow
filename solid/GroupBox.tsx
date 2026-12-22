@@ -12,6 +12,8 @@ export interface GroupBoxProps {
   actions?: JSX.Element;
   class?: string;
   bodyClass?: string;
+  /** Rows run edge to edge with hairlines between them: a grouped list of ListItem or SettingsRow. */
+  flush?: boolean;
   collapsible?: boolean;
   collapsed?: boolean;
   onToggle?: () => void;
@@ -35,7 +37,7 @@ export function GroupBox(props: GroupBoxProps) {
   return (
     <div
       id={props.id}
-      class={`group-box${props.collapsible && props.collapsed ? " collapsed" : ""}${props.actions ? " group-box--has-actions" : ""}${props.class ? ` ${props.class}` : ""}`}
+      class={`group-box${props.collapsible && props.collapsed ? " collapsed" : ""}${props.actions ? " group-box--has-actions" : ""}${props.flush ? " group-box--flush" : ""}${props.class ? ` ${props.class}` : ""}`}
       style={actionsWidth() > 0 ? { "--ds-group-actions-w": `${actionsWidth() + 12}px` } : undefined}
     >
       <div
