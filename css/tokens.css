@@ -7,7 +7,7 @@
  *   --tag-*   tag taxonomy colours used by .tag-pill.
  *   --sw-*    component and density tokens introduced by SoulWindow, and the spacing and radius
  *             scales (--sw-space-0..6, --sw-radius-1..3; --space-N / --radius-N are aliases).
- *   --tl-*, --lcd-*  pro (DAW/NLE) layer: timeline canvas and VFD readout colours. The pro
+ *   --tl-*, --trk-*, --lcd-*  pro (DAW/NLE) layer: timeline, wave and tracker canvases, VFD readout. The pro
  *             controls (knob, level meter, track toggles) use --sw-knob-*, --sw-meter-*, --sw-toggle-*.
  *   --daw-*   not tokens: per-element inputs an app sets inline (--daw-knob-angle, --daw-meter-level …).
  * Themes (themes/*.css) override colours and the skin tokens (backgrounds, shadows, corners; see
@@ -92,6 +92,9 @@
     --sw-tree-indent: 14px;    /* .sw-tree indentation per depth level */
     --sw-seek-h: 14px;         /* pro: .daw-seek */
     --sw-tbtn-size: 26px;      /* pro: .daw-tbtn */
+    --sw-list-row-h: 20px;     /* .sw-list-item */
+    --sw-field-label-w: 120px; /* .sw-field label column */
+    --sw-piano-h: 84px;        /* pro: .daw-piano */
     --sw-toast-bottom: 32px;   /* .sw-toast: distance from the window's bottom edge */
 
     /* ── colours: light ─────────────────────────────────────── */
@@ -427,6 +430,37 @@
     --tl-overview-bg: #f1f3f6;
     --tl-overview-border: rgba(0, 0, 0, 0.6);
 
+    /* ── pro: waveform and envelope editors on the same canvas ── */
+    --tl-wave-centre: #b8c1c8;   /* zero line */
+    --tl-selection: #b9dbe8;     /* selected range, behind the wave */
+    --tl-loop: #2b7420;          /* loop points */
+    --tl-sustain: #8a6400;       /* sustain loop points */
+
+    /* ── pro: pattern grid of a tracker (read with readTokens("--trk-")) ──
+     * A text grid on a canvas: every colour below is text on --trk-bg, -beat, -measure or a row highlight. */
+    --trk-bg: #fcfcfb;
+    --trk-beat: #f1f3f4;            /* first row of a beat, of a measure */
+    --trk-measure: #e2e7ea;
+    --trk-line: #d0d6db;            /* between channels */
+    --trk-gutter: #eef0f2;          /* behind the row numbers */
+    --trk-text: #1d242b;
+    --trk-dim: #b4bcc3;             /* empty cells: decoration, not text to read */
+    --trk-note: #1d242b;
+    --trk-instr: #0f6c78;
+    --trk-volume: #2b7420;          /* volume column and effects by kind */
+    --trk-panning: #0b7365;
+    --trk-pitch: #7d5b00;
+    --trk-global: #a92c22;
+    --trk-normal: #3a4fae;
+    --trk-special: #713f9f;         /* note off, note cut */
+    --trk-selection: #b9dbe8;
+    --trk-cursor: #17677f;
+    --trk-cursor-text: #ffffff;
+    --trk-cursor-row: #d3e2e9;
+    --trk-cursor-row-record: #f5dcd8;   /* the cursor row while notes are recorded */
+    --trk-play-row: #cfe8cd;
+    --trk-vu: #3d9b66;              /* channel meters */
+
     /* ── pro: VFD readout. The display is always dark glass, in every theme. ── */
     --lcd-on: #7dfcf0;
     --lcd-glow: rgba(90, 250, 235, 0.55);
@@ -466,6 +500,13 @@
     --sw-toggle-monitor-bg: var(--sys-button-primary-bg);   /* monitor follows the accent */
     --sw-toggle-monitor-text: var(--sys-highlight-text);
     --sw-toggle-monitor-border: var(--sys-button-primary-border);
+
+    /* ── pro: piano keyboard (.daw-piano), ivory and black in every theme ── */
+    --sw-key-white: #f6f6f4;
+    --sw-key-black: #222222;
+    --sw-key-border: #555555;
+    --sw-key-label: #444444;
+    --sw-key-root: #c03a2f;
 
     /* ── pro: fader (.daw-fader) ── */
     --sw-fader-track-bg: var(--sys-window-bg);

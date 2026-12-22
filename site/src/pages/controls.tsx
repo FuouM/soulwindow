@@ -4,9 +4,11 @@ import {
   Checkbox,
   ConfirmDeleteButton,
   ContextMenu,
+  FieldRow,
   Icon,
   IconText,
   InputField,
+  Kbd,
   NumericUpDown,
   RadioGroup,
   SegmentedSwitch,
@@ -18,6 +20,47 @@ import { regions } from "../snippet";
 import source from "./controls.tsx?raw";
 
 const code = regions(source);
+
+// #region field-row
+function FieldRowDemo() {
+  const [volume, setVolume] = createSignal(48);
+  const [channels, setChannels] = createSignal(16);
+  const [format, setFormat] = createSignal("it");
+  return (
+    <div>
+      <FieldRow label="Title" for="field-title">
+        <input id="field-title" class="input-field" value="Untitled" />
+      </FieldRow>
+      <FieldRow label="Format" for="field-format" hint="Changing it can lose data.">
+        <Select id="field-format" value={format()} onChange={setFormat} options={[{ value: "it", label: "Impulse Tracker" }, { value: "xm", label: "FastTracker 2" }]} />
+      </FieldRow>
+      <FieldRow label="Channels" for="field-channels">
+        <NumericUpDown id="field-channels" value={channels()} min={1} max={64} onChange={setChannels} />
+      </FieldRow>
+      <FieldRow label="Volume" for="field-volume" value={`${volume()} / 64`}>
+        <input id="field-volume" type="range" class="daw-range" min="0" max="64" value={volume()} onInput={(ev) => setVolume(Number(ev.currentTarget.value))} />
+      </FieldRow>
+    </div>
+  );
+}
+// #endregion
+
+// #region kbd
+function KbdDemo() {
+  const [keys, setKeys] = createSignal(["Ctrl+S", "F2"]);
+  return (
+    <div class="site-row">
+      <span>
+        Press <Kbd keys="Ctrl+Z" /> to undo.
+      </span>
+      {keys().map((k) => (
+        <Kbd keys={k} onRemove={() => setKeys(keys().filter((x) => x !== k))} />
+      ))}
+      <Kbd keys="Space" conflict title="Also used by Play" />
+    </div>
+  );
+}
+// #endregion
 
 // #region context-menu
 function ContextMenuDemo() {
@@ -735,7 +778,7 @@ export const pages: PageDef[] = [
     title: "ContextMenu",
     group: "controls",
     icon: "menu-button-wide",
-    summary: "Floating menu with arrow-key navigation, checkmarks, icons, and shortcuts. Becomes a bottom action sheet in the mobile layout.",
+    summary: "Floating menu with arrow-key and first-letter navigation, checkmarks, icons, and shortcuts. Becomes a bottom action sheet in the mobile layout.",
     imports: `import { ContextMenu } from "soulwindow/solid";`,
     render: () => (
       <>
@@ -751,6 +794,59 @@ export const pages: PageDef[] = [
           ]}
         />
         <ClassTable rows={[["sw-menu, sw-menu-item, sw-menu-check, sw-menu-label, sw-menu-shortcut, sw-menu-sep", "Floating menu markup."], ["sw-menu-item--danger", "A destructive item."], ["sw-menu-backdrop", "Dims the page behind the action sheet (mobile layout only)."]]} />
+      </>
+    ),
+  },
+  {
+    id: "field-row",
+    title: "FieldRow",
+    group: "controls",
+    icon: "input-cursor-text",
+    summary: "Label, control and value on one line, with every control starting at the same edge: property sheets, inspectors and dialogs.",
+    imports: `import { FieldRow } from "soulwindow/solid";`,
+    render: () => (
+      <>
+        <Example title="Property sheet" desc="In the mobile layout the label goes above the control." code={code("field-row")}>
+          <FieldRowDemo />
+        </Example>
+        <PropsTable
+          title="FieldRowProps"
+          rows={[
+            ["label", "JSX.Element", "", ""],
+            ["for", "string", "", "Id of the control, so a click on the label focuses it."],
+            ["value", "JSX.Element", "", "Text at the end, e.g. what a slider's position means."],
+            ["hint", "JSX.Element", "", "Muted line under the control."],
+            ["inline", "boolean", "false", "For toolbars: as wide as its content, label beside the control in every layout."],
+          ]}
+        />
+        <P>
+          Set <code>--sw-field-label-w</code> on a container to change the label column of a whole sheet. For settings with a description and a switch, use SettingsRow.
+        </P>
+        <ClassTable rows={[["sw-field (--inline), sw-field-label, sw-field-value, sw-field-hint", "The row and its parts."]]} />
+      </>
+    ),
+  },
+  {
+    id: "kbd",
+    title: "Kbd",
+    group: "controls",
+    icon: "keyboard",
+    summary: "A key combination as a key cap, for shortcut lists and shortcut editors.",
+    imports: `import { Kbd } from "soulwindow/solid";`,
+    render: () => (
+      <>
+        <Example title="Key caps" code={code("kbd")}>
+          <KbdDemo />
+        </Example>
+        <PropsTable
+          title="KbdProps"
+          rows={[
+            ["keys", "string", "", 'Text on the cap, e.g. "Ctrl+Shift+K".'],
+            ["conflict", "boolean", "false", "Red: another command has the same keys."],
+            ["onRemove", "() => void", "", "Shows a remove button."],
+          ]}
+        />
+        <ClassTable rows={[["sw-kbd (--conflict), sw-kbd-remove", "Key cap and its remove button."]]} />
       </>
     ),
   },

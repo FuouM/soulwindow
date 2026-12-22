@@ -7,6 +7,8 @@ import { createSoulWindow } from "../runtime/soulwindow.js";
 import { AERO_THEME, DEFAULT_THEMES, MOBILE_QUERY } from "../runtime/config.js";
 import { seg7Html, seg7Set } from "../runtime/seg7.js";
 import { isPointOver } from "../runtime/drop.js";
+import { nextListRow, nextMenuIndex } from "../runtime/menu.js";
+import { pianoLayout } from "../runtime/piano.js";
 import { seekBar } from "../vanilla/index.js";
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -253,6 +255,50 @@ test("seekBar drags with pointer capture, places marks and shows the tip", () =>
   bar.fire("pointerleave");
   assert.equal(tip.parentNode, null);
 }));
+
+test("nextMenuIndex wraps, jumps and finds items by their first letter", () => {
+  const labels = ["Open…", "Save", "Save As…", "Exit"];
+  assert.equal(nextMenuIndex("ArrowDown", labels, 3), 0);
+  assert.equal(nextMenuIndex("ArrowDown", labels, -1), 0);
+  assert.equal(nextMenuIndex("ArrowUp", labels, -1), 3);
+  assert.equal(nextMenuIndex("End", labels, 0), 3);
+  assert.equal(nextMenuIndex("s", labels, -1), 1);
+  assert.equal(nextMenuIndex("S", labels, 1), 2);
+  assert.equal(nextMenuIndex("s", labels, 2), 1);
+  for (const key of ["x", " ", "Enter", "ArrowLeft"]) assert.equal(nextMenuIndex(key, labels, 0), -1);
+  assert.equal(nextMenuIndex("ArrowDown", [], -1), -1);
+});
+
+test("nextListRow skips disabled rows and stops at the ends", () => {
+  const items = [{ disabled: true }, {}, { disabled: true }, {}, {}, { disabled: true }];
+  assert.equal(nextListRow("ArrowDown", items, 1, 3), 3);
+  assert.equal(nextListRow("ArrowUp", items, 3, 3), 1);
+  assert.equal(nextListRow("ArrowUp", items, 1, 3), -1);
+  assert.equal(nextListRow("ArrowDown", items, 4, 3), -1);
+  assert.equal(nextListRow("ArrowDown", items, -1, 3), 1);
+  assert.equal(nextListRow("Home", items, 4, 3), 1);
+  assert.equal(nextListRow("End", items, 1, 3), 4);
+  assert.equal(nextListRow("PageDown", items, 1, 3), 4);
+  assert.equal(nextListRow("PageUp", items, 4, 3), 1);
+  assert.equal(nextListRow("a", items, 1, 3), undefined);
+  assert.equal(nextListRow("ArrowDown", [], -1, 1), -1);
+});
+
+test("pianoLayout puts black keys last and widens a range that ends on one", () => {
+  const octave = pianoLayout(60, 71);
+  assert.deepEqual(octave.map((k) => k.note), [60, 62, 64, 65, 67, 69, 71, 61, 63, 66, 68, 70]);
+  assert.ok(octave.every((k) => k.x >= 0 && k.x + k.width <= 1 + 1e-9));
+  const cs = octave.find((k) => k.note === 61);
+  assert.ok(Math.abs(cs.x + cs.width / 2 - 1 / 7) < 1e-9, "C# is centred on the edge between C and D");
+  assert.deepEqual(pianoLayout(61, 70).filter((k) => !k.black).map((k) => k.note), [60, 62, 64, 65, 67, 69, 71]);
+});
+
+test("every theme sets every canvas token of the pattern grid", () => {
+  const tokens = (f) => new Set([...readFileSync(new URL(`../css/${f}`, import.meta.url), "utf8").matchAll(/(--trk-[\w-]+):/g)].map((m) => m[1]));
+  const light = tokens("tokens.css");
+  assert.ok(light.size > 15);
+  for (const theme of ["dark", "high-contrast"]) assert.deepEqual([...tokens(`themes/${theme}.css`)].sort(), [...light].sort());
+});
 
 test("CSS has no hex colours outside the token and theme files", () => {
   const offenders = [];

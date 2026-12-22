@@ -162,6 +162,35 @@
     --tl-hotspot: #ff5d5d;
     --tl-overview-bg: #101216;
     --tl-overview-border: rgba(255, 255, 255, 0.7);
+
+    --tl-wave-centre: #46515d;
+    --tl-selection: #2c5468;
+    --tl-loop: #8ccf7e;
+    --tl-sustain: #e3c56c;
+
+    /* ── pro: tracker pattern grid ── */
+    --trk-bg: #12161a;
+    --trk-beat: #1a2026;
+    --trk-measure: #242c34;
+    --trk-line: #303942;
+    --trk-gutter: #171c21;
+    --trk-text: #dce1e7;
+    --trk-dim: #49545f;
+    --trk-note: #e3e8ee;
+    --trk-instr: #7cc7cf;
+    --trk-volume: #8ccf7e;
+    --trk-panning: #62cdbd;
+    --trk-pitch: #e3c56c;
+    --trk-global: #ee938a;
+    --trk-normal: #a5b5ee;
+    --trk-special: #c2a0e6;
+    --trk-selection: #2c5468;
+    --trk-cursor: #7cc4db;
+    --trk-cursor-text: #0b1a20;
+    --trk-cursor-row: #28343e;
+    --trk-cursor-row-record: #3b2a2e;
+    --trk-play-row: #2c4230;
+    --trk-vu: #63b588;
     /* pro: knob, level meter, track toggles */
     --sw-knob-bevel-hi: rgba(255, 255, 255, 0.1);
     --sw-knob-bevel-lo: rgba(0, 0, 0, 0.45);

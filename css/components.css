@@ -1000,6 +1000,24 @@
     transform: none;
     max-width: 100%;
   }
+  /* Several at once: put .sw-toast--inline toasts in one stack, the newest at the bottom. */
+  .sw-toast-stack {
+    position: fixed;
+    left: 50%;
+    bottom: var(--sw-toast-bottom);
+    transform: translateX(-50%);
+    z-index: var(--z-banner);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    width: max-content;
+    max-width: min(560px, calc(100vw - 24px));
+    pointer-events: none;
+  }
+  .sw-toast-stack > .sw-toast {
+    pointer-events: auto;
+  }
   .sw-toast--ok {
     background: var(--sw-ok-bg);
     border-color: var(--sw-ok);
@@ -1256,5 +1274,249 @@
     border-top: 1.5px solid currentColor;
     transform: rotate(-45deg);
     pointer-events: none;
+  }
+
+  /* ── List box (.sw-list): WinForms ListBox, one selection ──
+   *   <div class="sw-list" role="listbox" tabindex="0">
+   *     <div class="sw-list-item is-selected" role="option" aria-selected="true">
+   *       <span class="sw-list-index">01</span> <span class="sw-list-label">Kick</span> <span class="sw-list-meta">44.1k</span>
+   *     </div>
+   *   </div>
+   * The app sets the height; .sw-list--plain drops the frame for a list that fills a panel. */
+  .sw-list {
+    position: relative; /* rows measure their offset from the list when it scrolls to one */
+    overflow: auto;
+    min-height: 0;
+    padding: 1px;
+    background: var(--sw-input-bg);
+    border: 1px solid var(--sw-input-border);
+    color: var(--sys-window-text);
+    font-size: var(--font-md);
+    outline: none;
+    user-select: none;
+  }
+  .sw-list--plain {
+    background: transparent;
+    border: 0;
+    color: inherit;
+  }
+  .sw-list:focus-visible {
+    outline: 2px solid var(--sw-focus-ring);
+    outline-offset: -2px;
+  }
+  .sw-list-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: var(--sw-list-row-h);
+    padding: 0 6px;
+    white-space: nowrap;
+    cursor: default;
+  }
+  @media (hover: hover) {
+    .sw-list-item:hover:not(.is-selected, [aria-disabled="true"]) {
+      background: var(--sys-button-hover);
+    }
+  }
+  .sw-list-item.is-dim {
+    color: var(--sys-text-muted);
+  }
+  .sw-list-item.is-selected {
+    background: var(--sys-highlight-bg);
+    color: var(--sys-highlight-text);
+  }
+  .sw-list-item[aria-disabled="true"] {
+    color: var(--sys-button-disabled-text);
+  }
+  .sw-list-label {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: pre; /* names keep their spaces */
+  }
+  .sw-list-index,
+  .sw-list-meta {
+    flex: none;
+    color: var(--sys-text-muted);
+    font-family: var(--sw-font-mono);
+    font-size: var(--font-sm);
+    font-variant-numeric: tabular-nums;
+  }
+  .sw-list-item:is(.is-selected, [aria-disabled="true"]) :is(.sw-list-index, .sw-list-meta) {
+    color: inherit;
+  }
+  .sw-list-empty {
+    padding: 4px 6px;
+    color: var(--sys-text-muted);
+  }
+
+  /* ── Field row (.sw-field): label | control | value ── property sheets, inspectors, forms.
+   * The label column is --sw-field-label-w; set it on a container to change a whole sheet. */
+  .sw-field {
+    display: grid;
+    grid-template-columns: var(--sw-field-label-w) minmax(0, 1fr);
+    align-items: center;
+    gap: 2px 8px;
+    min-height: var(--sw-control-h);
+  }
+  .sw-field:has(> .sw-field-value) {
+    grid-template-columns: var(--sw-field-label-w) minmax(0, 1fr) minmax(5ch, auto);
+  }
+  .sw-field + .sw-field {
+    margin-top: 4px;
+  }
+  .sw-field-label {
+    color: var(--sys-text-secondary);
+    font-size: var(--font-md);
+  }
+  .sw-field > :is(.input-field, .sw-spin, .input-wrapper, input[type="range"]) {
+    width: 100%;
+    min-width: 0;
+  }
+  .sw-field-value {
+    font-size: var(--font-sm);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .sw-field-hint {
+    grid-column: 2 / -1;
+    color: var(--sys-text-muted);
+    font-size: var(--font-sm);
+  }
+  /* For toolbars: the label takes its own width. */
+  .sw-field--inline,
+  .sw-field--inline:has(> .sw-field-value) {
+    display: inline-flex;
+    gap: 6px;
+  }
+  .sw-field--inline + .sw-field {
+    margin-top: 0;
+  }
+  .sw-field--inline > :is(.input-field, .sw-spin, .input-wrapper, input[type="range"]) {
+    width: auto;
+  }
+
+  /* ── Key cap (.sw-kbd) ── one key combination; --conflict when two commands share it. */
+  .sw-kbd {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    min-height: 18px;
+    padding: 0 5px;
+    border: 1px solid var(--sys-border-dark);
+    border-bottom-width: 2px;
+    border-radius: var(--sw-radius-2);
+    background: var(--sys-button-bg);
+    color: var(--sys-control-text);
+    font: var(--font-sm) / 1.2 var(--sw-font-ui);
+    white-space: nowrap;
+  }
+  .sw-kbd--conflict {
+    border-color: var(--sw-err);
+    background: var(--sw-err-bg);
+    color: var(--sw-err);
+  }
+  .sw-kbd-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    margin-right: -4px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--sw-radius-1);
+    background: transparent;
+    color: inherit;
+    font-size: 8px;
+    cursor: pointer;
+  }
+  @media (hover: hover) {
+    .sw-kbd-remove:hover {
+      background: var(--sw-ghost-hover-bg);
+    }
+  }
+  .sw-kbd-remove:active {
+    background: var(--sw-ghost-active-bg);
+  }
+  .sw-kbd-remove:focus-visible {
+    outline: 1px solid var(--sw-focus-ring);
+  }
+
+  /* ── Table (.sw-table) ── a list view in details mode for data or for controls in cells.
+   * Put it in .sw-table-wrap to scroll sideways; the header row sticks when the wrapper has a height. */
+  .sw-table-wrap {
+    overflow: auto;
+    min-width: 0;
+    background: var(--sw-input-bg);
+    border: 1px solid var(--sw-input-border);
+  }
+  .sw-table {
+    border-collapse: separate;
+    border-spacing: 0;
+    color: var(--sys-window-text);
+    font-size: var(--font-md);
+  }
+  .sw-table--fill {
+    width: 100%;
+  }
+  .sw-table :is(th, td) {
+    padding: 2px 6px;
+    text-align: left;
+    vertical-align: middle;
+  }
+  .sw-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 3px 6px;
+    background: var(--sys-control-bg);
+    border-bottom: 1px solid var(--sys-border-dark);
+    color: var(--sys-text-secondary);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .sw-table thead th + th {
+    border-left: 1px solid var(--sys-border-medium);
+  }
+  .sw-table tbody th {
+    color: var(--sys-text-secondary);
+    font-weight: 400;
+  }
+  .sw-table tbody tr + tr > * {
+    border-top: 1px solid var(--sys-border-medium);
+  }
+
+  /* ── Colour well (.sw-color) ── a native input[type=color] as a WinForms swatch button. */
+  .sw-color {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 36px;
+    height: var(--sw-control-h);
+    padding: 2px;
+    background: var(--sw-input-bg);
+    border: 1px solid var(--sw-input-border);
+    cursor: pointer;
+  }
+  .sw-color::-webkit-color-swatch-wrapper {
+    padding: 0;
+  }
+  .sw-color::-webkit-color-swatch {
+    border: 0;
+    border-radius: 0;
+  }
+  .sw-color::-moz-color-swatch {
+    border: 0;
+    border-radius: 0;
+  }
+  .sw-color:focus-visible {
+    outline: 2px solid var(--sw-focus-ring);
+    outline-offset: 1px;
+  }
+  .sw-color:disabled {
+    opacity: var(--sw-disabled-opacity);
+    cursor: default;
   }
 }

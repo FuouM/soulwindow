@@ -101,3 +101,222 @@ export function bottomNav<T extends string>(opts: {
   ariaLabel?: string;
   class?: string;
 }): HTMLElement & { set(value: T | null): void; setBadge(value: T, count?: number | string): void };
+
+/** The words the helpers say themselves. */
+export interface VanillaLabels {
+  close: string;
+  dismiss: string;
+  delete: string;
+  increase: string;
+  decrease: string;
+  mute: string;
+  muteShort: string;
+  solo: string;
+  soloShort: string;
+  recordArm: string;
+  recordArmShort: string;
+  monitor: string;
+  monitorShort: string;
+}
+/** Translations for elements made from now on. */
+export function setLabels(next: Partial<VanillaLabels>): void;
+
+export function checkbox(opts: {
+  checked?: boolean;
+  /** The dash state. */
+  indeterminate?: boolean;
+  text?: string | Node;
+  id?: string;
+  ariaLabel?: string;
+  title?: string;
+  disabled?: boolean;
+  class?: string;
+  onChange?: (checked: boolean) => void;
+}): HTMLLabelElement & { input: HTMLInputElement; set(checked: boolean, indeterminate?: boolean): void; setDisabled(on: boolean): void };
+/** Set `value` on the returned element to change the choice. */
+export function select<T extends string = string>(opts: {
+  options: readonly { value: T; label: string }[];
+  value?: T;
+  id?: string;
+  ariaLabel?: string;
+  title?: string;
+  disabled?: boolean;
+  class?: string;
+  onChange?: (value: T) => void;
+}): HTMLSelectElement & { setOptions(options: readonly { value: T; label: string }[]): void };
+export function numericUpDown(opts: {
+  value: number;
+  min?: number;
+  max?: number;
+  /** Step of the arrows and buttons; typed values snap to it, counted from min. Default 1. */
+  step?: number;
+  /** Decimal places shown. Default 0. */
+  decimals?: number;
+  id?: string;
+  ariaLabel?: string;
+  title?: string;
+  disabled?: boolean;
+  class?: string;
+  onChange?: (value: number) => void;
+}): HTMLDivElement & {
+  readonly value: number;
+  input: HTMLInputElement;
+  set(value: number): void;
+  setRange(min?: number, max?: number): void;
+  setDisabled(on: boolean): void;
+};
+export function fieldRow(opts: {
+  label: string | Node;
+  control: Node;
+  /** Id of the control, so a click on the label focuses it. */
+  for?: string;
+  /** Text at the end, e.g. what a slider's position means. */
+  value?: string;
+  hint?: string | Node;
+  /** For toolbars: as wide as its content, the label beside the control in every layout. */
+  inline?: boolean;
+  title?: string;
+  class?: string;
+}): HTMLDivElement & { setValue(text: string): void };
+export function kbd(opts: { keys: string; conflict?: boolean; onRemove?: () => void; title?: string; class?: string }): HTMLElement;
+export interface ListBoxItem<T extends string = string> {
+  value: T;
+  label: string;
+  /** Short monospaced text before the label: a slot number, a key. */
+  index?: string;
+  /** Short monospaced text at the end. */
+  meta?: string;
+  /** Muted text. */
+  dim?: boolean;
+  disabled?: boolean;
+}
+export function listBox<T extends string = string>(opts: {
+  items?: readonly ListBoxItem<T>[];
+  value?: T | null;
+  onSelect?: (value: T) => void;
+  /** Enter or a double click. */
+  onActivate?: (value: T) => void;
+  onContextMenu?: (value: T, ev: MouseEvent) => void;
+  /** Shown while there are no items. */
+  empty?: string | Node;
+  /** No frame and background: the list fills a panel. */
+  plain?: boolean;
+  id?: string;
+  ariaLabel?: string;
+  class?: string;
+}): HTMLDivElement & { set(value: T | null): void; setItems(items: readonly ListBoxItem<T>[]): void };
+export function subTabs<T extends string>(opts: {
+  tabs: readonly { id: T; label: string; icon?: string; count?: number; title?: string }[];
+  activeTab: T;
+  onSwitch: (id: T) => void;
+  right?: HTMLElement[];
+  ariaLabel?: string;
+  class?: string;
+}): HTMLDivElement & { set(id: T): void };
+
+export interface MenuItem {
+  label: string;
+  action: () => void;
+  shortcut?: string;
+  disabled?: boolean;
+  /** Makes the item a check item. */
+  checked?: boolean;
+  /** Bootstrap Icons name; a set `checked` shows its mark there instead. */
+  icon?: string;
+  danger?: boolean;
+  /** Line above the item. */
+  separator?: boolean;
+}
+export function contextMenu(
+  opts: {
+    items: readonly (MenuItem | "separator")[];
+    onClose?: () => void;
+    ariaLabel?: string;
+    class?: string;
+  } & ({ x: number; y: number; anchor?: undefined } | { /** Opens under this element. */ anchor: HTMLElement; x?: undefined; y?: undefined }),
+): HTMLDivElement & { close(): void };
+/** `.daw-menubar` (pro layer). */
+export function menuBar(opts: {
+  /** `items` may be a function, called each time the menu opens. */
+  menus: readonly { label: string; items: readonly (MenuItem | "separator")[] | (() => readonly (MenuItem | "separator")[]) }[];
+  brand?: string | Node;
+  right?: HTMLElement[];
+  ariaLabel?: string;
+  class?: string;
+}): HTMLDivElement & { close(): void };
+export function modal(opts: {
+  title?: string | Node;
+  body?: string | Node | (string | Node)[];
+  footer?: Node | Node[];
+  /** Window width in px on desktop. */
+  width?: number;
+  /** Keep the centred window in touch density. */
+  floating?: boolean;
+  /** On phones a bottom sheet; pull the header down to close. */
+  sheet?: boolean;
+  /** Asked before Escape, the close button or a click beside the dialog closes it. */
+  canClose?: () => boolean;
+  onClose?: () => void;
+  id?: string;
+  ariaLabel?: string;
+  class?: string;
+}): { root: HTMLDivElement; window: HTMLDivElement; body: HTMLDivElement; footer: HTMLDivElement; close(): void };
+export function toast(opts: {
+  text: string | Node;
+  tone?: "info" | "ok" | "warn" | "error";
+  icon?: string;
+  actions?: HTMLElement[];
+  /** Milliseconds until it goes; 0 keeps it. Default 4000, 9000 for errors. */
+  timeout?: number;
+  onDismiss?: () => void;
+}): HTMLDivElement & { dismiss(): void };
+export interface LevelMeterState {
+  /** 0..1 */
+  level?: number;
+  peak?: number;
+  clipped?: boolean;
+  readout?: string;
+}
+/** `.daw-meter` (pro layer). `set()` is cheap enough for every frame. */
+export function levelMeter(
+  opts?: LevelMeterState & {
+    orientation?: "vertical" | "horizontal";
+    warnAt?: number;
+    hotAt?: number;
+    clipAt?: number;
+    gradient?: boolean;
+    label?: string;
+    /** Hide it from assistive technology. */
+    decorative?: boolean;
+    ariaLabel?: string;
+    class?: string;
+  },
+): HTMLDivElement & { set(state: LevelMeterState): void };
+/** `.daw-toggle` (pro layer). */
+export function trackToggle(opts: {
+  kind: "mute" | "solo" | "arm" | "monitor";
+  pressed?: boolean;
+  onChange?: (pressed: boolean, ev: MouseEvent) => void;
+  /** Text on the face. Default M / S / R / I. */
+  label?: string;
+  ariaLabel?: string;
+  title?: string;
+  disabled?: boolean;
+  id?: string;
+  class?: string;
+}): HTMLButtonElement & { set(pressed: boolean): void };
+/** `.daw-piano` (pro layer). Notes are MIDI numbers; 60 is middle C. */
+export function pianoKeys(opts: {
+  low: number;
+  high: number;
+  pressed?: readonly number[];
+  /** Note with a ring. */
+  root?: number;
+  onKey?: (note: number, ev: MouseEvent) => void;
+  noteName?: (note: number) => string;
+  keyLabel?: (note: number) => string | undefined;
+  disabled?: boolean;
+  id?: string;
+  ariaLabel?: string;
+  class?: string;
+}): HTMLDivElement & { set(state: { pressed?: readonly number[]; root?: number | null }): void };

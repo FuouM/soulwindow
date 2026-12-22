@@ -714,4 +714,61 @@
     left: 0;
     right: 0;
   }
+
+  /* Toast stack: full width, like a single toast. */
+  [data-layout="mobile"] .sw-toast-stack {
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-width: none;
+    align-items: stretch;
+    transform: none;
+  }
+
+  /* List box: rows are --sw-list-row-h (44px). */
+  [data-layout="mobile"] .sw-list-item {
+    padding: 0 12px;
+    gap: 10px;
+  }
+
+  /* Field row: the label (and the value) above the control. */
+  [data-layout="mobile"] .sw-field:not(.sw-field--inline) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 8px;
+  }
+  [data-layout="mobile"] .sw-field:not(.sw-field--inline) > :not(.sw-field-label, .sw-field-value) {
+    grid-column: 1 / -1;
+  }
+  [data-layout="mobile"] .sw-field:not(.sw-field--inline) > .sw-field-value {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  [data-layout="mobile"] .sw-field + .sw-field:not(.sw-field--inline) {
+    margin-top: 12px;
+  }
+
+  [data-layout="mobile"] .sw-kbd {
+    min-height: 32px;
+    padding: 0 10px;
+  }
+  [data-layout="mobile"] .sw-kbd-remove {
+    position: relative;
+    width: 32px;
+    height: 30px;
+    margin-right: -10px;
+    font-size: 12px;
+  }
+  [data-layout="mobile"] .sw-kbd-remove::after {
+    content: "";
+    position: absolute;
+    inset: -7px 0;
+  }
+
+  [data-layout="mobile"] .sw-table :is(th, td) {
+    padding: 6px 10px;
+  }
+  [data-layout="mobile"] .sw-color {
+    width: 56px;
+    height: 44px;
+  }
 }

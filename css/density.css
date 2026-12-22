@@ -29,6 +29,9 @@
     --sw-tree-indent: 12px;
     --sw-seek-h: 14px;
     --sw-tbtn-size: 26px;
+    --sw-list-row-h: 18px;
+    --sw-field-label-w: 110px;
+    --sw-piano-h: 72px;
   }
 
   /* Touch keeps the 24px toolbar chrome DynastyReader uses on phones, and enlarges what a thumb
@@ -50,6 +53,8 @@
     --sw-fader-w: 28px;
     --sw-fader-cap-h: 16px;
     --sw-tree-indent: 16px;
+    --sw-list-row-h: 32px;
+    --sw-piano-h: 96px;
   }
 
   /* Mobile layout: Apple's Human Interface Guidelines in the same flat WinForms chrome.
@@ -91,6 +96,8 @@
     --sw-tree-indent: 18px;
     --sw-seek-h: 20px;
     --sw-tbtn-size: 40px;
+    --sw-list-row-h: 44px;
+    --sw-piano-h: 120px;
     --sw-toast-bottom: calc(var(--sw-bottom-nav-h) + 12px + env(safe-area-inset-bottom, 0px)); /* clear of the bottom nav */
   }
 }

@@ -160,6 +160,35 @@
     --tl-hotspot: #ff6b6b;
     --tl-overview-bg: #000000;
     --tl-overview-border: #ffffff;
+
+    --tl-wave-centre: #888888;
+    --tl-selection: #003f7f;
+    --tl-loop: #00ff66;
+    --tl-sustain: #ffff00;
+
+    /* ── pro: tracker pattern grid ── */
+    --trk-bg: #000000;
+    --trk-beat: #1a1a1a;
+    --trk-measure: #303030;
+    --trk-line: #888888;
+    --trk-gutter: #000000;
+    --trk-text: #ffffff;
+    --trk-dim: #8a8a8a;
+    --trk-note: #ffffff;
+    --trk-instr: #66ffff;
+    --trk-volume: #66ff66;
+    --trk-panning: #55ffcc;
+    --trk-pitch: #ffff00;
+    --trk-global: #ff9999;
+    --trk-normal: #b3c6ff;
+    --trk-special: #ffb3ff;
+    --trk-selection: #003f7f;
+    --trk-cursor: #ffff00;
+    --trk-cursor-text: #000000;
+    --trk-cursor-row: #333300;
+    --trk-cursor-row-record: #550000;
+    --trk-play-row: #004d00;
+    --trk-vu: #00ff66;
     /* pro: knob, level meter, track toggles (flat, white edges, black text on the bright fills) */
     --sw-knob-bevel-hi: transparent;
     --sw-knob-bevel-lo: transparent;

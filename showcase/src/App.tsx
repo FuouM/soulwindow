@@ -13,12 +13,15 @@ import {
   DropZone,
   EmptyState,
   ErrorRetryRow,
+  FieldRow,
   GroupBox,
   Icon,
   IconText,
   InputField,
+  Kbd,
   label,
   LayoutSwitch,
+  ListBox,
   ListItem,
   Loading,
   Modal,
@@ -34,7 +37,7 @@ import {
   Switch,
   useSoulWindow,
 } from "../../solid";
-import { dbToLevel, Knob, LcdDigits, LevelMeter, MenuBar, SeekBar, TrackToggle } from "../../solid/pro";
+import { dbToLevel, Knob, LcdDigits, LevelMeter, MenuBar, PianoKeys, SeekBar, TrackToggle } from "../../solid/pro";
 import type { TrackToggleKind } from "../../solid/pro";
 
 const TOKEN_GROUPS: [string, string[]][] = [
@@ -525,6 +528,7 @@ export function App(props: { sw: SoulWindow }): JSX.Element {
   const [collapsed, setCollapsed] = createSignal(false);
   const [modal, setModal] = createSignal(false);
   const [query, setQuery] = createSignal("");
+  const [slot, setSlot] = createSignal<string | null>("2");
   const [dropping, setDropping] = createSignal(false);
   const [navTab, setNavTab] = createSignal<"browse" | "library" | "downloads" | "settings">("library");
   const [sheet, setSheet] = createSignal(false);
@@ -716,6 +720,38 @@ export function App(props: { sw: SoulWindow }): JSX.Element {
               onClick={() => {}}
             />
             <ListItem read leading={<div class="sc-cover" />} title={<div class="ds-item-title">A read chapter</div>} body={<div class="ds-item-meta">Read 2 days ago</div>} onClick={() => {}} />
+          </GroupBox>
+
+          <GroupBox title={<IconText icon={<Icon name="input-cursor-text" />}>Fields, list box, key caps, table</IconText>}>
+            <FieldRow label="Title" for="sc-title">
+              <input id="sc-title" class="input-field" value="Untitled" />
+            </FieldRow>
+            <FieldRow label="Volume" for="sc-volume" value="48 / 64">
+              <input id="sc-volume" type="range" class="daw-range" min="0" max="64" value="48" />
+            </FieldRow>
+            <ListBox
+              aria-label="Samples"
+              items={[
+                { value: "1", index: "01", label: "Kick", meta: "0:00.4" },
+                { value: "2", index: "02", label: "Snare", meta: "0:00.6" },
+                { value: "3", index: "03", label: "(empty)", dim: true },
+              ]}
+              value={slot()}
+              onSelect={setSlot}
+            />
+            <div class="sc-row">
+              <Kbd keys="Ctrl+S" />
+              <Kbd keys="F2" onRemove={() => {}} />
+              <Kbd keys="Space" conflict />
+              <input type="color" class="sw-color" value="#0078d4" aria-label="Colour" />
+            </div>
+            <div class="sw-table-wrap">
+              <table class="sw-table sw-table--fill">
+                <thead><tr><th>Channel</th><th>Name</th></tr></thead>
+                <tbody><tr><th scope="row">1</th><td>Drums</td></tr><tr><th scope="row">2</th><td>Bass</td></tr></tbody>
+              </table>
+            </div>
+            <PianoKeys low={60} high={83} pressed={[60, 64, 67]} root={60} aria-label="Chord" />
           </GroupBox>
 
           <GroupBox title={<IconText icon={<Icon name="chat-square-text" />}>Feedback</IconText>}>

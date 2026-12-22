@@ -1,10 +1,12 @@
 /**
  * Classic menu bar (File / Edit / View …) with drop-down menus and shortcut hints (pro layer).
  * Click opens a menu; while one is open, hovering another switches to it. Escape closes; arrow
- * keys move between items and menus.
+ * keys move between items and menus, a letter goes to the next item that starts with it. In the
+ * mobile layout the bar scrolls sideways and a menu is a bottom sheet.
  */
 import { createSignal, For, onFlush, onSettled, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
+import { nextMenuIndex } from "soulwindow/runtime";
 import { ariaBool } from "../aria";
 
 export type MenuItemDef =
@@ -54,17 +56,18 @@ export function MenuBar(props: MenuBarProps) {
     } else if (cur !== null && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
       e.preventDefault();
       openAt(cur + (e.key === "ArrowRight" ? 1 : -1), true);
-    } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    } else if (cur === null) {
+      if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
       e.preventDefault();
-      if (cur === null) {
-        const i = buttons.indexOf(document.activeElement as HTMLButtonElement);
-        if (i >= 0) openAt(i, true);
-        return;
-      }
+      const i = buttons.indexOf(document.activeElement as HTMLButtonElement);
+      if (i >= 0) openAt(i, true);
+    } else if (!e.ctrlKey && !e.altKey && !e.metaKey) {
       const list = items();
-      const at = list.indexOf(document.activeElement as HTMLButtonElement);
-      const next = list[(at + (e.key === "ArrowDown" ? 1 : -1) + list.length) % list.length];
-      next?.focus();
+      const labels = list.map((b) => b.querySelector(".daw-menu-label")?.textContent ?? "");
+      const next = nextMenuIndex(e.key, labels, list.indexOf(document.activeElement as HTMLButtonElement));
+      if (next < 0) return;
+      e.preventDefault();
+      list[next]?.focus();
     }
   };
 
@@ -87,6 +90,7 @@ export function MenuBar(props: MenuBarProps) {
               {m.label}
             </button>
             <Show when={open() === mi()}>
+              <div class="sw-menu-backdrop" onClick={() => setOpen(null)} />
               <div class="daw-menu-pop" role="menu" aria-label={m.label}>
                 <For each={m.items}>
                   {(it) =>

@@ -5,3 +5,5 @@ export * from "./boot";
 export * from "./tokens";
 export * from "./seg7";
 export * from "./drop";
+export * from "./menu";
+export * from "./piano";

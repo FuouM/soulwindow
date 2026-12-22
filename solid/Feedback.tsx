@@ -188,6 +188,11 @@ export function Toast(props: ToastProps) {
   );
 }
 
+/** Holds several toasts, the newest at the bottom (`.sw-toast-stack`). Give the toasts inside it `inline`. */
+export function ToastStack(props: { children: JSX.Element; class?: string }) {
+  return <div class={`sw-toast-stack${props.class ? ` ${props.class}` : ""}`}>{props.children}</div>;
+}
+
 export interface BusyOverlayProps {
   title: JSX.Element;
   /** Progress fraction 0..1; omit for indeterminate. */
