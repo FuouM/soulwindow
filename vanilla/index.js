@@ -559,7 +559,7 @@ export function numericUpDown(opts) {
   };
   var normalize = function (v) {
     var base = isFinite(min) ? min : 0;
-    var n = Math.min(max, Math.max(min, base + Math.round((v - base) / step) * step));
+    var n = Math.min(max, Math.max(min, opts.snap === false ? v : base + Math.round((v - base) / step) * step));
     return Number(n.toFixed(Math.min(15, Math.max(decimals, places(step), isFinite(min) ? places(min) : 0))));
   };
   var show = function () {
@@ -886,6 +886,46 @@ function menuKey(host, ev) {
   if (next < 0) return false;
   btns[next].focus();
   return true;
+}
+
+/** `.sw-fold`: same markup as Fold in soulwindow/solid. */
+export function fold(opts) {
+  var root = el("section", "sw-fold" + (opts.class ? " " + opts.class : "")), header = el("div", "sw-fold-header");
+  var btn = el("button", "sw-fold-toggle", { type: "button" }), chevron = el("span", "sw-fold-chevron"), title = el("span", "sw-fold-title");
+  var body = el("div", "sw-fold-body");
+  chevron.appendChild(icon("chevron-down"));
+  append(title, opts.title);
+  btn.appendChild(chevron);
+  btn.appendChild(title);
+  header.appendChild(btn);
+  if (opts.actions && opts.actions.length) {
+    var actions = el("div", "sw-fold-actions");
+    opts.actions.forEach(function (a) {
+      actions.appendChild(a);
+    });
+    header.appendChild(actions);
+  }
+  root.appendChild(header);
+  root.appendChild(body);
+  var open = true;
+  var set = function (on) {
+    open = !!on;
+    btn.setAttribute("aria-expanded", String(open));
+    body.style.display = open ? "" : "none";
+  };
+  btn.addEventListener("click", function () {
+    set(!open);
+    if (opts.onToggle) opts.onToggle(open);
+  });
+  set(opts.open !== false);
+  return {
+    root: root,
+    body: body,
+    isOpen: function () {
+      return open;
+    },
+    set: set,
+  };
 }
 
 var openMenu = null;

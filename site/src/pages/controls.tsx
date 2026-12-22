@@ -675,6 +675,7 @@ export const pages: PageDef[] = [
             ["onChange", "(value: number) => void", "", "Called with the clamped, snapped value."],
             ["min / max", "number", "unbounded", ""],
             ["step", "number", "1", "Per arrow or button press; typed values snap to it, counted from min."],
+            ["snap", "boolean", "true", "false: typed values are kept, rounded to decimals; only the arrows step."],
             ["decimals", "number", "0", "Decimal places shown."],
             ["disabled", "boolean", "false", ""],
             ["aria-label", "string", "", "Accessible name of the input (role spinbutton)."],

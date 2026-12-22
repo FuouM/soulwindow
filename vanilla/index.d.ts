@@ -150,6 +150,8 @@ export function numericUpDown(opts: {
   max?: number;
   /** Step of the arrows and buttons; typed values snap to it, counted from min. Default 1. */
   step?: number;
+  /** false: only the arrows and buttons use the step; a typed value is kept, rounded to `decimals`. */
+  snap?: boolean;
   /** Decimal places shown. Default 0. */
   decimals?: number;
   id?: string;
@@ -213,6 +215,16 @@ export function subTabs<T extends string>(opts: {
   ariaLabel?: string;
   class?: string;
 }): HTMLDivElement & { set(id: T): void };
+
+/** Collapsible section (`.sw-fold`). */
+export function fold(opts: {
+  title: string | Node;
+  /** Default true. */
+  open?: boolean;
+  onToggle?: (open: boolean) => void;
+  actions?: HTMLElement[];
+  class?: string;
+}): { root: HTMLElement; body: HTMLDivElement; isOpen(): boolean; set(open: boolean): void };
 
 export interface MenuItem {
   label: string;

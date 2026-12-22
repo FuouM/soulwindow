@@ -127,6 +127,8 @@ export interface NumericUpDownProps {
   max?: number;
   /** Step of the arrows and buttons; typed values snap to it, counted from min. Default 1. */
   step?: number;
+  /** false: only the arrows and buttons use the step; a typed value is kept, rounded to `decimals`. */
+  snap?: boolean;
   /** Decimal places shown. Default 0. */
   decimals?: number;
   disabled?: boolean;
@@ -172,12 +174,12 @@ export function NumericUpDown(props: NumericUpDownProps) {
     const n = t === "" ? NaN : Number(t);
     return Number.isFinite(n) ? n : undefined;
   };
-  /** Snapped to the step (counted from min), clamped, and rid of float noise. */
+  /** Snapped to the step (counted from min) unless `snap` is false, clamped, and rid of float noise. */
   const normalize = (v: number) => {
     const min = props.min ?? -Infinity;
     const max = props.max ?? Infinity;
     const base = Number.isFinite(min) ? min : 0;
-    let n = base + Math.round((v - base) / step()) * step();
+    let n = props.snap === false ? v : base + Math.round((v - base) / step()) * step();
     n = Math.min(max, Math.max(min, n));
     const digits = Math.min(15, Math.max(props.decimals ?? 0, places(step()), Number.isFinite(min) ? places(min) : 0));
     return Number(n.toFixed(digits));

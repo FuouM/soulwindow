@@ -217,6 +217,7 @@ export const pages: PageDef[] = [
             [<code>select(opts)</code>, "<select> with setOptions"],
             [<code>numericUpDown(opts)</code>, "Number box with value, set, setRange, setDisabled"],
             [<code>fieldRow(opts)</code>, "Label, control and value on a line; setValue(text)"],
+            [<code>fold(opts)</code>, "{ root, body, isOpen, set }: collapsible section"],
             [<code>kbd(opts)</code>, "Key cap"],
             [<code>listBox(opts)</code>, "List box with set(value) and setItems(items)"],
             [<code>subTabs(opts)</code>, "Tab row with set(id)"],

@@ -9,7 +9,7 @@ import { seg7Html, seg7Set } from "../runtime/seg7.js";
 import { isPointOver } from "../runtime/drop.js";
 import { nextListRow, nextMenuIndex } from "../runtime/menu.js";
 import { pianoLayout } from "../runtime/piano.js";
-import { seekBar } from "../vanilla/index.js";
+import { fold, numericUpDown, seekBar } from "../vanilla/index.js";
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -254,6 +254,34 @@ test("seekBar drags with pointer capture, places marks and shows the tip", () =>
   assert.equal(mark.style.left, "25%");
   bar.fire("pointerleave");
   assert.equal(tip.parentNode, null);
+}));
+
+test("numericUpDown snaps typed values to the step unless snap is false", () => withDom(() => {
+  const type = (opts, text) => {
+    const got = [];
+    const box = numericUpDown({ min: 0, max: 300, decimals: 2, ...opts, onChange: (v) => got.push(v) });
+    box.input.value = text;
+    box.input.fire("keydown", { key: "Enter" });
+    box.input.fire("keydown", { key: "ArrowUp" });
+    return got;
+  };
+  assert.deepEqual(type({ value: 125 }, "120.456"), [120, 121]);
+  assert.deepEqual(type({ value: 125, snap: false }, "120.456"), [120.46, 121.46]);
+  assert.deepEqual(type({ value: 125, snap: false }, "999"), [300]);
+  assert.deepEqual(type({ value: 125, snap: false }, "abc"), [126]);
+}));
+
+test("fold toggles its body and reports it", () => withDom(() => {
+  const got = [];
+  const f = fold({ title: "Samples", open: false, onToggle: (on) => got.push(on) });
+  const btn = f.root.children[0].children[0];
+  assert.equal(btn.attrs["aria-expanded"], "false");
+  assert.equal(f.body.style.display, "none");
+  btn.fire("click");
+  assert.equal(f.isOpen(), true);
+  assert.equal(f.body.style.display, "");
+  f.set(false);
+  assert.deepEqual(got, [true]);
 }));
 
 test("nextMenuIndex wraps, jumps and finds items by their first letter", () => {
