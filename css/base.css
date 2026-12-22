@@ -17,6 +17,7 @@
 
   /* ── Button ─────────────────────────────────────────────── */
   .win-button {
+    text-decoration: none; /* a link can be a button */
     background: var(--sw-button-bg);
     color: var(--sw-button-text);
     border: 1px solid var(--sw-button-border);
@@ -415,6 +416,16 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
+  }
+
+  /* Lists that run edge to edge (GroupBox `flush`): the rows bring their own padding. */
+  .group-box--flush {
+    padding-left: 0;
+    padding-right: 0;
+    padding-bottom: 0;
+  }
+  .group-box--flush > .group-box-body {
+    gap: 0;
   }
 
   /* ── Tag pill ───────────────────────────────────────────── */

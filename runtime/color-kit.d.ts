@@ -18,7 +18,16 @@ export interface ColorKit {
   adjust(hex: string, percent: number): string;
   rgbToHsl(r: number, g: number, b: number): [number, number, number];
   hslToRgb(h: number, s: number, l: number): [number, number, number];
+  /** WCAG 2 relative luminance, 0..1. */
+  luminance(hex: string): number;
+  /** WCAG 2 contrast ratio, 1..21. */
+  contrastRatio(a: string, b: string): number;
+  /** `hex` moved away from `against` only as far as `min` contrast needs; unchanged when it already passes. */
+  ensureContrast(hex: string, against: string, min: number): string;
+  /** Text colour for a background you cannot change (a swatch, a tag): always 4.5:1 or more. */
   contrastText(hex: string): "#000000" | "#ffffff";
+  /** An accent as a button fill and its text, 4.5:1 or more; the fill may be a little darker than the accent. */
+  accentFill(color: string): { bg: string; text: "#000000" | "#ffffff" };
   deepText(hex: string, targetLightness?: number, maxSaturation?: number): string;
   linkColor(hex: string, onDark?: boolean): string;
   /** Every CSS custom property the accent drives, for one theme family (the same keys for every family). */

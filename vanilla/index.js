@@ -81,7 +81,7 @@ export function iconText(iconName, text) {
 
 /** A `.group-box`; returns the box and its body (put content in `body`). */
 export function groupBox(opts) {
-  var box = el("div", "group-box" + (opts.class ? " " + opts.class : ""));
+  var box = el("div", "group-box" + (opts.flush ? " group-box--flush" : "") + (opts.class ? " " + opts.class : ""));
   var title = el("div", "group-box-title");
   append(title, opts.icon ? iconText(opts.icon, opts.title) : opts.title);
   box.appendChild(title);

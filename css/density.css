@@ -27,6 +27,8 @@
     --sw-fader-w: 18px;
     --sw-fader-cap-h: 10px;
     --sw-tree-indent: 12px;
+    --sw-seek-h: 14px;
+    --sw-tbtn-size: 26px;
   }
 
   /* Touch keeps the 24px toolbar chrome DynastyReader uses on phones, and enlarges what a thumb
@@ -87,5 +89,8 @@
     --sw-fader-w: 36px;
     --sw-fader-cap-h: 20px;
     --sw-tree-indent: 18px;
+    --sw-seek-h: 20px;
+    --sw-tbtn-size: 40px;
+    --sw-toast-bottom: calc(var(--sw-bottom-nav-h) + 12px + env(safe-area-inset-bottom, 0px)); /* clear of the bottom nav */
   }
 }

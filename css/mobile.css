@@ -282,6 +282,13 @@
   [data-layout="mobile"] .ds-segmented-btn.win-button.active {
     font-weight: 600;
   }
+  /* Text buttons get finger-sized side padding, so labels don't touch the frame. */
+  [data-layout="mobile"] .ds-btn-compact {
+    padding: 0 var(--sw-control-pad-x);
+  }
+  [data-layout="mobile"] .ds-btn-sm {
+    padding: 0 12px;
+  }
   /* Extra-small buttons (Copy on a code block, a chip's action) are drawn at the small height. */
   [data-layout="mobile"] .ds-btn-xs {
     height: var(--sw-control-h-sm);
@@ -421,6 +428,98 @@
     gap: 10px;
   }
 
+  [data-layout="mobile"] .group-box--flush > .group-box-body {
+    padding: 0;
+    gap: 0;
+  }
+  [data-layout="mobile"] .group-box--flush :is(.ds-item, .group-box-body > .ds-settings-row) {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  /* Folds, tree rows and channel headers: a full 44px row to tap; the tree's chevron gets a square of its own. */
+  [data-layout="mobile"] :is(.sw-fold-header, .sw-fold-toggle, .sw-tree-row, .daw-channel-header) {
+    min-height: 44px;
+  }
+  [data-layout="mobile"] .sw-tree-toggle {
+    width: 32px;
+    height: 44px;
+  }
+  [data-layout="mobile"] .sw-fold-body {
+    gap: 10px;
+    padding: 10px 8px 14px;
+  }
+
+  /* ContextMenu: a bottom action sheet over a dimmed page. It opens under the thumb instead of at a
+   * point the finger covers; the inline left / top are the desktop position. */
+  [data-layout="mobile"] .sw-menu-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-dropdown);
+    background: var(--sw-backdrop);
+    touch-action: none;
+  }
+  [data-layout="mobile"] .sw-menu {
+    inset: auto 0 0 0 !important; /* beats the inline position */
+    max-width: none;
+    max-height: calc(100dvh - var(--sw-appbar-h) - env(safe-area-inset-top, 0px));
+    padding: 8px 0 max(8px, env(safe-area-inset-bottom, 0px));
+    border-width: 1px 0 0;
+    border-radius: 12px 12px 0 0;
+    overscroll-behavior: contain;
+    animation: sw-sheet-in 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  [data-layout="mobile"] .sw-menu-item {
+    grid-template-columns: 24px 1fr auto;
+    gap: 10px;
+    height: auto;
+    min-height: 48px;
+    padding: 6px 16px;
+    white-space: normal;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  [data-layout="mobile"] .sw-menu-item:active:not(:disabled) {
+    background: var(--sys-bg-active);
+    color: var(--sys-control-text);
+  }
+  [data-layout="mobile"] .sw-menu-check {
+    font-size: 18px;
+  }
+  /* Nobody presses Ctrl+S on a phone. */
+  [data-layout="mobile"] .sw-menu-shortcut {
+    display: none;
+  }
+  [data-layout="mobile"] .sw-menu-sep {
+    margin: 6px 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-layout="mobile"] .sw-menu {
+      animation: none;
+    }
+  }
+
+  /* Toast: spans the width above the bottom nav (--sw-toast-bottom). */
+  [data-layout="mobile"] .sw-toast {
+    padding: 8px 8px 8px 14px;
+    min-height: 48px;
+    gap: 10px;
+  }
+  [data-layout="mobile"] .sw-toast:not(.sw-toast--inline) {
+    left: 12px;
+    right: 12px;
+    max-width: none;
+    transform: none;
+  }
+  [data-layout="mobile"] .sw-toast-actions {
+    gap: 8px;
+  }
+  [data-layout="mobile"] .sw-busy-card {
+    min-width: min(280px, 100%);
+    width: 100%;
+  }
+
   /* SubTabs: snap-scrolling pills with comfortable padding. */
   [data-layout="mobile"] .ds-subtabs {
     gap: 8px;
@@ -479,7 +578,7 @@
   [data-layout="mobile"] .ds-settings-row:not(:has(.ds-switch)) {
     gap: 8px;
   }
-  [data-layout="mobile"] .ds-settings-row-title {
+  [data-layout="mobile"] .ds-settings-row-label > .ds-label {
     font-size: var(--font-md);
     font-weight: 500;
   }

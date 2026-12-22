@@ -150,7 +150,7 @@ function IndexScreen(props: { title: string; groups: GroupId[] }) {
   };
   return (
     <div class="site-page">
-      <header class="site-head">
+      <header class="site-head site-head--title-only">
         <h1 class="site-title">{props.title}</h1>
       </header>
       <Show when={showSearch()}>
@@ -164,7 +164,7 @@ function IndexScreen(props: { title: string; groups: GroupId[] }) {
             const list = () => PAGES.filter((p) => p.group === g && matches(p));
             return (
               <Show when={list().length > 0}>
-                <GroupBox title={groupLabel(g)}>
+                <GroupBox flush title={groupLabel(g)}>
                   <For each={list()}>
                     {(p) => (
                       <ListItem
@@ -187,6 +187,9 @@ function IndexScreen(props: { title: string; groups: GroupId[] }) {
           }}
         </For>
       </div>
+      <Show when={!PAGES.some((p) => props.groups.includes(p.group) && matches(p))}>
+        <EmptyState icon="search">Nothing matches “{query()}”.</EmptyState>
+      </Show>
     </div>
   );
 }
@@ -385,7 +388,11 @@ function MobileShell(props: { scroller: (el: HTMLElement) => void }) {
       <BottomNav
         aria-label="Sections"
         value={tab()}
-        onChange={(t) => go(TAB_ROUTE[t])}
+        onChange={(t) => {
+          // Tapping the tab you are on scrolls back to the top, like a phone's own tab bars.
+          if (route() === TAB_ROUTE[t]) document.querySelector(".site-mobile-main")?.scrollTo({ top: 0, behavior: "smooth" });
+          else go(TAB_ROUTE[t]);
+        }}
         items={[
           { value: "home", icon: <Icon name="house" />, text: "Home" },
           { value: "components", icon: <Icon name="grid-3x3-gap" />, text: "Components" },
@@ -401,11 +408,21 @@ export function App() {
   const s = useSoulWindow(sw);
   let scroller: HTMLElement | undefined;
   const setScroller = (el: HTMLElement) => (scroller = el);
-  // A new page starts at the top.
+  // A new page starts at the top; going back to an index screen returns to where you left it.
+  // (Braces matter: scrollTo() returns a Promise in new browsers, and Solid 2 halts when an effect
+  // returns anything but a cleanup function.)
+  const indexScroll = new Map<string, number>();
   createEffect(
     () => route(),
-    () => scroller?.scrollTo(0, 0),
-    { defer: true },
+    (id) => {
+      scroller?.scrollTo(0, indexScroll.get(id) ?? 0);
+      const el = scroller;
+      const onScroll = () => {
+        if (id in INDEXES && route() === id) indexScroll.set(id, scroller?.scrollTop ?? 0);
+      };
+      el?.addEventListener("scroll", onScroll, { passive: true });
+      return () => el?.removeEventListener("scroll", onScroll);
+    },
   );
   createEffect(
     () => titleOf(route()),

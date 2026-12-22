@@ -59,6 +59,7 @@
     "preview:site": "vite preview site",
     "typecheck": "tsc --noEmit -p .",
     "test": "node --test test/*.test.mjs",
+    "audit": "node scripts/audit.mjs",
     "screenshots": "node scripts/screenshots.mjs",
     "check": "npm run typecheck && npm test && npm run build",
     "readme-images": "node scripts/readme-images.mjs"

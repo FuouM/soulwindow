@@ -21,6 +21,11 @@
     font: inherit;
   }
 
+  /* Plain links follow the theme and accent instead of the browser's blue. */
+  a {
+    color: var(--sys-link);
+  }
+
   /* The boot script paints <html> inline before this stylesheet loads, then the runtime removes
    * that paint; from then on the theme tokens colour the root (window edges, overscroll). */
   html {

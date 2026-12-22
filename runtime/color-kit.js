@@ -80,10 +80,38 @@ export function createColorKit() {
     var p = 2 * l - q;
     return [Math.round(hue2rgb(p, q, h + 1 / 3) * 255), Math.round(hue2rgb(p, q, h) * 255), Math.round(hue2rgb(p, q, h - 1 / 3) * 255)];
   }
-  /** Black or white, whichever reads on top of `hex` (YIQ). */
-  function contrastText(hex) {
+  /** WCAG 2 relative luminance, 0..1. */
+  function luminance(hex) {
     var rgb = parseHex(hex);
-    return (rgb[0] * 299 + rgb[1] * 587 + rgb[2] * 114) / 1000 >= 125 ? "#000000" : "#ffffff";
+    var lin = function (v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+    return 0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2]);
+  }
+  /** WCAG 2 contrast ratio of two colours, 1..21. */
+  function contrastRatio(a, b) {
+    var x = luminance(a), y = luminance(b);
+    return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+  }
+  /** `hex`, moved away from `against` (darker on a light colour, lighter on a dark one) only as far as `min` contrast needs. */
+  function ensureContrast(hex, against, min) {
+    var dir = contrastRatio(against, "#000000") > contrastRatio(against, "#ffffff") ? -1 : 1;
+    var out = resolveHex(hex);
+    for (var p = 1; p <= 100 && contrastRatio(out, against) < min; p++) out = adjust(hex, dir * p);
+    return out;
+  }
+  /** Black or white text for a background you cannot change: white when it passes 4.5:1, else the better of the two (always 4.5:1 or more). */
+  function contrastText(hex) {
+    var white = contrastRatio(hex, "#ffffff");
+    return white >= 4.5 || white >= contrastRatio(hex, "#000000") ? "#ffffff" : "#000000";
+  }
+  /**
+   * An accent as a button fill with its text. WCAG alone puts black on saturated mid tones (pink, red,
+   * violet), where white reads better; so if white is close (3.2:1), the text is white and the fill is
+   * darkened just enough to reach 4.5:1. Brighter accents keep their exact colour and take black text.
+   */
+  function accentFill(color) {
+    var hex = resolveHex(color);
+    if (contrastRatio(hex, "#ffffff") >= 3.2) return { bg: ensureContrast(hex, "#ffffff", 4.5), text: "#ffffff" };
+    return { bg: hex, text: "#000000" };
   }
   /** A very dark shade of the accent hue, for text on pale accent tints. */
   function deepText(hex, targetL, maxS) {
@@ -110,7 +138,7 @@ export function createColorKit() {
     else if (h >= 190 && h <= 250) l = 0.36;
     else l = 0.34;
     out = hslToRgb(h, Math.max(0.6, Math.min(s, 0.95)), l);
-    return toHex(out[0], out[1], out[2]);
+    return ensureContrast(toHex(out[0], out[1], out[2]), "#ececec", 4.5);
   }
 
   /**
@@ -121,7 +149,9 @@ export function createColorKit() {
   function aeroTints(hex) {
     var a = function (p) { return adjust(hex, p); };
     var pressedText = deepText(hex, 0.14, 0.75);
-    var lightGlass = contrastText(hex) === "#000000";
+    // Glass is translucent and its text has a glow, so this is a brightness (YIQ) cut, not a contrast ratio.
+    var rgb = parseHex(hex);
+    var lightGlass = (rgb[0] * 299 + rgb[1] * 587 + rgb[2] * 114) / 1000 >= 125;
     return {
       "--sw-aero-light": a(25),
       "--sw-aero-mid": hex,
@@ -171,7 +201,11 @@ export function createColorKit() {
     var a = function (p) { return adjust(hex, p); };
     var dark = family === "dark", hc = family === "high-contrast", aero = family === "aero";
     var onDark = dark || hc;
-    var contrast = contrastText(hex);
+    var fill = accentFill(hex);
+    var f = function (p) { return adjust(fill.bg, p); };
+    // Hover and pressed fills move away from the text colour, so they never read worse than the
+    // resting button. Black text on a dark theme has room to brighten; pressing always darkens.
+    var fillHover = onDark && fill.text === "#000000" ? f(10) : f(-8);
     var link = linkColor(hex, onDark);
 
     var primary = hex, primaryHover = a(10), primaryActive = a(-12), primaryBorder = a(-22);
@@ -180,12 +214,29 @@ export function createColorKit() {
     if (dark) {
       primary = a(18); primaryHover = a(28); primaryActive = a(5); primaryBorder = a(-15);
       borderFocus = a(22); buttonHover = a(-72); buttonActive = a(-55); link = a(18); linkHover = a(32);
+      // A deep accent (navy, maroon) would disappear on the dark surfaces.
+      primary = ensureContrast(primary, "#2d2d2d", 3);
     } else if (hc) {
       primary = a(25); primaryHover = a(38); primaryActive = a(10); primaryBorder = a(-10);
       borderFocus = a(30); buttonHover = a(-60); buttonActive = a(-45); link = a(25); linkHover = a(40);
+      primary = ensureContrast(primary, "#000000", 4.5);
     } else if (aero) {
       primary = a(-5); primaryHover = a(14); primaryActive = a(-18); primaryBorder = a(-25); borderFocus = a(10);
     }
+
+    var fillBorder = f(-15);
+    // A fill as dark as the window (navy on the dark theme) needs a lighter edge to show at all.
+    if (onDark && contrastRatio(fill.bg, "#1e1e1e") < 2) primaryBorder = fillBorder = ensureContrast(fill.bg, "#2d2d2d", 3);
+    if (onDark) {
+      var surface = dark ? "#2f3a44" /* --sys-bg-active, the lightest it sits on */ : "#000000", min = dark ? 4.5 : 7;
+      link = ensureContrast(link, surface, min);
+      linkHover = ensureContrast(linkHover, surface, min);
+      // The control text these sit under is near white.
+      buttonHover = ensureContrast(buttonHover, "#e0e0e0", 4.5);
+      buttonActive = ensureContrast(buttonActive, "#e0e0e0", 4.5);
+    }
+    // Focus borders are the only focus cue on some controls: 3:1 against the field they surround.
+    if (!aero) borderFocus = ensureContrast(borderFocus, dark ? "#2d2d2d" : hc ? "#000000" : "#ffffff", 3);
 
     var pal = {
       "--sys-accent": hex,
@@ -193,15 +244,15 @@ export function createColorKit() {
       "--sys-primary-border": primaryBorder,
       "--sys-primary-hover": primaryHover,
       "--sys-primary-active": primaryActive,
-      "--sys-highlight-bg": hex,
-      "--sys-highlight-text": contrast,
+      "--sys-highlight-bg": fill.bg,
+      "--sys-highlight-text": fill.text,
       "--sys-border-focus": borderFocus,
       "--sys-button-hover": buttonHover,
       "--sys-button-active": buttonActive,
-      "--sys-button-primary-bg": hex,
-      "--sys-button-primary-border": aero ? primaryBorder : a(-15),
-      "--sys-button-primary-hover": onDark ? a(10) : a(-8),
-      "--sys-button-primary-active": onDark ? a(-10) : a(-15),
+      "--sys-button-primary-bg": fill.bg,
+      "--sys-button-primary-border": aero ? primaryBorder : fillBorder,
+      "--sys-button-primary-hover": fillHover,
+      "--sys-button-primary-active": f(-15),
       "--sys-link": link,
       "--sys-link-hover": linkHover,
     };
@@ -219,7 +270,11 @@ export function createColorKit() {
     adjust: adjust,
     rgbToHsl: rgbToHsl,
     hslToRgb: hslToRgb,
+    luminance: luminance,
+    contrastRatio: contrastRatio,
+    ensureContrast: ensureContrast,
     contrastText: contrastText,
+    accentFill: accentFill,
     deepText: deepText,
     linkColor: linkColor,
     accentPalette: accentPalette,

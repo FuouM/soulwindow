@@ -11,7 +11,7 @@
     --sys-border-dark: #555555;
     --sys-border-medium: #3a3a3a;
     --sys-border-focus: #4da6ff;
-    --sys-highlight-bg: #0078d7;
+    --sys-highlight-bg: #0078d4;
     --sys-highlight-text: #ffffff;
     --sys-button-bg: #2b2b2b;
     --sys-button-border: #444444;
@@ -106,7 +106,7 @@
     /* switch */
     --sys-switch-thumb-bg: #d4d4d4;
     --sys-switch-thumb-border: #666666;
-    --sys-switch-thumb-checked-bg: #ffffff;
+    --sys-switch-thumb-checked-bg: var(--sys-highlight-text); /* a white thumb vanishes on a pale accent */
     /* button primary overrides */
     --sys-button-primary-bg: var(--sys-highlight-bg);
     --sys-button-primary-border: #005a9e;
