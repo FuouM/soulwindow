@@ -1,5 +1,5 @@
-import type { ColorKit } from "./color-kit";
-import type { Density, Layout, LayoutPref, SoulWindowOptions, ThemeDef } from "./config";
+import type { ColorKit } from "./color-kit.js";
+import type { Density, Layout, LayoutPref, SoulWindowOptions, ThemeDef } from "./config.js";
 
 export interface SoulWindowState {
   theme: string;

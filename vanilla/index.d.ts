@@ -1,4 +1,4 @@
-import type { LayoutPref, SoulWindow } from "../runtime/index";
+import type { LayoutPref, SoulWindow } from "../runtime/index.js";
 export type ButtonSize = "compact" | "sm" | "xs" | "icon" | "icon-sm";
 
 export type IconNode = readonly [tag: string, attrs: Readonly<Record<string, string | number>>][];

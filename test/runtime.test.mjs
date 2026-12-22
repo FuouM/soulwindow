@@ -9,6 +9,7 @@ import { seg7Html, seg7Set } from "../runtime/seg7.js";
 import { isPointOver } from "../runtime/drop.js";
 import { nextListRow, nextMenuIndex } from "../runtime/menu.js";
 import { pianoLayout } from "../runtime/piano.js";
+import { readTokens } from "../runtime/tokens.js";
 import { fold, numericUpDown, seekBar } from "../vanilla/index.js";
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -515,5 +516,21 @@ test("the controller reads the older UI-mode setting, its mobile as mobile dense
     assert.equal(page.attrs["data-layout"], "mobile-dense");
   } finally {
     page.cleanup();
+  }
+});
+
+test("readTokens finds tokens in nested rules and in sheets loaded with @import", () => {
+  const saved = [globalThis.document, globalThis.getComputedStyle];
+  const values = { "--tl-bg": " #fff ", "--tl-clip-head": "#123" };
+  const blocked = { get cssRules() { throw new Error("another origin"); } };
+  globalThis.document = {
+    documentElement: {},
+    styleSheets: [blocked, { cssRules: [{ styleSheet: blocked }, { styleSheet: { cssRules: [{ cssRules: [{ style: ["--tl-bg", "--sys-text"] }] }] } }, { style: ["--tl-clip-head"] }] }],
+  };
+  globalThis.getComputedStyle = () => ({ getPropertyValue: (name) => values[name] ?? "" });
+  try {
+    assert.deepEqual(readTokens("--tl-"), { bg: "#fff", clipHead: "#123" });
+  } finally {
+    [globalThis.document, globalThis.getComputedStyle] = saved;
   }
 });

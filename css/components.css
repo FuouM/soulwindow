@@ -1397,6 +1397,9 @@
   .sw-field--inline > :is(.input-field, .sw-spin, .input-wrapper, input[type="range"]) {
     width: auto;
   }
+  .sw-field.sw-field--inline > .sw-spin {
+    width: var(--sw-spin-w);
+  }
 
   /* ── Key cap (.sw-kbd) ── one key combination; --conflict when two commands share it. */
   .sw-kbd {
