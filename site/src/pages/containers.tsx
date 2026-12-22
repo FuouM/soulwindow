@@ -1,10 +1,70 @@
 import { createSignal, For } from "solid-js";
-import { Button, Fold, GroupBox, Icon, IconText, InputField, ListItem, Modal, SegmentedSwitch, SettingsRow, SettingsToggleRow, SubTabs, TreeView, type TreeNode } from "../../../solid";
+import { Button, Fold, GroupBox, Icon, IconText, InputField, ListBox, ListItem, Modal, SegmentedSwitch, SettingsRow, SettingsToggleRow, SubTabs, TreeView, type ListBoxItem, type TreeNode } from "../../../solid";
 import { ClassTable, Example, P, PropsTable, type PageDef } from "../ui";
 import { regions } from "../snippet";
 import source from "./containers.tsx?raw";
 
 const code = regions(source);
+
+// #region list-box
+const SAMPLES: ListBoxItem[] = [
+  { value: "1", index: "01", label: "Kick", meta: "0:00.4" },
+  { value: "2", index: "02", label: "Snare", meta: "0:00.6" },
+  { value: "3", index: "03", label: "(empty)", dim: true },
+  { value: "4", index: "04", label: "Hi-hat, closed", meta: "0:00.1" },
+  { value: "5", index: "05", label: "Bass, fingered, sustained", meta: "0:02.8" },
+  { value: "6", index: "06", label: "Missing file", disabled: true },
+  { value: "7", index: "07", label: "Strings", meta: "0:05.0" },
+  { value: "8", index: "08", label: "Pad", meta: "0:07.3" },
+];
+
+function ListBoxDemo() {
+  const [sample, setSample] = createSignal<string | null>("2");
+  const [played, setPlayed] = createSignal("–");
+  return (
+    <div class="site-col">
+      <ListBox items={SAMPLES} value={sample()} onSelect={setSample} onActivate={setPlayed} aria-label="Samples" style={{ height: "124px" }} />
+      <span class="ds-muted">
+        Selected: {sample()}, played: {played()}
+      </span>
+    </div>
+  );
+}
+// #endregion
+
+// #region table
+function TableDemo() {
+  return (
+    <div class="sw-table-wrap">
+      <table class="sw-table sw-table--fill" aria-label="Channels">
+        <thead>
+          <tr>
+            <th scope="col">Channel</th>
+            <th scope="col">Name</th>
+            <th scope="col">Colour</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">1</th>
+            <td>Drums</td>
+            <td>
+              <input type="color" class="sw-color" value="#0078d4" aria-label="Colour of channel 1" />
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">2</th>
+            <td>Bass</td>
+            <td>
+              <input type="color" class="sw-color" value="#107c10" aria-label="Colour of channel 2" />
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  );
+}
+// #endregion
 
 // #region fold-demo
 function FoldDemo() {
@@ -569,6 +629,63 @@ export const pages: PageDef[] = [
           ]}
         />
         <ClassTable rows={[["sw-tree, sw-tree-row (.is-selected, .is-drop-target), sw-tree-toggle, sw-tree-chevron, sw-tree-icon, sw-tree-label, sw-tree-meta", "Tree markup."]]} />
+      </>
+    ),
+  },
+  {
+    id: "list-box",
+    title: "ListBox",
+    group: "containers",
+    icon: "list-columns-reverse",
+    summary: "Dense single-selection list with a slot number and a detail per row, for lists too plain for TreeView and too long for ListItem.",
+    imports: `import { ListBox } from "soulwindow/solid";`,
+    render: () => (
+      <>
+        <Example title="Sample list" desc="Arrows, Page Up / Down, Home and End select. Enter or a double click activates." code={code("list-box")}>
+          <ListBoxDemo />
+        </Example>
+        <PropsTable
+          title="ListBoxProps"
+          rows={[
+            ["items", "ListBoxItem[]", "", "{ value, label, index?, meta?, dim?, disabled? }."],
+            ["value", "string | null", "", "The selected item."],
+            ["onSelect", "(value: string) => void", "", ""],
+            ["onActivate", "(value: string) => void", "", "Enter or a double click."],
+            ["onContextMenu", "(value: string, ev: MouseEvent) => void", "", ""],
+            ["empty", "JSX.Element", "", "Shown while there are no items."],
+            ["plain", "boolean", "false", "No frame and background, for a list that fills a panel."],
+          ]}
+        />
+        <P>The list has the focus, not its rows, and leaves keys it does not use alone, so an app's shortcuts keep working. Set its height with a class or style.</P>
+        <ClassTable
+          rows={[
+            ["sw-list (--plain), sw-list-item (.is-selected, .is-dim)", "The list and its rows; rows are --sw-list-row-h tall."],
+            ["sw-list-index, sw-list-label, sw-list-meta", "Parts of a row."],
+            ["sw-list-empty", "Text of an empty list."],
+          ]}
+        />
+      </>
+    ),
+  },
+  {
+    id: "table",
+    title: "Table and colour well",
+    group: "containers",
+    icon: "table",
+    summary: "A list view in details mode for plain tables, with controls in its cells, and the native colour input as a WinForms swatch.",
+    imports: `import "soulwindow/css";`,
+    render: () => (
+      <>
+        <Example title="Table" desc="CSS only: write the table yourself. The header row sticks when the wrapper has a height." code={code("table")}>
+          <TableDemo />
+        </Example>
+        <ClassTable
+          rows={[
+            ["sw-table-wrap", "The sunken frame; scrolls sideways instead of widening the page."],
+            ["sw-table (--fill)", "The table; --fill takes the whole width."],
+            ["sw-color", "On input[type=color]: a swatch of control height."],
+          ]}
+        />
       </>
     ),
   },

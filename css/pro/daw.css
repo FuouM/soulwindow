@@ -20,6 +20,7 @@
  *   .daw-knob                    rotary knob (Knob in soulwindow/solid/pro): angle from --daw-knob-angle, value arc
  *   .daw-meter                   level meter, vertical or --horizontal (LevelMeter): zones, peak hold, clip LED, readout
  *   .daw-toggle                  mute / solo / record-arm / monitor square on .win-button (TrackToggle)
+ *   .daw-piano / .daw-key         piano keyboard (PianoKeys): pressed keys, a ringed root
  *   .daw-cm-host                 CodeMirror 6 host and its autocomplete popup (.daw-cm-numbered: numbered options)
  * The seek bar markup is built by SeekBar (soulwindow/solid/pro) or seekBar() (soulwindow/vanilla).
  * Buttons, inputs, group boxes and dialogs inside editors are the normal .win-button, .input-field,
@@ -1500,5 +1501,106 @@
   .daw-doc-tab-close:hover {
     background: var(--sys-hover-bg);
     color: var(--sys-control-text);
+  }
+
+  /* ── Piano keyboard (.daw-piano): PianoKeys in soulwindow/solid/pro, pianoKeys() in soulwindow/vanilla ──
+   *   <div class="daw-piano" role="group">
+   *     <button class="daw-key" style="--daw-key-x: 0; --daw-key-w: 0.142857" aria-pressed="false"></button>
+   *     <button class="daw-key daw-key--black" …></button>
+   *   </div>
+   * --daw-key-x and --daw-key-w are fractions of the width (pianoLayout() in soulwindow/runtime). Pressed keys take
+   * the accent, .daw-key--root has a ring. Keys are ivory and black in every theme, like the instrument. */
+  .daw-piano {
+    position: relative;
+    height: var(--sw-piano-h);
+    min-width: 0;
+    touch-action: manipulation;
+    user-select: none;
+  }
+  .daw-key {
+    position: absolute;
+    top: 0;
+    left: calc(var(--daw-key-x) * 100%);
+    width: calc(var(--daw-key-w) * 100%);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 3px;
+    padding: 0 0 4px;
+    border: 1px solid var(--sw-key-border);
+    border-radius: 0 0 var(--sw-radius-2) var(--sw-radius-2);
+    background: var(--sw-key-white);
+    color: var(--sw-key-label);
+    font: var(--font-xs) / 1 var(--sw-font-ui);
+    cursor: pointer;
+  }
+  .daw-key--black {
+    z-index: 1;
+    height: 60%;
+    background: var(--sw-key-black);
+  }
+  @media (hover: hover) {
+    .daw-key:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--sys-highlight-bg) 25%, var(--sw-key-white));
+    }
+    .daw-key--black:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--sys-highlight-bg) 45%, var(--sw-key-black));
+    }
+  }
+  .daw-key[aria-pressed="true"] {
+    background: var(--sys-highlight-bg);
+    color: var(--sys-highlight-text);
+  }
+  .daw-key:disabled {
+    opacity: var(--sw-disabled-opacity);
+    cursor: default;
+  }
+  .daw-key:focus-visible {
+    z-index: 2;
+    outline: 2px solid var(--sw-focus-ring);
+    outline-offset: 1px;
+  }
+  .daw-key--root::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    box-sizing: border-box;
+    border: 2px solid var(--sw-key-root);
+    border-radius: 50%;
+    background: var(--sw-key-white);
+  }
+
+  /* ── Menu bar in the mobile layout: it scrolls sideways, and a menu is a bottom sheet like .sw-menu ── */
+  [data-layout="mobile"] .daw-menubar {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+  [data-layout="mobile"] .daw-menu-btn {
+    min-width: 44px;
+    height: 44px;
+    padding: 0 12px;
+  }
+  [data-layout="mobile"] .daw-menu-pop {
+    position: fixed;
+    inset: auto 0 0 0;
+    max-height: calc(100dvh - var(--sw-menubar-h) - env(safe-area-inset-top, 0px));
+    padding: 8px 0 max(8px, env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-width: 1px 0 0;
+    border-radius: 12px 12px 0 0;
+  }
+  [data-layout="mobile"] .daw-menu-item {
+    grid-template-columns: 34px 1fr;
+    height: auto;
+    min-height: 48px;
+    padding: 6px 16px;
+    font-size: var(--font-md);
+  }
+  [data-layout="mobile"] .daw-menu-shortcut {
+    display: none;
   }
 }

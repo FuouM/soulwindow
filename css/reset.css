@@ -6,6 +6,11 @@
     padding: 0;
   }
 
+  /* `hidden` also hides elements whose class sets a display. Important rules of an early layer win over later ones. */
+  [hidden]:not([hidden="until-found"]) {
+    display: none !important;
+  }
+
   /* The UI font is set once on <html> and inherited: a component that sets its own font
    * (a chip, a group-box title, a readout) passes it to its children. Form controls do not
    * inherit fonts by default, so they are told to. */

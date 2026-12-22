@@ -11,3 +11,5 @@ export { SeekBar } from "./SeekBar";
 export type { SeekBarMark, SeekBarProps } from "./SeekBar";
 export { TrackToggle } from "./TrackToggle";
 export type { TrackToggleKind, TrackToggleProps } from "./TrackToggle";
+export { PianoKeys } from "./PianoKeys";
+export type { PianoKeysProps } from "./PianoKeys";

@@ -1,4 +1,4 @@
-import type { SoulWindowOptions } from "./config";
+import type { SoulWindowOptions } from "./config.js";
 
 /** A tag Vite injects into index.html (structurally Vite's `HtmlTagDescriptor`). */
 export interface SoulWindowHtmlTag {

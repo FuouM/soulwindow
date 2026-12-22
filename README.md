@@ -110,8 +110,8 @@ const s = useSoulWindow(sw); // s.layout(), s.isMobile()
 
 Import `soulwindow/css/pro/daw.css` and `soulwindow/solid/pro` for audio/video editor chrome:
 - **Chrome:** `MenuBar`, transport bar with seven-segment `LcdDigits` VFD readout, docks/tabs, splitters, `SeekBar`, and status bar.
-- **Mixer & controls:** `Knob`, `LevelMeter` (with `dbToLevel`), `TrackToggle` (mute/solo/arm/monitor), tone buttons, beat dots, flat range sliders, and a CodeMirror 6 host.
-- **Canvas integration:** Read `--tl-*` tokens via `readTokens("--tl-")` so timeline and waveform canvases follow the active theme and accent.
+- **Mixer & controls:** `Knob`, `LevelMeter` (with `dbToLevel`), `TrackToggle` (mute/solo/arm/monitor), `PianoKeys`, tone buttons, beat dots, flat range sliders, and a CodeMirror 6 host.
+- **Canvas integration:** Read `--tl-*` tokens via `readTokens("--tl-")` and `--trk-*` (tracker patterns) via `readTokens("--trk-")` so timeline, waveform and pattern canvases follow the active theme.
 
 ![Editor layout in the dark theme: menu bar, transport with seven-segment clock, project dock, program monitor, inspector, timeline and status bar](docs/images/editor-dark.png)
 
@@ -148,7 +148,7 @@ tokens → themes → density → reset → base → layout → components → p
 | `--sys-*` | Public system colours (surfaces, text, borders, accent, links). |
 | `--sw-*` | Component sizes, spacing (`--sw-space-0..6`), radii (`--sw-radius-1..3`), status (`--sw-ok/warn/err`), and skin tokens. |
 | `--z-*` | Canonical z-index scale (only allowed source of global `z-index`). |
-| `--tl-*`, `--lcd-*` | Pro timeline canvas and VFD readout colours. |
+| `--tl-*`, `--trk-*`, `--lcd-*` | Pro timeline and wave canvas, tracker pattern and VFD readout colours. |
 | `--sw-knob-*`, `--sw-meter-*`, `--sw-toggle-*` | Pro mixer control colours and sizes. |
 
 <details>

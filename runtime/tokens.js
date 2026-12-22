@@ -9,6 +9,12 @@ export function readTokens(prefix, el) {
   var out = {};
   var seen = new Set();
   var sheets = Array.prototype.slice.call(document.styleSheets);
+  // A sheet of another origin cannot be read; the others still count.
+  var collectSheet = function (s) {
+    try {
+      collect(s.cssRules);
+    } catch (_) {}
+  };
   var collect = function (rules) {
     for (var i = 0; i < rules.length; i++) {
       var r = rules[i];
@@ -19,15 +25,10 @@ export function readTokens(prefix, el) {
         }
       }
       if (r.cssRules) collect(r.cssRules);
+      if (r.styleSheet) collectSheet(r.styleSheet); // @import, which is how css/index.css works without a bundler
     }
   };
-  sheets.forEach(function (s) {
-    try {
-      collect(s.cssRules);
-    } catch (_) {
-      /* cross-origin sheet */
-    }
-  });
+  sheets.forEach(collectSheet);
   seen.forEach(function (name) {
     var key = name.slice(prefix.length).replace(/-([a-z0-9])/g, function (_, c) {
       return c.toUpperCase();

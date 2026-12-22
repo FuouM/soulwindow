@@ -1,4 +1,4 @@
-import type { ThemeFamily } from "./color-kit";
+import type { ThemeFamily } from "./color-kit.js";
 
 export interface ThemeDef {
   /** Which accent rules and colour-scheme the theme uses. */

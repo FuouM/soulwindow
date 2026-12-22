@@ -1,8 +1,9 @@
 /**
- * Floating context menu (`.sw-menu`): viewport-clamped, Escape / outside dismissal, arrow navigation.
+ * Floating context menu (`.sw-menu`): viewport-clamped, Escape / outside dismissal, arrow keys and first letters.
  * Focus goes back to the opener on close. In the "mobile" layout it is a bottom action sheet.
  */
 import { createEffect, For, onSettled, Show } from "solid-js";
+import { nextMenuIndex } from "soulwindow/runtime";
 import { Icon } from "./Icon";
 import { ariaBool } from "./aria";
 
@@ -78,16 +79,12 @@ export function ContextMenu(props: ContextMenuProps) {
 
   const handleKeyDown = (ev: KeyboardEvent) => {
     if (!menuEl) return;
-    if (!["ArrowUp", "ArrowDown", "Home", "End"].includes(ev.key)) return;
-    ev.preventDefault();
+    if (ev.ctrlKey || ev.altKey || ev.metaKey) return;
     const buttons = [...menuEl.querySelectorAll<HTMLButtonElement>("button:not(:disabled)")];
-    if (!buttons.length) return;
-    const idx = buttons.indexOf(document.activeElement as HTMLButtonElement);
-    let next = 0;
-    if (ev.key === "Home") next = 0;
-    else if (ev.key === "End") next = buttons.length - 1;
-    else if (ev.key === "ArrowDown") next = (idx + 1) % buttons.length;
-    else next = (idx - 1 + buttons.length) % buttons.length;
+    const labels = buttons.map((b) => b.querySelector(".sw-menu-label")?.textContent ?? "");
+    const next = nextMenuIndex(ev.key, labels, buttons.indexOf(document.activeElement as HTMLButtonElement));
+    if (next < 0) return;
+    ev.preventDefault();
     buttons[next]?.focus();
   };
 

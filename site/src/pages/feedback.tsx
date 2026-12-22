@@ -1,5 +1,5 @@
 import { createSignal, For, onSettled, Show } from "solid-js";
-import { Banner, BusyOverlay, Button, DropZone, EmptyState, ErrorRetryRow, GroupBox, Loading, ProgressBar, StatCard, Toast, useDelayedSpinner } from "../../../solid";
+import { Banner, BusyOverlay, Button, DropZone, EmptyState, ErrorRetryRow, GroupBox, Loading, ProgressBar, StatCard, Toast, ToastStack, useDelayedSpinner } from "../../../solid";
 import { ClassTable, Example, PropsTable, type PageDef } from "../ui";
 import { regions } from "../snippet";
 import source from "./feedback.tsx?raw";
@@ -7,6 +7,25 @@ import source from "./feedback.tsx?raw";
 const code = regions(source);
 
 // #region toast-busy
+function ToastStackDemo() {
+  const [messages, setMessages] = createSignal<number[]>([]);
+  let n = 0;
+  return (
+    <>
+      <Button text="Add a toast" onClick={() => setMessages([...messages(), ++n].slice(-3))} />
+      <ToastStack>
+        <For each={messages()}>
+          {(m) => (
+            <Toast inline onDismiss={() => setMessages(messages().filter((x) => x !== m))}>
+              Message {m}
+            </Toast>
+          )}
+        </For>
+      </ToastStack>
+    </>
+  );
+}
+
 function ToastAndBusyDemo() {
   return (
     <div class="site-col">
@@ -310,15 +329,19 @@ export const pages: PageDef[] = [
     group: "feedback",
     icon: "chat-square-text",
     summary: "Transient status toasts and blocking progress overlays for long-running operations.",
-    imports: `import { Toast, BusyOverlay } from "soulwindow/solid";`,
+    imports: `import { Toast, ToastStack, BusyOverlay } from "soulwindow/solid";`,
     render: () => (
       <>
         <Example title="Toasts and busy overlay" desc="Shown inline here; omit inline to float over the viewport." code={code("toast-busy")}>
           <ToastAndBusyDemo />
         </Example>
+        <Example title="Several toasts" desc="ToastStack keeps them from covering each other." code={code("toast-busy")}>
+          <ToastStackDemo />
+        </Example>
         <ClassTable
           rows={[
             ["sw-toast (--inline, --ok, --warn, --err), sw-toast-msg, sw-toast-actions", "Toast notification."],
+            ["sw-toast-stack", "ToastStack: holds several inline toasts at the bottom of the window, the newest last."],
             ["sw-busy (--inline), sw-busy-card, sw-busy-title, sw-busy-actions", "Blocking progress overlay."],
           ]}
         />

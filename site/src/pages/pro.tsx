@@ -1,10 +1,11 @@
 import { createSignal, For, onSettled } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { Button, GroupBox, Icon, label, useSoulWindow, type IconNode } from "../../../solid";
-import { dbToLevel, Fader, Knob, LcdDigits, LevelMeter, MenuBar, SeekBar, TrackToggle, type TrackToggleKind } from "../../../solid/pro";
+import { dbToLevel, Fader, Knob, LcdDigits, LevelMeter, MenuBar, PianoKeys, SeekBar, TrackToggle, type TrackToggleKind } from "../../../solid/pro";
 import { Daw } from "../../../showcase/src/App";
 import "../../../showcase/src/showcase.css";
 import showcaseSource from "../../../showcase/src/App.tsx?raw";
+import { readTokens } from "../../../runtime/index.js";
 import { sw } from "../sw";
 import { ClassTable, CodeBlock, DocTable, Example, P, PropsTable, type PageDef } from "../ui";
 import { regions } from "../snippet";
@@ -51,6 +52,52 @@ function MenuBarDemo() {
       </MenuBar>
     </div>
   );
+}
+// #endregion
+
+// #region piano-keys
+function PianoDemo() {
+  const [chord, setChord] = createSignal([60, 64, 67]);
+  const toggle = (note: number) => setChord(chord().includes(note) ? chord().filter((n) => n !== note) : [...chord(), note].sort((a, b) => a - b));
+  return <PianoKeys low={60} high={83} pressed={chord()} root={chord()[0]} onKey={toggle} keyLabel={(n) => (n % 12 ? undefined : `C${n / 12 - 1}`)} aria-label="Chord" />;
+}
+// #endregion
+
+// #region pattern-grid
+const ROWS = ["C-5 01 v64 A06", "··· ·· ··· ···", "D#5 01 p32 ···", "··· ·· ··· E08", "G-5 02 ··· T7D", "=== ·· ··· ···", "··· ·· v20 ···", "C-6 02 ··· S91"];
+const PARTS = [["note", 0, 3], ["instr", 4, 6], ["volume", 7, 10], ["pitch", 11, 14]] as const;
+
+function PatternGrid() {
+  let canvas!: HTMLCanvasElement;
+  const paint = () => {
+    const c = readTokens("--trk-");
+    const g = canvas.getContext("2d")!;
+    const ratio = window.devicePixelRatio || 1;
+    canvas.width = 240 * ratio;
+    canvas.height = ROWS.length * 18 * ratio;
+    g.scale(ratio, ratio);
+    g.font = "13px monospace";
+    g.textBaseline = "middle";
+    const w = g.measureText("0").width;
+    ROWS.forEach((text, row) => {
+      g.fillStyle = (row === 2 ? c.cursorRow : row === 5 ? c.playRow : row % 4 ? c.bg : c.measure)!;
+      g.fillRect(0, row * 18, 240, 18);
+      g.fillStyle = c.gutter!;
+      g.fillRect(0, row * 18, 30, 18);
+      g.fillStyle = (row % 4 ? c.dim : c.text)!;
+      g.fillText(String(row).padStart(2), 6, row * 18 + 9);
+      for (const [kind, from, to] of PARTS) {
+        const part = text.slice(from, to);
+        g.fillStyle = (part.startsWith("·") ? c.dim : c[part === "===" ? "special" : kind])!;
+        g.fillText(part, 40 + from * w, row * 18 + 9);
+      }
+    });
+  };
+  onSettled(() => {
+    paint();
+    return sw.subscribe(paint);
+  });
+  return <canvas ref={canvas} style={{ width: "240px", height: `${ROWS.length * 18}px` }} role="img" aria-label="Part of a tracker pattern" />;
 }
 // #endregion
 
@@ -757,6 +804,77 @@ export const pages: PageDef[] = [
           rows={[
             ["sw-icon-svg", "Inline SVG wrapper with currentColor stroke styling and 1em sizing."],
             ["sw-icon-svg--struck", "Adds a diagonal strike-through line (e.g. No Drums)."],
+          ]}
+        />
+      </>
+    ),
+  },
+  {
+    id: "piano-keys",
+    title: "PianoKeys",
+    group: "pro",
+    icon: "music-note-list",
+    summary: "A piano keyboard that shows and picks notes: chord editors, key and range pickers.",
+    imports: `import "soulwindow/css/pro/daw.css";\nimport { PianoKeys } from "soulwindow/solid/pro";`,
+    render: () => (
+      <>
+        <Example title="Chord" desc="Click keys to change the chord. The ring marks the root." code={code("piano-keys")}>
+          <PianoDemo />
+        </Example>
+        <PropsTable
+          title="PianoKeysProps"
+          rows={[
+            ["low / high", "number", "", "First and last note (MIDI, 60 is middle C). A black key at an end is widened to the white one beside it."],
+            ["pressed", "number[]", "[]", "Notes shown as pressed."],
+            ["root", "number", "", "Note with a ring."],
+            ["onKey", "(note: number, ev: MouseEvent) => void", "", ""],
+            ["noteName", "(note: number) => string", "C4 for 60", "Tooltip and accessible name."],
+            ["keyLabel", "(note: number) => string | undefined", "", "Text on a key."],
+            ["disabled", "boolean", "false", ""],
+          ]}
+        />
+        <P>
+          Two octaves are about as much as fits a phone; <code>pianoLayout()</code> in soulwindow/runtime has the key positions for drawing a keyboard on a canvas.
+        </P>
+        <ClassTable rows={[["daw-piano, daw-key (--black, --root)", "The keyboard and its keys; pressed keys have aria-pressed=\"true\"."]]} />
+        <TokenTable
+          rows={[
+            ["--sw-piano-h", "Height (density: 72px compact, 84px desktop, 96px touch, 120px mobile)."],
+            ["--sw-key-white / -black / -border / -label / -root", "The keys; the same in every theme."],
+          ]}
+        />
+      </>
+    ),
+  },
+  {
+    id: "canvas-tokens",
+    title: "Canvas tokens: waves and patterns",
+    group: "pro",
+    icon: "grid-3x3",
+    summary: "Theme colours for sample, envelope and tracker pattern editors drawn on a canvas.",
+    imports: `import { readTokens } from "soulwindow/runtime";`,
+    render: () => (
+      <>
+        <Example title="Tracker pattern" desc="Read the tokens again in subscribe(), as here, and the canvas follows the theme." code={code("pattern-grid")}>
+          <PatternGrid />
+        </Example>
+        <TokenTable
+          title="Tracker pattern (--trk-)"
+          rows={[
+            ["--trk-bg / -beat / -measure / -line / -gutter", "Rows, first row of a beat and of a measure, lines between channels, row numbers."],
+            ["--trk-text / -dim", "Row numbers and other text; empty cells."],
+            ["--trk-note / -instr / -special", "Notes, instrument numbers, note off and cut."],
+            ["--trk-volume / -panning / -pitch / -global / -normal", "Volume column and effects, by what they change."],
+            ["--trk-selection / -cursor / -cursor-text / -cursor-row / -cursor-row-record / -play-row", "Selection, cursor and highlighted rows."],
+            ["--trk-vu", "Channel meters."],
+          ]}
+        />
+        <TokenTable
+          title="Waves and envelopes (--tl-)"
+          rows={[
+            ["--tl-bg / -wave-mix / -wave-centre", "Background, wave, zero line."],
+            ["--tl-selection / -playhead", "Selected range, playback position."],
+            ["--tl-loop / -sustain", "Loop points and sustain loop points."],
           ]}
         />
       </>
