@@ -14,6 +14,8 @@ export interface ContextMenuItem {
   disabled?: boolean;
   /** Makes the item a check item (role menuitemcheckbox). */
   checked?: boolean;
+  /** With `checked`: one of a set, of which only one is on (role menuitemradio). */
+  radio?: boolean;
   /** Bootstrap Icons name without `bi-`, in the check column; a set `checked` shows its mark there instead. */
   icon?: string;
   /** Red text: deletes something. */
@@ -107,7 +109,7 @@ export function ContextMenu(props: ContextMenuProps) {
               </Show>
               <button
                 type="button"
-                role={item.checked !== undefined ? "menuitemcheckbox" : "menuitem"}
+                role={item.checked === undefined ? "menuitem" : item.radio ? "menuitemradio" : "menuitemcheckbox"}
                 class={`sw-menu-item${item.danger ? " sw-menu-item--danger" : ""}`}
                 disabled={item.disabled}
                 aria-checked={item.checked !== undefined ? ariaBool(item.checked) : undefined}

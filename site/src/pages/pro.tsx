@@ -5,7 +5,7 @@ import { dbToLevel, Fader, Knob, LcdDigits, LevelMeter, MenuBar, PianoKeys, Seek
 import { Daw } from "../../../showcase/src/App";
 import "../../../showcase/src/showcase.css";
 import showcaseSource from "../../../showcase/src/App.tsx?raw";
-import { readTokens } from "../../../runtime/index.js";
+import { formatTime, readTokens, sectionAt, themeMenuItems, TRANSPORT_ICONS } from "../../../runtime/index.js";
 import { sw } from "../sw";
 import { ClassTable, CodeBlock, DocTable, Example, P, PropsTable, type PageDef } from "../ui";
 import { regions } from "../snippet";
@@ -16,6 +16,7 @@ const showcaseCode = regions(showcaseSource);
 
 // #region menu-bar
 function MenuBarDemo() {
+  const s = useSoulWindow(sw);
   const [loop, setLoop] = createSignal(true);
   const [last, setLast] = createSignal("–");
   return (
@@ -44,6 +45,8 @@ function MenuBarDemo() {
             ],
           },
           { label: "View", items: [{ label: "Loop playback", checked: loop(), action: () => setLoop(!loop()) }] },
+          // One item per theme and the layout choices; reading them from the signals keeps the marks current.
+          { label: "Theme", items: themeMenuItems(sw, { state: s, layouts: [{ pref: "auto", label: "Layout: Auto" }, { pref: "mobile", label: "Layout: Mobile" }] }) },
         ]}
       >
         <span class="daw-doc-title">
@@ -194,6 +197,76 @@ function SeekBarDemo() {
         onInput={setFrame}
       />
       <span class="ds-muted">Frame {frame()}: drag, click, or use the arrow keys.</span>
+    </div>
+  );
+}
+// #endregion
+
+// #region player
+const SONG = [{ name: "Intro", start: 0 }, { name: "Verse", start: 14 }, { name: "Chorus", start: 41 }, { name: "Outro", start: 78 }];
+function PlayerDemo() {
+  let frame!: HTMLDivElement;
+  const [playing, setPlaying] = createSignal(false);
+  const [time, setTime] = createSignal(22);
+  const [full, setFull] = createSignal(false);
+  const [shown, setShown] = createSignal(false);
+  onSettled(() => {
+    const timer = setInterval(() => playing() && setTime((t) => (t + 0.1) % 95), 100);
+    const onFull = () => setFull(document.fullscreenElement === frame);
+    document.addEventListener("fullscreenchange", onFull);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("fullscreenchange", onFull);
+    };
+  });
+  return (
+    <div class="daw-app site-daw-frame" data-density="compact" style={{ height: "260px" }}>
+      <div class="daw-player" ref={frame}>
+        {/* On a touch screen a tap on the picture shows the controls in fullscreen. */}
+        <div class="daw-player-view" onClick={() => setShown(!shown())} />
+        <div class={["daw-player-controls", { "is-shown": shown() }]}>
+          <SeekBar
+            aria-label="Seek"
+            value={Math.round(time() * 10)}
+            max={950}
+            marks={SONG.slice(1).map((x) => ({ value: x.start * 10, title: x.name }))}
+            format={(v) => `${formatTime(v / 10)}  ${sectionAt(SONG, v / 10)?.name ?? ""}`}
+            onInput={(v) => setTime(v / 10)}
+          />
+          <div class="daw-transport">
+            <div class="daw-transport-group">
+              <button class="daw-tbtn" title="To start" aria-label="To start" innerHTML={TRANSPORT_ICONS.start} onClick={() => setTime(0)} />
+              <button
+                class={["daw-tbtn daw-tbtn-play", { "daw-on": playing() }]}
+                title="Play"
+                aria-label={playing() ? "Pause" : "Play"}
+                innerHTML={playing() ? TRANSPORT_ICONS.pause : TRANSPORT_ICONS.play}
+                onClick={() => setPlaying(!playing())}
+              />
+            </div>
+            <span class="daw-player-time">
+              {formatTime(time())} <span class="sw-muted">/ {formatTime(95)}</span>
+            </span>
+            <span class="daw-player-stat">1920×1080 · 60 FPS</span>
+            <div class="daw-transport-spacer" />
+            <input class="daw-range daw-player-vol" type="range" min="0" max="1" step="0.05" value="0.8" aria-label="Volume" />
+            <label class="daw-player-field">
+              <span class="sw-muted">SPEED:</span>
+              <select class="input-field ds-select" aria-label="Playback speed">
+                <option>1×</option>
+                <option>2×</option>
+              </select>
+            </label>
+            <button
+              class="daw-tbtn"
+              title="Fullscreen"
+              aria-label={full() ? "Exit fullscreen" : "Fullscreen"}
+              innerHTML={full() ? TRANSPORT_ICONS.fsOff : TRANSPORT_ICONS.fsOn}
+              onClick={() => void (full() ? document.exitFullscreen() : frame.requestFullscreen?.())}
+            />
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
@@ -511,11 +584,14 @@ export const pages: PageDef[] = [
         <PropsTable
           title="MenuBarProps"
           rows={[
-            ["menus", "MenuDef[]", "", "{ label, items }; an item is { label, action, shortcut?, disabled?, checked? } or \"separator\"."],
+            ["menus", "MenuDef[]", "", "{ label, items }; an item is { label, action, shortcut?, disabled?, checked?, radio? } or \"separator\"."],
             ["brand", "JSX.Element", "", "App icon and name on the left."],
             ["children", "JSX.Element", "", "Right side: document title, status."],
           ]}
         />
+        <P>
+          <code>themeMenuItems(sw, opts)</code> in soulwindow/runtime builds the items of a Theme menu. For one drop-down in a bar the page already has, see <code>barMenu()</code> in soulwindow/vanilla.
+        </P>
       </>
     ),
   },
@@ -612,6 +688,43 @@ export const pages: PageDef[] = [
           ]}
         />
         <ClassTable rows={[["daw-seek …", "Same markup as seekBar() in soulwindow/vanilla."]]} />
+      </>
+    ),
+  },
+  {
+    id: "player",
+    title: "Media player",
+    group: "pro",
+    icon: "collection-play",
+    summary: "Frame of a film or movie player: picture, seek bar and transport, with controls that float over the picture in fullscreen.",
+    imports: `import "soulwindow/css/pro/daw.css";\nimport { SeekBar } from "soulwindow/solid/pro";\nimport { formatTime, sectionAt, TRANSPORT_ICONS } from "soulwindow/runtime";`,
+    render: () => (
+      <>
+        <Example title="Player" desc="The app draws the picture and keeps the time. Fullscreen takes the whole frame; the controls hide until the pointer reaches the foot of the screen." code={code("player")}>
+          <PlayerDemo />
+        </Example>
+        <ClassTable
+          rows={[
+            ["daw-player", "The frame. .is-full covers the window where the browser has no element fullscreen (iPhone)."],
+            ["daw-player--overlay", "Only the floating controls: for a frame that has its own layout, and its own transport outside fullscreen."],
+            ["daw-player-view", "The picture: a canvas or video in it is fitted whole, on --sw-picture-bg."],
+            ["daw-player-controls (.is-active, .is-shown)", "Seek bar and .daw-transport. In fullscreen shown while hovered or focused, or with one of these classes."],
+            ["daw-player-time, daw-player-field, daw-player-vol", "Time text, a labelled select, the width of a .daw-range volume."],
+            ["daw-player-stat", "Live numbers, shown only in fullscreen."],
+          ]}
+        />
+        <DocTable
+          aria-label="soulwindow/runtime"
+          headers={["In soulwindow/runtime", "What it does"]}
+          rows={[
+            [<code>formatTime(seconds)</code>, "1:23; minutes go on past the hour"],
+            [<code>sectionAt(sections, t)</code>, "The last section that starts at or before t"],
+            [<code>TRANSPORT_ICONS</code>, "SVG text for .daw-tbtn: start, prev, next, frameBack, frameFwd, play, pause, loop, vol, mute, fsOn, fsOff"],
+          ]}
+        />
+        <P>
+          Without Solid, <code>timeSeek()</code> in soulwindow/vanilla is the seek bar over a song in seconds, with a mark for each section.
+        </P>
       </>
     ),
   },

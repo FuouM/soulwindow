@@ -10,7 +10,7 @@ import { nextMenuIndex } from "soulwindow/runtime";
 import { ariaBool } from "../aria";
 
 export type MenuItemDef =
-  | { label: string; shortcut?: string; action: () => void; disabled?: boolean; checked?: boolean }
+  | { label: string; shortcut?: string; action: () => void; disabled?: boolean; checked?: boolean; /** With `checked`: one of a set, of which only one is on. */ radio?: boolean }
   | "separator";
 
 export interface MenuDef {
@@ -99,7 +99,7 @@ export function MenuBar(props: MenuBarProps) {
                     ) : (
                       <button
                         class="daw-menu-item"
-                        role={it.checked !== undefined ? "menuitemcheckbox" : "menuitem"}
+                        role={it.checked === undefined ? "menuitem" : it.radio ? "menuitemradio" : "menuitemcheckbox"}
                         aria-checked={ariaBool(it.checked)}
                         disabled={it.disabled}
                         onClick={() => {

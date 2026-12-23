@@ -126,4 +126,8 @@ Copies that two or more apps carried. Delete the copy and use the shared part:
 | `.st-item-progress` / `.rv-item-progress` | `<ProgressLine value>` |
 | `.st-track-name`, `.st-wrap` / `.rv-track-name`; `.st-clip` / `.rv-clip` | `.sw-clamp-2`; `.sw-truncate` |
 | `.nle-lib-fields`, `.swf-info`, `.kb-choice-info dl`, `.rz-facts` | `<FactList>`, `factList()` or `.sw-facts` on a `<dl>` |
+| probable-video-editor / swfkit `theme-menu.ts`, swfkit `mods-menu.ts` | `barMenu({ label, items: () => themeMenuItems(sw) })` (`soulwindow/vanilla`, `soulwindow/runtime`), `keepOpen` for check items |
+| The Theme items built in Sabitori / RustRVC `App.tsx` | `themeMenuItems(sw, { system: false, state })` |
+| `ICON`, `fmtTime`, `sectionAt`, `timeSeek` in `fs-controls.ts` (both players) | `TRANSPORT_ICONS`, `formatTime`, `sectionAt` (`soulwindow/runtime`), `timeSeek()` (`soulwindow/vanilla`; returns the bar itself, not `{ el }`) |
+| `.pl-frame`, `.pl-view`, `.pl-controls`, `.pl-seek`, `.pl-bar`, `.pl-time`, `.pl-field`, `.pl-vol`, `.pl-stat`, `.pl-muted` (both players) | `.daw-player`, `.daw-player-view`, `.daw-player-controls`, nothing, nothing, `.daw-player-time`, `.daw-player-field`, `.daw-player-vol`, `.daw-player-stat`, `.sw-muted` |
 | `.daw-menu-label { white-space: nowrap }` | Not needed: menu rows no longer wrap |

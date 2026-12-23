@@ -6,6 +6,7 @@
  *   .daw-app                     full-window column: menubar, transport, upper area, timeline, status bar
  *   .daw-menubar / .daw-menu-*   classic menu bar with drop-down menus
  *   .daw-transport / .daw-tbtn   transport bar and its buttons
+ *   .daw-player                  media player frame: picture, seek bar, transport; floating controls in fullscreen
  *   .daw-seek                    seek bar over frames (SeekBar in soulwindow/solid/pro): fill, marks, hover tip
  *   .daw-lcd / .daw-seg7-*       VFD readout with seven-segment digits
  *   .daw-upper / .daw-dock / .daw-center / .daw-panel(-title, -body)
@@ -256,6 +257,169 @@
   .daw-tbtn--accent:hover:not(:disabled) {
     background: var(--sys-button-primary-hover);
     border-color: var(--sys-button-primary-hover);
+  }
+
+  /* ── Media player: picture, seek bar and transport in one frame ──
+     .daw-player > .daw-player-view + .daw-player-controls > .daw-seek + .daw-transport
+     In fullscreen the picture fills the screen and the controls float over its foot, hidden until the pointer is on them,
+     one has the focus, the seek bar is dragged (.is-active) or the app shows them after a tap (.is-shown). Where the
+     browser has no element fullscreen (Safari on iPhone) the app puts .is-full on the frame, which covers the window.
+     --overlay: only the floating controls, for a frame that has its own layout, and its own transport outside
+     fullscreen. */
+  .daw-player:not(.daw-player--overlay) {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    background: var(--sys-control-bg);
+  }
+  .daw-player-view {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    background: var(--sw-picture-bg);
+  }
+  .daw-player-view > :is(canvas, video) {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .daw-player-controls {
+    flex: none;
+    background: var(--sys-control-bg);
+    border-top: 1px solid var(--sys-border-dark);
+  }
+  .daw-player--overlay {
+    position: relative;
+  }
+  .daw-player--overlay > .daw-player-controls {
+    display: none;
+  }
+  .daw-player-controls > .daw-seek {
+    margin: 6px 8px 0;
+  }
+  .daw-player-controls > .daw-transport {
+    flex-wrap: wrap;
+    row-gap: 4px;
+    height: auto;
+    min-height: calc(var(--sw-tbtn-size) + 12px);
+    padding-block: 5px;
+    border-bottom: 0;
+  }
+  .daw-player-time {
+    color: var(--sys-control-text);
+    font: var(--font-md) var(--sw-font-mono);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .daw-player-field {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font: var(--font-sm) var(--sw-font-mono);
+  }
+  .daw-player-field > select {
+    width: auto;
+  }
+  .daw-player-controls .daw-player-vol {
+    width: 80px;
+    margin: 0 4px;
+  }
+  /* Size, frame rate and the like: shown in fullscreen, where the title that has them is off the screen. */
+  .daw-player-stat {
+    display: none;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--sys-text-muted);
+    font: var(--font-sm) var(--sw-font-mono);
+    font-variant-numeric: tabular-nums;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .daw-player.is-full {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-reader-fullscreen);
+    /* a drag on it does not scroll the page under it */
+    touch-action: none;
+    overscroll-behavior: contain;
+  }
+  .daw-player:is(:fullscreen, .is-full) {
+    background: var(--sw-picture-bg);
+  }
+  .daw-player:is(:fullscreen, .is-full) > .daw-player-view {
+    flex: 1 1 100%;
+  }
+  .daw-player:is(:fullscreen, .is-full) > .daw-player-controls {
+    display: block;
+    position: absolute;
+    inset: auto 0 0;
+    z-index: var(--z-sheet);
+    padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+    opacity: 0;
+    transition: opacity 0.08s ease-in-out;
+  }
+  /* A strip above the bar catches the pointer, so the bar shows a little before the pointer reaches it. */
+  .daw-player:is(:fullscreen, .is-full) > .daw-player-controls::before {
+    content: "";
+    position: absolute;
+    inset: -24px 0 auto;
+    height: 24px;
+  }
+  .daw-player:is(:fullscreen, .is-full) > .daw-player-controls:is(.is-active, .is-shown, :focus-within) {
+    opacity: 0.96;
+  }
+  @media (hover: hover) {
+    .daw-player:is(:fullscreen, .is-full) > .daw-player-controls:hover {
+      opacity: 0.96;
+    }
+  }
+  /* On a touch screen hidden controls take no taps: the tap goes to the picture, whose handler shows them. */
+  @media (hover: none) {
+    .daw-player:is(:fullscreen, .is-full) > .daw-player-controls:not(.is-active, .is-shown, :focus-within) {
+      pointer-events: none;
+    }
+  }
+  .daw-player:is(:fullscreen, .is-full) .daw-player-stat {
+    display: block;
+  }
+
+  /* Mobile layout: every control of the bar is a thumb's target. */
+  [data-layout="mobile"] .daw-player-controls {
+    --sw-tbtn-size: 44px;
+  }
+  [data-layout="mobile"] .daw-player-controls .daw-tbtn {
+    touch-action: manipulation;
+  }
+  [data-layout="mobile"] .daw-player-controls .daw-tbtn > svg {
+    transform: scale(1.4);
+  }
+  [data-layout="mobile"] .daw-player-controls > .daw-seek {
+    margin: 12px 12px 4px;
+  }
+  [data-layout="mobile"] .daw-player-controls .daw-seek-tip {
+    bottom: 34px;
+  }
+  [data-layout="mobile"] .daw-player-field {
+    min-height: 44px;
+  }
+  [data-layout="mobile"] .daw-player-controls .daw-player-vol {
+    width: 96px;
+    height: 44px;
+  }
+  [data-layout="mobile"] .daw-player-vol::-webkit-slider-thumb {
+    width: 14px;
+    height: 28px;
+    margin-top: -12px;
+  }
+  [data-layout="mobile"] .daw-player-vol::-moz-range-thumb {
+    width: 14px;
+    height: 28px;
   }
 
   /* ── Tone modifiers for .win-button and .daw-tbtn (Render = err, Encode = ok …) ──

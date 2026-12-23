@@ -8,3 +8,5 @@ export * from "./drop.js";
 export * from "./menu.js";
 export * from "./piano.js";
 export * from "./splitter.js";
+export * from "./theme-menu.js";
+export * from "./player.js";
