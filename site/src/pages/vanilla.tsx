@@ -173,6 +173,8 @@ function buildPro(host: HTMLElement) {
   // Two panes and the bar between them.
   const left = document.createElement("div"), panes = document.createElement("div"), center = document.createElement("div");
   panes.className = "daw-upper";
+  // .daw-upper fills a full-height app; this frame has no height of its own, so give the panes theirs.
+  panes.style.flex = "none";
   panes.style.height = "60px";
   left.className = "daw-dock";
   left.style.width = "120px";
