@@ -1571,6 +1571,7 @@ export function splitter(opts) {
     var size = splitterKeySize(ev.key, ev.shiftKey, { vertical: opts.vertical, before: opts.before, size: opts.size(), min: opts.min, max: maxNow() });
     if (size === undefined) return;
     ev.preventDefault();
+    ev.stopPropagation(); // the arrows are often shortcuts of the page too
     jump(size);
   });
   return s;
