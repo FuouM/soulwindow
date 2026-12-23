@@ -114,7 +114,19 @@ For DynastyReader:
 - The Display settings' Auto / Desktop / Mobile segmented switch becomes `<LayoutSwitch sw={sw} />`, which adds Mobile dense (labels through `setLabels({ layout, layoutAuto, layoutDesktop, layoutMobile, layoutMobileDense })`).
 - `components/BottomNav.tsx` becomes `BottomNav` from `soulwindow/solid`, and the reader's controls sheet (`.ds-reader-sheet-*`) becomes `<Modal sheet>`.
 
-## Parts moved up from the apps (after v1.1.0)
+## From v1.1.0 to v1.2.0
+
+v1.2.0 only adds: no class, token or export is gone or renamed, so an app moves by changing its pin. Some things look a little different after that:
+
+- **Accents.** Button text and fill are picked together at 4.5:1 or more. Pink buttons go from black to white text; pink, red and purple fills are slightly darker. The switch thumb is black on pale accents. The default accent fill is `#0078d4`, not `#0078d7`.
+- **Text colours.** Links, warn, ok and error text are a little darker in the light theme, and a plain `<a>` follows the theme and accent. The count on the active tab is inverted.
+- **Lines.** Settings-row dividers show in the light theme (they were white on white).
+- **Menus.** A drop-down row stays one line high, and the menu gets as wide as its longest label. Delete an app's own `white-space: nowrap` for it.
+- **`hidden`.** The attribute now hides an element even when its class sets a `display`.
+- **`mobile` layout.** Controls are 40px (they were 36px), bars and list rows 52px, body text 15px. A group box has a header strip instead of a title on its border, menus open as bottom sheets, and hover colours no longer stick after a tap. Component sizes in `mobile-dense` and on desktop are the same.
+- **Types.** `IconProps` is now a union, because `Icon` also takes a Lucide `IconNode`: an `interface … extends IconProps` has to become a `type`.
+
+## Parts moved up from the apps (v1.2.0)
 
 Copies that two or more apps carried. Delete the copy and use the shared part:
 

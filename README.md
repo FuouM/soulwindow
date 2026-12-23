@@ -13,7 +13,7 @@ Explore the live components and props in the **[Component Showcase](https://fuou
 ### 1. Install
 
 ```sh
-npm install github:FuouM/soulwindow#v1.1.0     # or: bun add github:FuouM/soulwindow#v1.1.0
+npm install github:FuouM/soulwindow#v1.2.0     # or: bun add github:FuouM/soulwindow#v1.2.0
 ```
 
 > **Note:** Solid components target **Solid 2** (`solid-js` and `@solidjs/web` ^2.0, Vite 8+). Apps still on Solid 1.x can pin `v0.5.2`. CSS, `runtime/`, and `vanilla/` are framework-free. See [docs/migration.md](docs/migration.md) for upgrade notes.
