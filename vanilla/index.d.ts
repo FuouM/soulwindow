@@ -75,6 +75,25 @@ export function seekBar(opts: {
   setDisabled(on: boolean): void;
 };
 
+/**
+ * seekBar over a song or movie in seconds (steps of 0.1 s): the tip shows the time and the section, each section after the
+ * first gets a mark, and after a drag the bar gives the focus back.
+ */
+export function timeSeek(opts: {
+  /** Every change while dragging or stepping, in seconds (the bar has already moved). */
+  onSeek: (seconds: number) => void;
+  onScrubStart?: () => void;
+  onScrubEnd?: () => void;
+  id?: string;
+  ariaLabel?: string;
+  class?: string;
+}): ReturnType<typeof seekBar> & {
+  /** Length in seconds, and its sections in order. */
+  setSong(duration: number, sections?: readonly { name: string; start: number }[]): void;
+  /** Moves the fill; cheap to call every frame. */
+  setTime(seconds: number): void;
+};
+
 /** Auto / Desktop / Mobile / Mobile dense toggle bound to a controller. `destroy()` stops following it. */
 export function layoutSwitch(
   sw: SoulWindow,
@@ -233,6 +252,8 @@ export interface MenuItem {
   disabled?: boolean;
   /** Makes the item a check item. */
   checked?: boolean;
+  /** With `checked`: one of a set, of which only one is on (role menuitemradio). */
+  radio?: boolean;
   /** Bootstrap Icons name; a set `checked` shows its mark there instead. */
   icon?: string;
   danger?: boolean;
@@ -256,6 +277,27 @@ export function menuBar(opts: {
   ariaLabel?: string;
   class?: string;
 }): HTMLDivElement & { close(): void };
+/**
+ * One drop-down `.daw-menu` (pro layer) for a menu bar the page already has; append it to the `.daw-menubar` or a group
+ * in it. Escape, a click outside and Tab close it; the arrows and first letters move in it.
+ */
+export function barMenu(opts: {
+  label: string;
+  /** A function is called each time the menu opens, so check marks are current. */
+  items: readonly (MenuItem | "separator")[] | (() => readonly (MenuItem | "separator")[]);
+  title?: string;
+  disabled?: boolean;
+  /** Stay open after a choice (check items). */
+  keepOpen?: boolean;
+  class?: string;
+}): HTMLDivElement & {
+  /** Its button in the bar: set `textContent`, `title`, `disabled` here. */
+  readonly button: HTMLButtonElement;
+  isOpen(): boolean;
+  /** Builds the items again if the menu is open. */
+  refresh(): void;
+  close(): void;
+};
 export function modal(opts: {
   title?: string | Node;
   body?: string | Node | (string | Node)[];

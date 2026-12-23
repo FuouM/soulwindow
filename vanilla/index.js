@@ -3,6 +3,7 @@
 // shared and the two worlds look identical.
 import { nextListRow, nextMenuIndex } from "../runtime/menu.js";
 import { pianoLayout } from "../runtime/piano.js";
+import { formatTime, sectionAt } from "../runtime/player.js";
 import { clampSize, splitterKeySize } from "../runtime/splitter.js";
 
 /** The words the helpers say themselves; setLabels() translates them. */
@@ -380,6 +381,52 @@ export function seekBar(opts) {
   value = clampValue(opts.value || 0);
   d.setMarks(opts.marks);
   return d;
+}
+
+/** Positions of a timeSeek bar per second. */
+var SEEK_RES = 10;
+/**
+ * A seekBar over a song or movie in seconds: the tip shows the time and the section under the pointer, and each section
+ * after the first gets a mark. After a drag the bar gives the focus back, so the arrow keys stay the page's own.
+ * Returns the bar with `setSong(duration, sections)` and `setTime(t)`, which is cheap to call every frame.
+ */
+export function timeSeek(opts) {
+  var sections = [], shown = -1;
+  var bar = seekBar({
+    max: 0,
+    class: opts.class,
+    ariaLabel: opts.ariaLabel,
+    format: function (v) {
+      var t = v / SEEK_RES, s = sectionAt(sections, t);
+      return s ? formatTime(t) + "  " + s.name : formatTime(t);
+    },
+    onInput: function (v) {
+      shown = v; // the bar has moved itself
+      opts.onSeek(v / SEEK_RES);
+    },
+    onScrubStart: opts.onScrubStart,
+    onScrubEnd: function () {
+      bar.blur();
+      if (opts.onScrubEnd) opts.onScrubEnd();
+    },
+  });
+  if (opts.id) bar.id = opts.id;
+  bar.setSong = function (duration, list) {
+    sections = list || [];
+    shown = -1;
+    bar.setMax(Math.max(0, Math.floor(duration * SEEK_RES)));
+    bar.setMarks(sections.slice(1).map(function (s) {
+      return { value: Math.round(s.start * SEEK_RES), title: s.name };
+    }));
+  };
+  bar.setTime = function (t) {
+    // The epsilon keeps v / SEEK_RES, a seek from the bar, on its own position.
+    var v = Math.floor(t * SEEK_RES + 1e-6);
+    if (v === shown) return;
+    shown = v;
+    bar.set(v);
+  };
+  return bar;
 }
 
 /**
@@ -856,17 +903,20 @@ export function subTabs(opts) {
   return root;
 }
 
+/** The check mark is an inline SVG (Bootstrap's check2), so a menu also works in an app without the icon font. */
+var CHECK = '<svg width="1em" height="1em" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0"/></svg>';
 /** The items of a menu; `cls` is the class prefix ("sw-menu" or "daw-menu"). */
 function menuItems(host, items, cls, close) {
   items.forEach(function (it) {
     if (it === "separator" || it.separator) host.appendChild(el("div", cls + "-sep", { role: "separator" }));
     if (it === "separator") return;
     var b = el("button", cls + "-item" + (it.danger ? " sw-menu-item--danger" : ""), {
-      type: "button", role: it.checked === undefined ? "menuitem" : "menuitemcheckbox", "aria-checked": it.checked === undefined ? null : String(!!it.checked),
+      type: "button", role: it.checked === undefined ? "menuitem" : it.radio ? "menuitemradio" : "menuitemcheckbox", "aria-checked": it.checked === undefined ? null : String(!!it.checked),
     });
     b.disabled = !!it.disabled;
     var check = el("span", cls + "-check"), text = el("span", cls + "-label"), keys = el("span", cls + "-shortcut");
-    if (it.checked || it.icon) check.appendChild(icon(it.checked ? "check2" : it.icon));
+    if (it.checked) check.innerHTML = CHECK;
+    else if (it.icon) check.appendChild(icon(it.icon));
     text.textContent = it.label;
     keys.textContent = it.shortcut || "";
     b.append(check, text, keys);
@@ -1090,6 +1140,93 @@ export function menuBar(opts) {
     });
     root.appendChild(r);
   }
+  root.close = function () {
+    close(true);
+  };
+  return root;
+}
+
+/**
+ * One drop-down menu (`.daw-menu`, pro layer) for a menu bar the page already has. `items` may be a function, called each
+ * time the menu opens. `keepOpen` leaves it open after a choice and builds the items again, for check items.
+ * Returns the `.daw-menu` element with its `button` (set its text, title, disabled), `isOpen()`, `refresh()` and `close()`.
+ */
+export function barMenu(opts) {
+  var root = el("div", "daw-menu" + (opts.class ? " " + opts.class : ""));
+  var btn = el("button", "daw-menu-btn", { type: "button", title: opts.title, "aria-haspopup": "menu", "aria-expanded": "false" });
+  var pop = null, backdrop = null, before = null;
+  btn.textContent = opts.label;
+  btn.disabled = !!opts.disabled;
+  root.appendChild(btn);
+  var enabled = function () {
+    return Array.prototype.slice.call(pop.querySelectorAll("button:not(:disabled)"));
+  };
+  var refresh = function () {
+    if (!pop) return;
+    var at = enabled().indexOf(document.activeElement);
+    pop.replaceChildren();
+    menuItems(pop, typeof opts.items === "function" ? opts.items() : opts.items, "daw-menu", opts.keepOpen ? function () {
+      // The action runs after this, so the marks are read once it is done.
+      queueMicrotask(refresh);
+    } : close);
+    var again = at >= 0 && enabled()[at];
+    if (again) again.focus();
+  };
+  var close = function (refocus) {
+    if (!pop) return;
+    pop.remove();
+    backdrop.remove();
+    pop = backdrop = null;
+    btn.classList.remove("daw-menu-btn--open");
+    btn.setAttribute("aria-expanded", "false");
+    document.removeEventListener("pointerdown", onOutside, true);
+    document.removeEventListener("keydown", onKey, true);
+    if (refocus && before && before !== document.body && before.isConnected) before.focus({ preventScroll: true });
+  };
+  var open = function (focusFirst) {
+    before = document.activeElement;
+    pop = el("div", "daw-menu-pop", { role: "menu", "aria-label": btn.textContent });
+    backdrop = el("div", "sw-menu-backdrop");
+    backdrop.addEventListener("click", function () {
+      close(true);
+    });
+    refresh();
+    root.append(backdrop, pop);
+    btn.classList.add("daw-menu-btn--open");
+    btn.setAttribute("aria-expanded", "true");
+    document.addEventListener("pointerdown", onOutside, true);
+    document.addEventListener("keydown", onKey, true);
+    if (focusFirst && enabled()[0]) enabled()[0].focus();
+  };
+  var onOutside = function (ev) {
+    if (!root.contains(ev.target)) close();
+  };
+  // While the menu is open its keys do not reach the shortcuts of the page.
+  var onKey = function (ev) {
+    if (ev.key === "Escape") close(true);
+    else if (ev.key === "Tab") return close();
+    else if (ev.key === " " || ev.key === "Enter") {
+      if (root.contains(ev.target)) ev.stopPropagation();
+      return;
+    } else if (!menuKey(pop, ev)) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+  };
+  btn.addEventListener("click", function () {
+    if (pop) close(true);
+    else open();
+  });
+  btn.addEventListener("keydown", function (ev) {
+    if (pop || ev.key !== "ArrowDown") return;
+    open(true);
+    ev.preventDefault();
+    ev.stopPropagation();
+  });
+  root.button = btn;
+  root.isOpen = function () {
+    return !!pop;
+  };
+  root.refresh = refresh;
   root.close = function () {
     close(true);
   };

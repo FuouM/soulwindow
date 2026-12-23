@@ -11,7 +11,9 @@ import { nextListRow, nextMenuIndex } from "../runtime/menu.js";
 import { pianoLayout } from "../runtime/piano.js";
 import { clampSize, splitterKeySize } from "../runtime/splitter.js";
 import { readTokens } from "../runtime/tokens.js";
-import { factList, fold, numericUpDown, seekBar, splitter } from "../vanilla/index.js";
+import { formatTime, sectionAt, TRANSPORT_ICONS } from "../runtime/player.js";
+import { themeMenuItems } from "../runtime/theme-menu.js";
+import { factList, fold, numericUpDown, seekBar, splitter, timeSeek } from "../vanilla/index.js";
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -201,6 +203,41 @@ function withDom(fn) {
   globalThis.document = { createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ t }) };
   try { fn(); } finally { delete globalThis.document; }
 }
+
+test("player parts: time text, the section at a time, an icon for every button", () => {
+  assert.deepEqual([0, 9.99, 83.4, 3723, -1, NaN].map(formatTime), ["0:00", "0:09", "1:23", "1:02:03", "0:00", "0:00"]);
+  const s = [{ start: 5, name: "a" }, { start: 10, name: "b" }];
+  assert.deepEqual([4, 5, 9.9, 10, 99].map((t) => sectionAt(s, t)?.name), [undefined, "a", "a", "b", "b"]);
+  for (const [k, v] of Object.entries(TRANSPORT_ICONS)) assert.match(v, /^<svg [^>]*>(<path [^>]*\/>)+<\/svg>$/, k);
+});
+
+test("themeMenuItems checks the saved choice, or the theme on screen without System", () => {
+  const calls = [];
+  const sw = {
+    themes: { light: { label: "Light" }, dark: { label: "Dark" } },
+    theme: () => "dark", themePref: () => "system", layoutPref: () => "auto",
+    setTheme: (t) => calls.push(t), setLayout: (l) => calls.push(l),
+  };
+  const all = themeMenuItems(sw, { layouts: [{ pref: "auto", label: "Auto" }, { pref: "mobile", label: "Mobile" }] });
+  assert.deepEqual(all.map((i) => (i === "separator" ? "-" : (i.checked ? "*" : "") + i.label)), ["*System", "Light", "Dark", "-", "*Auto", "Mobile"]);
+  all[1].action(); all[5].action(); all[0].action();
+  assert.deepEqual(calls, ["light", "mobile", "system"]);
+  assert.deepEqual(themeMenuItems(sw, { system: false }).map((i) => i.checked), [false, true]);
+});
+
+test("timeSeek works in seconds and does not move a bar the user has just moved", () => withDom(() => {
+  const got = [];
+  const bar = timeSeek({ onSeek: (t) => got.push(t) });
+  bar.setSong(12.34, [{ name: "A", start: 0 }, { name: "B", start: 6 }]);
+  assert.equal(bar.attrs["aria-valuemax"], "123");
+  assert.equal(bar.children.filter((c) => c.className === "daw-seek-mark").length, 1);
+  bar.setTime(6.2);
+  assert.equal(bar.attrs["aria-valuetext"], "0:06  B");
+  bar.fire("keydown", { key: "ArrowRight" });
+  assert.deepEqual(got, [6.3]);
+  bar.setTime(6.3);
+  assert.equal(bar.attrs["aria-valuenow"], "63");
+}));
 
 test("seekBar keys step, jump and clamp to 0..max, and the bar follows without set()", () => withDom(() => {
   const got = [];

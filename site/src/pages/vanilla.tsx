@@ -1,5 +1,6 @@
 import { onSettled } from "solid-js";
 import * as v from "../../../vanilla/index.js";
+import { themeMenuItems } from "../../../runtime/index.js";
 import { sw } from "../sw";
 import { DocTable, Example, P, type PageDef } from "../ui";
 import { regions } from "../snippet";
@@ -157,6 +158,11 @@ function buildPro(host: HTMLElement) {
       { label: "Play", items: () => [{ label: "Loop", checked: loop, action: () => (loop = !loop) }] },
     ],
   });
+  // One drop-down for a menu bar that is already in the page; here it goes to the right end.
+  const right = document.createElement("div");
+  right.className = "daw-menubar-right";
+  right.append(v.barMenu({ label: "Theme", items: () => themeMenuItems(sw) }));
+  bar.append(right);
   app.append(bar);
   const meter = v.levelMeter({ orientation: "horizontal", gradient: true, ariaLabel: "Level", peak: 0.8 });
   const chord = new Set([60, 64, 67]);
@@ -165,18 +171,21 @@ function buildPro(host: HTMLElement) {
     piano.set({ pressed: [...chord], root: Math.min(...chord) });
   } });
   // Two panes and the bar between them.
-  const left = document.createElement("div"), panes = document.createElement("div"), right = document.createElement("div");
+  const left = document.createElement("div"), panes = document.createElement("div"), center = document.createElement("div");
   panes.className = "daw-upper";
   panes.style.height = "60px";
   left.className = "daw-dock";
   left.style.width = "120px";
-  right.className = "daw-center";
+  center.className = "daw-center";
   panes.append(
     left,
     v.splitter({ vertical: true, size: () => left.offsetWidth, min: 60, max: () => panes.offsetWidth / 2, onInput: (w) => (left.style.width = `${w}px`), ariaLabel: "Library width" }),
-    right,
+    center,
   );
-  app.append(panes);
+  const seek = v.timeSeek({ ariaLabel: "Seek", onSeek: () => {} });
+  seek.setSong(95, [{ name: "Intro", start: 0 }, { name: "Verse", start: 14 }, { name: "Chorus", start: 41 }]);
+  seek.setTime(22);
+  app.append(panes, seek);
   host.append(app, meter, v.trackToggle({ kind: "mute" }), piano);
   let t = 0;
   const timer = setInterval(() => meter.set({ level: 0.6 + 0.25 * Math.sin((t += 0.3)) }), 60);
@@ -239,6 +248,8 @@ export const pages: PageDef[] = [
             [<code>modal(opts)</code>, "Opens a dialog; { root, window, body, footer, close }"],
             [<code>toast(opts)</code>, "Shows a message in the toast stack; dismiss()"],
             [<code>menuBar(opts)</code>, "Pro menu bar; menus can be built when they open"],
+            [<code>barMenu(opts)</code>, "One pro drop-down for a menu bar the page already has; keepOpen for check items"],
+            [<code>timeSeek(opts)</code>, "Pro seek bar over a song in seconds with setSong(duration, sections) and setTime(t)"],
             [<code>levelMeter(opts) / trackToggle(opts)</code>, "Pro meter with set({ level, … }); mute / solo / arm / monitor button with set(pressed)"],
             [<code>pianoKeys(opts)</code>, "Pro piano keyboard with set({ pressed, root })"],
             [<code>factList(opts)</code>, "<dl> of names and values with setItems(items)"],

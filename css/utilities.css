@@ -24,6 +24,8 @@
     white-space: normal;
     min-width: 0;
   }
+  /* Quieter text: only the colour (.ds-muted is also small and italic). */
+  .sw-muted { color: var(--sys-text-muted); }
   .sw-tabular { font-variant-numeric: tabular-nums; }
   /* Transparency checkerboard behind images with alpha. Squares: --sw-checker-a/-b, --sw-checker-size. */
   .sw-checker {
