@@ -113,3 +113,17 @@ For DynastyReader:
 - `App.tsx` stops writing `data-mobile` on `<html>` and `<body>`; `styles/mobile.css` moves from `#ds-root[data-mobile]` / `[data-mobile]` to `[data-layout="mobile"]`.
 - The Display settings' Auto / Desktop / Mobile segmented switch becomes `<LayoutSwitch sw={sw} />`, which adds Mobile dense (labels through `setLabels({ layout, layoutAuto, layoutDesktop, layoutMobile, layoutMobileDense })`).
 - `components/BottomNav.tsx` becomes `BottomNav` from `soulwindow/solid`, and the reader's controls sheet (`.ds-reader-sheet-*`) becomes `<Modal sheet>`.
+
+## Parts moved up from the apps (after v1.1.0)
+
+Copies that two or more apps carried. Delete the copy and use the shared part:
+
+| In the app | In SoulWindow |
+|---|---|
+| Sabitori `Splitter.tsx`, Lyric-Sync `startSplitDrag`, probable-video-editor `LibraryPane.drag` | `Splitter` (`soulwindow/solid/pro`), `splitter()` (`soulwindow/vanilla`): also keyboard and double-click reset |
+| Sabitori / RustRVC `.st-inspector` / `.rv-inspector` with `Row.tsx` | `<Inspector>` with `<SettingsRow title="…">` in it (`tip` is `title`) |
+| `.st-path-row` / `.rv-path-row` | `<PathField path onBrowse>` |
+| `.st-item-progress` / `.rv-item-progress` | `<ProgressLine value>` |
+| `.st-track-name`, `.st-wrap` / `.rv-track-name`; `.st-clip` / `.rv-clip` | `.sw-clamp-2`; `.sw-truncate` |
+| `.nle-lib-fields`, `.swf-info`, `.kb-choice-info dl`, `.rz-facts` | `<FactList>`, `factList()` or `.sw-facts` on a `<dl>` |
+| `.daw-menu-label { white-space: nowrap }` | Not needed: menu rows no longer wrap |

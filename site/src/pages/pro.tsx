@@ -1,7 +1,7 @@
 import { createSignal, For, onSettled } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { Button, GroupBox, Icon, label, useSoulWindow, type IconNode } from "../../../solid";
-import { dbToLevel, Fader, Knob, LcdDigits, LevelMeter, MenuBar, PianoKeys, SeekBar, TrackToggle, type TrackToggleKind } from "../../../solid/pro";
+import { dbToLevel, Fader, Knob, LcdDigits, LevelMeter, MenuBar, PianoKeys, SeekBar, Splitter, TrackToggle, type TrackToggleKind } from "../../../solid/pro";
 import { Daw } from "../../../showcase/src/App";
 import "../../../showcase/src/showcase.css";
 import showcaseSource from "../../../showcase/src/App.tsx?raw";
@@ -50,6 +50,28 @@ function MenuBarDemo() {
           <span class="daw-dirty-dot" /> song.json <span class="daw-doc-path">last: {last()}</span>
         </span>
       </MenuBar>
+    </div>
+  );
+}
+// #endregion
+
+// #region splitter
+function SplitterDemo() {
+  const [width, setWidth] = createSignal(160);
+  const [height, setHeight] = createSignal(60);
+  return (
+    <div class="daw-app site-daw-frame" data-density="compact" style={{ height: "180px" }}>
+      <div class="daw-upper">
+        <div class="daw-dock" style={{ width: `${width()}px` }}>
+          <div class="daw-panel-title">Library</div>
+        </div>
+        <Splitter vertical size={width()} min={80} max={300} defaultSize={160} onInput={setWidth} aria-label="Library width" title="Drag to resize; double-click to reset" />
+        <div class="daw-center">
+          <div class="daw-panel-title">Monitor</div>
+        </div>
+      </div>
+      <Splitter before size={height()} min={30} max={100} defaultSize={60} onInput={setHeight} aria-label="Timeline height" />
+      <div class="daw-timeline-panel" style={{ height: `${height()}px` }} />
     </div>
   );
 }
@@ -465,7 +487,7 @@ export const pages: PageDef[] = [
             ["daw-transport, daw-transport-group, daw-tbtn (.daw-on, .daw-tbtn-play)", "Transport bar and its buttons."],
             ["daw-upper, daw-dock, daw-center, daw-panel-title, daw-panel-body", "Docks and panels."],
             ["daw-tabs, daw-tab (--active), daw-tab-count", "Dock tabs."],
-            ["daw-splitter (--v)", "Resize handle."],
+            ["daw-splitter (--v)", "Resize handle (use Splitter)."],
             ["daw-timeline-panel, daw-timeline, daw-track-header(s)", "Timeline frame around a canvas."],
             ["daw-statusbar, daw-status-cell (--grow), daw-status-dot", "Status bar."],
             ["daw-cm-host", "Host for CodeMirror 6, with its autocomplete popup."],
@@ -494,6 +516,40 @@ export const pages: PageDef[] = [
             ["children", "JSX.Element", "", "Right side: document title, status."],
           ]}
         />
+      </>
+    ),
+  },
+  {
+    id: "splitter",
+    title: "Splitter",
+    group: "pro",
+    icon: "layout-split",
+    summary: "Resize handle between two panes, for the pointer and the keyboard. The app keeps the size.",
+    imports: `import { Splitter } from "soulwindow/solid/pro";`,
+    render: () => (
+      <>
+        <Example
+          title="Splitters"
+          desc="Drag, or focus a bar and use the arrow keys (Shift for bigger steps), Home and End. A double click restores the default size."
+          code={code("splitter")}
+        >
+          <SplitterDemo />
+        </Example>
+        <PropsTable
+          title="SplitterProps"
+          rows={[
+            ["size", "number", "", "The pane's size now, px."],
+            ["min", "number", "", ""],
+            ["max", "number | (() => number)", "", "A function is read when a drag starts, for a limit that depends on the window."],
+            ["vertical", "boolean", "false", "A vertical bar, which resizes a width."],
+            ["before", "boolean", "false", "The pane is after the bar (right of it, below it)."],
+            ["defaultSize", "number", "", "Restored by a double click."],
+            ["onInput", "(size: number) => void", "", "Follows the pointer, clamped."],
+            ["onCommit", "(size: number) => void", "", "The final size, once: save it here."],
+            ["title / class / aria-label", "string", "", ""],
+          ]}
+        />
+        <ClassTable rows={[["daw-splitter (--v, .is-dragging)", "Same markup as splitter() in soulwindow/vanilla."]]} />
       </>
     ),
   },

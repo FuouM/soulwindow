@@ -1,5 +1,5 @@
 import { createSignal, For, onSettled, Show } from "solid-js";
-import { Banner, BusyOverlay, Button, DropZone, EmptyState, ErrorRetryRow, GroupBox, Loading, ProgressBar, StatCard, Toast, ToastStack, useDelayedSpinner } from "../../../solid";
+import { Banner, BusyOverlay, Button, DropZone, EmptyState, ErrorRetryRow, GroupBox, Icon, ListItem, Loading, ProgressBar, ProgressLine, StatCard, Toast, ToastStack, useDelayedSpinner } from "../../../solid";
 import { ClassTable, Example, PropsTable, type PageDef } from "../ui";
 import { regions } from "../snippet";
 import source from "./feedback.tsx?raw";
@@ -98,6 +98,24 @@ function DelayedSpinner() {
       <Show when={spinner()} fallback={<span class="ds-muted">{loading() ? "loading, no spinner yet" : "idle"}</span>}>
         <Loading inline />
       </Show>
+    </div>
+  );
+}
+// #endregion
+
+// #region progress-line
+function ProgressLines() {
+  return (
+    <div class="site-frame">
+      <ListItem
+        leading={<Icon name="arrow-repeat" spin />}
+        title={<div class="sw-clamp-2">A very long file name that does not fit on one line and so takes two before it ends in an ellipsis.flac</div>}
+        body={
+          <ProgressLine thin value={0.25}>
+            Separating 3/12
+          </ProgressLine>
+        }
+      />
     </div>
   );
 }
@@ -244,15 +262,18 @@ export const pages: PageDef[] = [
   },
   {
     id: "progress",
-    title: "ProgressBar and DropZone",
+    title: "ProgressBar, ProgressLine and DropZone",
     group: "feedback",
     icon: "bar-chart-steps",
     summary: "Determinate and indeterminate progress bars, thin row-level progress lines, and a dashed drag-and-drop file target.",
-    imports: `import { ProgressBar, DropZone } from "soulwindow/solid";`,
+    imports: `import { ProgressBar, ProgressLine, DropZone } from "soulwindow/solid";`,
     render: () => (
       <>
         <Example title="Progress bars" desc="Leave value out for a busy bar. thin is a 3px line for under a row; error turns it red." code={code("progress-bars")}>
           <ProgressBars />
+        </Example>
+        <Example title="Progress line" desc="A short bar with its text beside it, for the body of a list row. sw-clamp-2 keeps a long name to two lines." code={code("progress-line")}>
+          <ProgressLines />
         </Example>
         <Example
           title="Drop zone"
@@ -271,6 +292,7 @@ export const pages: PageDef[] = [
             ["class / style", "", "", ""],
           ]}
         />
+        <PropsTable title="ProgressLineProps" rows={[["children", "JSX.Element", "", "What runs now."], ["value / thin / error / aria-label", "", "", "As ProgressBar."]]} />
         <PropsTable
           title="DropZoneProps"
           rows={[
@@ -284,6 +306,7 @@ export const pages: PageDef[] = [
           rows={[
             ["ds-progress-track (--indeterminate, --thin, --error), ds-progress-fill", "Progress bar."],
             ["ds-progress-col, ds-progress-header, ds-progress-pct", "A label and percentage over a bar."],
+            ["sw-progress-line, sw-progress-line-text", "Bar and text on one line."],
             ["ds-drop-zone, ds-drop-icon, ds-drop-active", "Drop target."],
             ["sw-checker", "Transparency checkerboard behind images."],
           ]}

@@ -5,6 +5,8 @@ import { Switch } from "./Button";
 export interface SettingsRowProps {
   label: JSX.Element;
   desc?: JSX.Element;
+  /** Tooltip of the label, for a description too long for the row. */
+  title?: string;
   /** Line above the row (leave off the first row of a group). */
   divider?: boolean;
   /** Control on its own line under the label. */
@@ -16,7 +18,9 @@ export function SettingsRow(props: SettingsRowProps) {
   return (
     <div class={["ds-settings-row", { "has-divider": !!props.divider, "is-stacked": !!props.stacked }]}>
       <div class="ds-settings-row-label">
-        <div class="ds-label">{props.label}</div>
+        <div class="ds-label" title={props.title}>
+          {props.label}
+        </div>
         {props.desc && <div class="ds-muted ds-settings-row-desc">{props.desc}</div>}
       </div>
       <div class="ds-settings-row-control">{props.children}</div>

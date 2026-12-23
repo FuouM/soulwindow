@@ -126,6 +126,28 @@ export function ProgressBar(props: ProgressBarProps) {
   );
 }
 
+export interface ProgressLineProps {
+  /** 0..1; leave out while the amount of work is unknown. */
+  value?: number;
+  /** What runs now ("Separating 3/12"); shortened when the row is narrow. */
+  children: JSX.Element;
+  error?: boolean;
+  thin?: boolean;
+  /** Names the bar; by default the text beside it does not. */
+  "aria-label"?: string;
+  class?: string;
+}
+
+/** A short ProgressBar with its text beside it (`.sw-progress-line`), for the body of a list row. */
+export function ProgressLine(props: ProgressLineProps) {
+  return (
+    <div class={`sw-progress-line${props.class ? ` ${props.class}` : ""}`}>
+      <ProgressBar value={props.value} error={props.error} thin={props.thin} aria-label={props["aria-label"]} />
+      <span class="sw-progress-line-text sw-tabular">{props.children}</span>
+    </div>
+  );
+}
+
 export interface DropZoneProps {
   /** Bootstrap Icons name without `bi-`. Default "image". */
   icon?: string;

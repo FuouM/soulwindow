@@ -9,8 +9,9 @@ import { seg7Html, seg7Set } from "../runtime/seg7.js";
 import { isPointOver } from "../runtime/drop.js";
 import { nextListRow, nextMenuIndex } from "../runtime/menu.js";
 import { pianoLayout } from "../runtime/piano.js";
+import { clampSize, splitterKeySize } from "../runtime/splitter.js";
 import { readTokens } from "../runtime/tokens.js";
-import { fold, numericUpDown, seekBar } from "../vanilla/index.js";
+import { factList, fold, numericUpDown, seekBar, splitter } from "../vanilla/index.js";
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -165,12 +166,16 @@ class FakeEl {
         else s.delete(c);
         this.className = [...s].join(" ");
       },
+      add: (c) => this.classList.toggle(c, true),
+      remove: (c) => this.classList.toggle(c, false),
       contains: (c) => this.className.split(" ").includes(c),
     };
   }
   setAttribute(k, v) { this.attrs[k] = String(v); }
   removeAttribute(k) { delete this.attrs[k]; }
   appendChild(c) { return this.insertBefore(c, null); }
+  append(...cs) { for (const c of cs) this.appendChild(c); }
+  replaceChildren(...cs) { this.children = []; this.append(...cs); }
   insertBefore(c, ref) {
     const i = ref ? this.children.indexOf(ref) : -1;
     if (i < 0) this.children.push(c);
@@ -283,6 +288,47 @@ test("fold toggles its body and reports it", () => withDom(() => {
   assert.equal(f.body.style.display, "");
   f.set(false);
   assert.deepEqual(got, [true]);
+}));
+
+test("splitter sizes: whole px, min wins over max, keys follow the side of the pane", () => {
+  assert.equal(clampSize(120.6, 80, 300), 121);
+  assert.equal(clampSize(500, 80, 40), 80);
+  const o = { vertical: true, size: 100, min: 80, max: 300 };
+  assert.equal(splitterKeySize("ArrowRight", false, o), 108);
+  assert.equal(splitterKeySize("ArrowLeft", true, o), 80);
+  assert.equal(splitterKeySize("ArrowRight", false, { ...o, before: true }), 92);
+  assert.equal(splitterKeySize("ArrowUp", false, o), undefined);
+  assert.equal(splitterKeySize("ArrowUp", false, { ...o, vertical: false, before: true }), 108);
+  assert.equal(splitterKeySize("End", false, o), 300);
+});
+
+test("splitter drags from the current size and commits the final one once", () => withDom(() => {
+  let size = 100;
+  const saved = [];
+  const bar = splitter({ vertical: true, size: () => size, min: 80, max: () => 200, defaultSize: 120, onInput: (v) => (size = v), onCommit: (v) => saved.push(v), ariaLabel: "Width" });
+  bar.fire("pointerdown", { button: 2, pointerId: 1, clientX: 10 });
+  bar.fire("pointermove", { pointerId: 1, clientX: 60 });
+  assert.equal(size, 100);
+  bar.fire("pointerdown", { button: 0, pointerId: 1, clientX: 10 });
+  assert.equal(bar.classList.contains("is-dragging"), true);
+  bar.fire("pointermove", { pointerId: 1, clientX: 60 });
+  assert.equal(size, 150);
+  bar.fire("pointermove", { pointerId: 1, clientX: 900 });
+  bar.fire("pointerup", { pointerId: 1 });
+  bar.fire("lostpointercapture", { pointerId: 1 });
+  assert.equal(size, 200);
+  assert.deepEqual(saved, [200]);
+  bar.fire("dblclick");
+  assert.equal(bar.fire("keydown", { key: "ArrowLeft" }).prevented, true);
+  assert.deepEqual(saved, [200, 120, 112]);
+  assert.equal(bar.attrs["aria-valuenow"], "112");
+}));
+
+test("factList pairs names with values and replaces them", () => withDom(() => {
+  const dl = factList({ items: [["Size", "3 MB"], ["Rate", "48 kHz"]] });
+  assert.equal(dl.children.length, 4);
+  dl.setItems([["Size", "4 MB"]]);
+  assert.deepEqual(dl.children.map((c) => c.tagName), ["dt", "dd"]);
 }));
 
 test("nextMenuIndex wraps, jumps and finds items by their first letter", () => {

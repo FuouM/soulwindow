@@ -109,7 +109,7 @@ const s = useSoulWindow(sw); // s.layout(), s.isMobile()
 ### Editor Layer (DAW / NLE)
 
 Import `soulwindow/css/pro/daw.css` and `soulwindow/solid/pro` for audio/video editor chrome:
-- **Chrome:** `MenuBar`, transport bar with seven-segment `LcdDigits` VFD readout, docks/tabs, splitters, `SeekBar`, and status bar.
+- **Chrome:** `MenuBar`, transport bar with seven-segment `LcdDigits` VFD readout, docks/tabs, `Splitter`, `SeekBar`, and status bar.
 - **Mixer & controls:** `Knob`, `LevelMeter` (with `dbToLevel`), `TrackToggle` (mute/solo/arm/monitor), `PianoKeys`, tone buttons, beat dots, flat range sliders, and a CodeMirror 6 host.
 - **Canvas integration:** Read `--tl-*` tokens via `readTokens("--tl-")` and `--trk-*` (tracker patterns) via `readTokens("--trk-")` so timeline, waveform and pattern canvases follow the active theme.
 
@@ -176,7 +176,7 @@ css/          Framework-free styles (tokens, themes, density, base, layout, comp
 css/pro/      DAW / NLE editor styles (daw.css)
 runtime/      Theme / accent / density / layout controller, pre-paint boot script, Vite plugin, readTokens()
 solid/        Solid 2 components (Button, GroupBox, InputField, FormControls, SubTabs, Modal, ListItem, SettingsRow, Mobile…)
-solid/pro/    MenuBar, LcdDigits, SeekBar, Knob, LevelMeter, TrackToggle
+solid/pro/    MenuBar, LcdDigits, SeekBar, Splitter, Knob, LevelMeter, TrackToggle
 vanilla/      Plain-DOM factories outputting identical markup
 showcase/     Full component kitchen sink (npm run dev)
 site/         Interactive component documentation site (npm run site)

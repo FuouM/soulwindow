@@ -332,3 +332,29 @@ export function pianoKeys(opts: {
   ariaLabel?: string;
   class?: string;
 }): HTMLDivElement & { set(state: { pressed?: readonly number[]; root?: number | null }): void };
+/** Name and value pairs in two columns (`<dl class="sw-facts">`). */
+export function factList(opts?: {
+  items?: readonly (readonly [name: string, value: string | Node])[];
+  id?: string;
+  ariaLabel?: string;
+  class?: string;
+}): HTMLDListElement & { setItems(items: readonly (readonly [name: string, value: string | Node])[]): void };
+/** `.daw-splitter` (pro layer): resize handle between two panes. The app owns the size. */
+export function splitter(opts: {
+  /** A vertical bar between side-by-side panes (resizes a width); else a horizontal bar (resizes a height). */
+  vertical?: boolean;
+  /** The pane's size now, px; read when a drag or key press starts. */
+  size: () => number;
+  min: number;
+  max: number | (() => number);
+  /** The pane is after the bar (right of it, below it): it grows when the pointer moves left or up. */
+  before?: boolean;
+  /** Size a double click restores. */
+  defaultSize?: number;
+  onInput: (size: number) => void;
+  /** The final size, once, after a drag or a key press that changed it. */
+  onCommit?: (size: number) => void;
+  title?: string;
+  ariaLabel: string;
+  class?: string;
+}): HTMLDivElement;

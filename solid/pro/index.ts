@@ -13,3 +13,5 @@ export { TrackToggle } from "./TrackToggle";
 export type { TrackToggleKind, TrackToggleProps } from "./TrackToggle";
 export { PianoKeys } from "./PianoKeys";
 export type { PianoKeysProps } from "./PianoKeys";
+export { Splitter } from "./Splitter";
+export type { SplitterProps } from "./Splitter";
