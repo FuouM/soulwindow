@@ -86,6 +86,7 @@ export function Splitter(props: SplitterProps) {
         const size = splitterKeySize(ev.key, ev.shiftKey, o);
         if (size === undefined) return;
         ev.preventDefault();
+        ev.stopPropagation(); // the arrows are often shortcuts of the page too
         jump(size);
       }}
     />
