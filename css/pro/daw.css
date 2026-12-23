@@ -264,8 +264,9 @@
      In fullscreen the picture fills the screen and the controls float over its foot, hidden until the pointer is on them,
      one has the focus, the seek bar is dragged (.is-active) or the app shows them after a tap (.is-shown). Where the
      browser has no element fullscreen (Safari on iPhone) the app puts .is-full on the frame, which covers the window.
-     --overlay: the controls exist only in fullscreen, for a frame that has its own transport outside it. */
-  .daw-player {
+     --overlay: only the floating controls, for a frame that has its own layout, and its own transport outside
+     fullscreen. */
+  .daw-player:not(.daw-player--overlay) {
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
@@ -291,6 +292,9 @@
     flex: none;
     background: var(--sys-control-bg);
     border-top: 1px solid var(--sys-border-dark);
+  }
+  .daw-player--overlay {
+    position: relative;
   }
   .daw-player--overlay > .daw-player-controls {
     display: none;

@@ -706,7 +706,7 @@ export const pages: PageDef[] = [
         <ClassTable
           rows={[
             ["daw-player", "The frame. .is-full covers the window where the browser has no element fullscreen (iPhone)."],
-            ["daw-player--overlay", "The controls exist only in fullscreen, for a frame that has its own transport outside it."],
+            ["daw-player--overlay", "Only the floating controls: for a frame that has its own layout, and its own transport outside fullscreen."],
             ["daw-player-view", "The picture: a canvas or video in it is fitted whole, on --sw-picture-bg."],
             ["daw-player-controls (.is-active, .is-shown)", "Seek bar and .daw-transport. In fullscreen shown while hovered or focused, or with one of these classes."],
             ["daw-player-time, daw-player-field, daw-player-vol", "Time text, a labelled select, the width of a .daw-range volume."],
