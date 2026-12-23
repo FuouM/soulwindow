@@ -11,6 +11,8 @@
  *   .ds-empty-state, .ds-error-row, .ds-stat-card, .ds-banner
  *   .ds-progress-col / -header / -pct           label + percentage above a progress track
  *   .ds-progress-track / .ds-progress-fill      progress bar (thin, error, indeterminate modifiers)
+ *   .sw-inspector                               property panel: group boxes in columns, one-line settings rows
+ *   .sw-path, .sw-progress-line, .sw-facts      path with Browse, bar with its text, <dl> of names and values
  *   .ds-drop-zone / .ds-drop-icon, .ds-drop-active   file drop target; drag-over state on it or on its container */
 @layer components {
   /* ── Segmented switch ───────────────────────────────────── */
@@ -1446,6 +1448,100 @@
   }
   .sw-kbd-remove:focus-visible {
     outline: 1px solid var(--sw-focus-ring);
+  }
+
+  /* ── Inspector (.sw-inspector) ── a property panel: group boxes in columns, and in them settings rows
+   * with label and control on one line. Fills its flex parent and scrolls. */
+  .sw-inspector {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+    padding: var(--sw-space-4);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+    align-content: start;
+    align-items: start;
+    gap: var(--sw-space-4);
+  }
+  .sw-inspector .group-box {
+    margin: 0;
+  }
+  .sw-inspector .ds-settings-row {
+    flex-wrap: nowrap;
+    gap: var(--sw-space-4);
+    padding: 2px 0;
+  }
+  .sw-inspector .ds-settings-row-label {
+    flex: 0 0 auto;
+    min-width: 0;
+    white-space: nowrap;
+  }
+  .sw-inspector .ds-settings-row-control {
+    flex: 1 1 auto;
+    min-width: 0;
+    justify-content: flex-end;
+  }
+  .sw-inspector .ds-settings-row-control > :is(.ds-select, .ds-segmented-switch) {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 220px;
+  }
+  .sw-inspector .ds-segmented-btn.win-button {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 4px;
+  }
+
+  /* ── Path (.sw-path) ── a chosen file or folder and its Browse button. */
+  .sw-path {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 0;
+  }
+  .sw-path-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--font-sm);
+  }
+  .sw-path > .win-button {
+    flex: none;
+  }
+
+  /* ── Progress line (.sw-progress-line) ── a short bar and what runs now, for the body of a list row. */
+  .sw-progress-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .sw-progress-line > .ds-progress-track {
+    flex: 0 0 90px;
+  }
+  .sw-progress-line-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* ── Facts (.sw-facts) ── a <dl> with names in the first column and values in the second. */
+  .sw-facts {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: var(--sw-space-1) var(--sw-space-4);
+    margin: 0;
+  }
+  .sw-facts > dt {
+    color: var(--sys-text-muted);
+  }
+  .sw-facts > dd {
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
   }
 
   /* ── Table (.sw-table) ── a list view in details mode for data or for controls in cells.

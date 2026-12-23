@@ -589,6 +589,13 @@
   [data-layout="mobile"] .ds-settings-row:not(:has(.ds-switch)) .ds-settings-row-control :is(.input-wrapper, .ds-select) {
     width: 100%;
   }
+  /* The one-line rows of an inspector stack like the others. */
+  [data-layout="mobile"] .sw-inspector .ds-settings-row-label {
+    white-space: normal;
+  }
+  [data-layout="mobile"] .sw-inspector .ds-settings-row-control > :is(.ds-select, .ds-segmented-switch) {
+    max-width: none;
+  }
   /* Settings rows with a segmented choice: options share the width and wrap into a tidy grid
    * when they don't fit on one line. */
   [data-layout="mobile"] .ds-settings-row:not(:has(.ds-switch)) .ds-segmented-switch {

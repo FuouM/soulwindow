@@ -7,3 +7,4 @@ export * from "./seg7.js";
 export * from "./drop.js";
 export * from "./menu.js";
 export * from "./piano.js";
+export * from "./splitter.js";

@@ -13,11 +13,13 @@ import {
   DropZone,
   EmptyState,
   ErrorRetryRow,
+  FactList,
   FieldRow,
   GroupBox,
   Icon,
   IconText,
   InputField,
+  Inspector,
   Kbd,
   label,
   LayoutSwitch,
@@ -26,7 +28,9 @@ import {
   Loading,
   Modal,
   NumericUpDown,
+  PathField,
   ProgressBar,
+  ProgressLine,
   RadioGroup,
   SegmentedSwitch,
   Select,
@@ -37,7 +41,7 @@ import {
   Switch,
   useSoulWindow,
 } from "../../solid";
-import { dbToLevel, Knob, LcdDigits, LevelMeter, MenuBar, PianoKeys, SeekBar, TrackToggle } from "../../solid/pro";
+import { dbToLevel, Knob, LcdDigits, LevelMeter, MenuBar, PianoKeys, SeekBar, Splitter, TrackToggle } from "../../solid/pro";
 import type { TrackToggleKind } from "../../solid/pro";
 
 const TOKEN_GROUPS: [string, string[]][] = [
@@ -133,6 +137,7 @@ export function Daw(props: { tick: number }) {
   const [playing, setPlaying] = createSignal(false);
   const [loop, setLoop] = createSignal(true);
   const [frame, setFrame] = createSignal(40);
+  const [timeline, setTimeline] = createSignal(100);
   return (
     <div class="daw-app sc-daw" data-density="compact">
       <MenuBar
@@ -238,8 +243,8 @@ export function Daw(props: { tick: number }) {
           </div>
         </div>
       </div>
-      <div class="daw-splitter" />
-      <div class="daw-timeline-panel" style={{ height: "100px" }}>
+      <Splitter before size={timeline()} min={60} max={200} defaultSize={100} onInput={setTimeline} aria-label="Timeline height" />
+      <div class="daw-timeline-panel" style={{ height: `${timeline()}px` }}>
         <div class="daw-timeline">
           <Timeline tick={props.tick} />
         </div>
@@ -698,6 +703,18 @@ export function App(props: { sw: SoulWindow }): JSX.Element {
             </SettingsRow>
           </GroupBox>
 
+          <Inspector>
+            <GroupBox title={<IconText icon={<Icon name="file-earmark-music" />}>Inspector</IconText>}>
+              <SettingsRow label="Format" title="One-line rows: label left, control right.">
+                <Select value="wav" options={[{ value: "wav", label: "WAV, 24-bit" }, { value: "flac", label: "FLAC" }]} aria-label="Format" />
+              </SettingsRow>
+              <PathField path="/music/stems/2026" onBrowse={() => {}} />
+            </GroupBox>
+            <GroupBox title={<IconText icon={<Icon name="card-list" />}>Facts</IconText>}>
+              <FactList items={[["Source", "vocals_take_3.wav"], ["Length", "3:41, 48 kHz"]]} aria-label="Clip" />
+            </GroupBox>
+          </Inspector>
+
           <GroupBox title={<IconText icon={<Icon name="list-ul" />}>List items</IconText>}>
             <ListItem
               followed
@@ -786,6 +803,7 @@ export function App(props: { sw: SoulWindow }): JSX.Element {
             <ProgressBar aria-label="Loading model" />
             <ProgressBar thin value={0.7} aria-label="Download progress" />
             <ProgressBar thin error value={0.35} aria-label="Failed download" />
+            <ProgressLine thin value={0.25}>Separating 3/12</ProgressLine>
             <DropZone>Drop an image here</DropZone>
           </GroupBox>
 

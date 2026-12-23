@@ -114,6 +114,7 @@
     background: transparent;
     color: var(--sys-control-text);
     text-align: left;
+    white-space: nowrap; /* a row is one line high: the menu gets as wide as its longest label */
     cursor: pointer;
   }
   .daw-menu-item:is(:hover, :focus-visible):not(:disabled) {
@@ -488,6 +489,7 @@
 
   /* ── Splitter ───────────────────────────────────────────── */
   .daw-splitter {
+    position: relative;
     height: 4px;
     flex: none;
     background: var(--sys-control-bg);
@@ -507,6 +509,20 @@
   .daw-splitter:hover,
   .daw-splitter.is-dragging {
     background: var(--sys-border-focus);
+  }
+  .daw-splitter:focus-visible {
+    outline: 1px solid var(--sw-focus-ring);
+    outline-offset: 0;
+    background: var(--sys-border-focus);
+  }
+  /* A thin bar takes a thumb that lands beside it. */
+  [data-layout^="mobile"] .daw-splitter::after {
+    content: "";
+    position: absolute;
+    inset: -10px 0;
+  }
+  [data-layout^="mobile"] .daw-splitter--v::after {
+    inset: 0 -10px;
   }
 
   /* ── Timeline frame (the lanes themselves are a canvas painted with --tl-* tokens) ── */
@@ -1599,6 +1615,7 @@
     min-height: 48px;
     padding: 6px 16px;
     font-size: var(--font-md);
+    white-space: normal;
   }
   [data-layout="mobile"] .daw-menu-shortcut {
     display: none;

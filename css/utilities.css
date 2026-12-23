@@ -14,6 +14,16 @@
   [data-layout^="mobile"] .sw-desktop-only { display: none !important; }
   :root:not([data-layout^="mobile"]) .sw-mobile-only { display: none !important; }
   .sw-truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  /* Long names: at most two lines, broken anywhere, then an ellipsis. */
+  .sw-clamp-2 {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    min-width: 0;
+  }
   .sw-tabular { font-variant-numeric: tabular-nums; }
   /* Transparency checkerboard behind images with alpha. Squares: --sw-checker-a/-b, --sw-checker-size. */
   .sw-checker {

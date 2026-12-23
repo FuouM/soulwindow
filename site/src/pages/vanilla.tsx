@@ -113,6 +113,7 @@ function buildForms(host: HTMLElement) {
     row,
     v.checkbox({ text: "Surround", checked: true }),
     list,
+    v.factList({ ariaLabel: "Sample", items: [["Length", "0:00.4"], ["Rate", "44.1 kHz"]] }),
   );
 }
 // #endregion
@@ -163,6 +164,19 @@ function buildPro(host: HTMLElement) {
     if (!chord.delete(note)) chord.add(note);
     piano.set({ pressed: [...chord], root: Math.min(...chord) });
   } });
+  // Two panes and the bar between them.
+  const left = document.createElement("div"), panes = document.createElement("div"), right = document.createElement("div");
+  panes.className = "daw-upper";
+  panes.style.height = "60px";
+  left.className = "daw-dock";
+  left.style.width = "120px";
+  right.className = "daw-center";
+  panes.append(
+    left,
+    v.splitter({ vertical: true, size: () => left.offsetWidth, min: 60, max: () => panes.offsetWidth / 2, onInput: (w) => (left.style.width = `${w}px`), ariaLabel: "Library width" }),
+    right,
+  );
+  app.append(panes);
   host.append(app, meter, v.trackToggle({ kind: "mute" }), piano);
   let t = 0;
   const timer = setInterval(() => meter.set({ level: 0.6 + 0.25 * Math.sin((t += 0.3)) }), 60);
@@ -227,6 +241,8 @@ export const pages: PageDef[] = [
             [<code>menuBar(opts)</code>, "Pro menu bar; menus can be built when they open"],
             [<code>levelMeter(opts) / trackToggle(opts)</code>, "Pro meter with set({ level, … }); mute / solo / arm / monitor button with set(pressed)"],
             [<code>pianoKeys(opts)</code>, "Pro piano keyboard with set({ pressed, root })"],
+            [<code>factList(opts)</code>, "<dl> of names and values with setItems(items)"],
+            [<code>splitter(opts)</code>, "Pro resize handle; the app keeps the size"],
             [<code>setLabels(labels)</code>, "Translates the few words the helpers say"],
             [<code>appBar(opts) / bottomNav(opts)</code>, "App bar with setTitle; tab bar with set and setBadge"],
           ]}

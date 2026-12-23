@@ -1,5 +1,5 @@
 import { createSignal, For } from "solid-js";
-import { Button, Fold, GroupBox, Icon, IconText, InputField, ListBox, ListItem, Modal, SegmentedSwitch, SettingsRow, SettingsToggleRow, SubTabs, TreeView, type ListBoxItem, type TreeNode } from "../../../solid";
+import { Button, FactList, Fold, GroupBox, Icon, IconText, InputField, Inspector, ListBox, ListItem, Modal, NumericUpDown, PathField, SegmentedSwitch, Select, SettingsRow, SettingsToggleRow, SubTabs, TreeView, type ListBoxItem, type TreeNode } from "../../../solid";
 import { ClassTable, Example, P, PropsTable, type PageDef } from "../ui";
 import { regions } from "../snippet";
 import source from "./containers.tsx?raw";
@@ -28,6 +28,73 @@ function ListBoxDemo() {
         Selected: {sample()}, played: {played()}
       </span>
     </div>
+  );
+}
+// #endregion
+
+// #region inspector
+function InspectorDemo() {
+  const [format, setFormat] = createSignal("wav");
+  const [target, setTarget] = createSignal<"next" | "custom">("custom");
+  const [folder, setFolder] = createSignal("/music/stems/2026");
+  const [gain, setGain] = createSignal(0);
+  return (
+    <div class="site-frame">
+      <Inspector>
+        <GroupBox title={<IconText icon={<Icon name="file-earmark-music" />}>Output</IconText>}>
+          <SettingsRow label="Folder" title="Next to each input, or one folder of your choice.">
+            <SegmentedSwitch
+              fill
+              value={target()}
+              options={[
+                { value: "next", text: "Next to input" },
+                { value: "custom", text: "Custom" },
+              ]}
+              onChange={setTarget}
+              aria-label="Output folder"
+            />
+          </SettingsRow>
+          <PathField
+            path={target() === "custom" ? folder() : null}
+            placeholder="Next to each input"
+            disabled={target() !== "custom"}
+            onBrowse={() => setFolder(folder() === "/music/stems/2026" ? "/music/a much longer folder name/stems/2026" : "/music/stems/2026")}
+          />
+          <SettingsRow label="Format">
+            <Select
+              value={format()}
+              options={[
+                { value: "wav", label: "WAV, 24-bit" },
+                { value: "flac", label: "FLAC" },
+              ]}
+              onChange={setFormat}
+              aria-label="Format"
+            />
+          </SettingsRow>
+        </GroupBox>
+        <GroupBox title={<IconText icon={<Icon name="sliders" />}>Level</IconText>}>
+          <SettingsRow label="Gain" title="In decibels, before the limiter.">
+            <NumericUpDown value={gain()} min={-24} max={24} onChange={setGain} aria-label="Gain" />
+          </SettingsRow>
+          <SettingsToggleRow label="Normalize" checked onChange={() => {}} />
+        </GroupBox>
+      </Inspector>
+    </div>
+  );
+}
+// #endregion
+
+// #region facts
+function Facts() {
+  return (
+    <FactList
+      aria-label="Clip"
+      items={[
+        ["Source", "vocals_take_3.wav"],
+        ["Length", "3:41, 48 kHz"],
+        ["Folder", <code>/music/stems/2026</code>],
+      ]}
+    />
   );
 }
 // #endregion
@@ -512,6 +579,7 @@ export const pages: PageDef[] = [
           rows={[
             ["label", "JSX.Element", "", ""],
             ["desc", "JSX.Element", "", "Muted line under the label."],
+            ["title", "string", "", "Tooltip of the label."],
             ["divider", "boolean", "false", "Line above the row; leave it off the first row of a group."],
             ["stacked", "boolean", "false", "Control on its own line under the label."],
             ["children", "JSX.Element", "", "The control."],
@@ -527,6 +595,57 @@ export const pages: PageDef[] = [
           ]}
         />
         <ClassTable rows={[["ds-settings-row (.has-divider, .is-stacked)", "The row; parts are ds-settings-row-label and ds-settings-row-control."]]} />
+      </>
+    ),
+  },
+  {
+    id: "inspector",
+    title: "Inspector and PathField",
+    group: "containers",
+    icon: "layout-sidebar-inset-reverse",
+    summary: "A dense property panel: group boxes in as many columns as fit, settings rows on one line, and a file or folder path with its Browse button.",
+    imports: `import { Inspector, PathField } from "soulwindow/solid";`,
+    render: () => (
+      <>
+        <Example title="Inspector" desc="It fills its flex parent and scrolls. On phones the rows stack as usual." code={code("inspector")}>
+          <InspectorDemo />
+        </Example>
+        <PropsTable title="InspectorProps" rows={[["children", "JSX.Element", "", "Group boxes with SettingsRow, SettingsToggleRow and PathField in them."], ["class / style", "", "", ""]]} />
+        <PropsTable
+          title="PathFieldProps"
+          rows={[
+            ["path", "string | null", "", "Full path; also the tooltip."],
+            ["text", "string", "path", "Shown in place of the path, e.g. only the file name."],
+            ["placeholder", "string", "", "Muted text while there is no path."],
+            ["onBrowse", "() => void", "", "Opens the app's file or folder dialog."],
+            ["browseText", "string", '"Browse…"', "Label browse in setLabels()."],
+            ["disabled", "boolean", "false", ""],
+            ["actions", "JSX.Element", "", "More buttons."],
+          ]}
+        />
+        <ClassTable
+          rows={[
+            ["sw-inspector", "The panel; works on any element around .group-box and .ds-settings-row."],
+            ["sw-path, sw-path-text", "The path line."],
+          ]}
+        />
+      </>
+    ),
+  },
+  {
+    id: "fact-list",
+    title: "FactList",
+    group: "containers",
+    icon: "card-list",
+    summary: "Names and values in two columns: the details of a file, a selection or a result.",
+    imports: `import { FactList } from "soulwindow/solid";`,
+    render: () => (
+      <>
+        <Example title="Fact list" code={code("facts")}>
+          <Facts />
+        </Example>
+        <PropsTable title="FactListProps" rows={[["items", "[name: string, value: JSX.Element][]", "", ""], ["class / aria-label", "string", "", ""]]} />
+        <ClassTable rows={[["sw-facts", "On a <dl>: names in the first column, values in the second. factList() in soulwindow/vanilla makes one."]]} />
       </>
     ),
   },

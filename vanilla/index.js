@@ -3,6 +3,7 @@
 // shared and the two worlds look identical.
 import { nextListRow, nextMenuIndex } from "../runtime/menu.js";
 import { pianoLayout } from "../runtime/piano.js";
+import { clampSize, splitterKeySize } from "../runtime/splitter.js";
 
 /** The words the helpers say themselves; setLabels() translates them. */
 var LABELS = {
@@ -1350,4 +1351,90 @@ export function pianoKeys(opts) {
   };
   root.set({ pressed: opts.pressed || [], root: opts.root === undefined ? null : opts.root });
   return root;
+}
+
+/** Name and value pairs in two columns (`<dl class="sw-facts">`). `setItems()` replaces them. */
+export function factList(opts) {
+  opts = opts || {};
+  var dl = el("dl", "sw-facts" + (opts.class ? " " + opts.class : ""), { id: opts.id, "aria-label": opts.ariaLabel });
+  dl.setItems = function (items) {
+    dl.replaceChildren();
+    items.forEach(function (it) {
+      var dt = el("dt"), dd = el("dd");
+      append(dt, it[0]);
+      append(dd, it[1]);
+      dl.append(dt, dd);
+    });
+  };
+  dl.setItems(opts.items || []);
+  return dl;
+}
+
+/**
+ * `.daw-splitter` (pro layer): same behaviour as Splitter in soulwindow/solid/pro. The app owns the size: `size()` is
+ * read when a drag or key press starts, `onInput` sets it, `onCommit` gets the final one once.
+ */
+export function splitter(opts) {
+  var s = el("div", "daw-splitter" + (opts.vertical ? " daw-splitter--v" : "") + (opts.class ? " " + opts.class : ""), {
+    role: "separator", tabindex: "0", title: opts.title, "aria-label": opts.ariaLabel, "aria-orientation": opts.vertical ? "vertical" : "horizontal",
+  });
+  var active = false, start = 0, from = 0, last = 0, max = 0;
+  var pos = function (ev) {
+    return opts.vertical ? ev.clientX : ev.clientY;
+  };
+  var maxNow = function () {
+    return typeof opts.max === "function" ? opts.max() : opts.max;
+  };
+  var show = function (size) {
+    s.setAttribute("aria-valuemin", String(opts.min));
+    s.setAttribute("aria-valuemax", String(Math.round(Math.max(opts.min, size, maxNow()))));
+    s.setAttribute("aria-valuenow", String(Math.round(size)));
+  };
+  var jump = function (size) {
+    if (size === Math.round(opts.size())) return;
+    opts.onInput(size);
+    show(size);
+    if (opts.onCommit) opts.onCommit(size);
+  };
+  var finish = function () {
+    if (!active) return;
+    active = false;
+    s.classList.remove("is-dragging");
+    if (last === from) return;
+    show(last);
+    if (opts.onCommit) opts.onCommit(last);
+  };
+  s.addEventListener("focus", function () {
+    show(opts.size());
+  });
+  s.addEventListener("pointerdown", function (ev) {
+    if (ev.button !== 0) return;
+    ev.preventDefault();
+    s.setPointerCapture(ev.pointerId);
+    start = pos(ev);
+    from = last = opts.size();
+    max = maxNow();
+    active = true;
+    s.classList.add("is-dragging");
+  });
+  s.addEventListener("pointermove", function (ev) {
+    if (!active) return;
+    var delta = pos(ev) - start, size = clampSize(from + (opts.before ? -delta : delta), opts.min, max);
+    if (size === last) return;
+    last = size;
+    opts.onInput(size);
+  });
+  s.addEventListener("pointerup", finish);
+  s.addEventListener("lostpointercapture", finish);
+  s.addEventListener("dblclick", function () {
+    if (opts.defaultSize !== undefined) jump(clampSize(opts.defaultSize, opts.min, maxNow()));
+  });
+  s.addEventListener("keydown", function (ev) {
+    if (ev.ctrlKey || ev.altKey || ev.metaKey) return;
+    var size = splitterKeySize(ev.key, ev.shiftKey, { vertical: opts.vertical, before: opts.before, size: opts.size(), min: opts.min, max: maxNow() });
+    if (size === undefined) return;
+    ev.preventDefault();
+    jump(size);
+  });
+  return s;
 }

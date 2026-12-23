@@ -8,6 +8,7 @@ export interface SoulWindowLabels {
   cancel: string;
   dismiss: string;
   clear: string;
+  browse: string;
   retry: string;
   delete: string;
   confirm: string;
@@ -38,6 +39,7 @@ const [labels, setStore] = createStore<SoulWindowLabels>({
   cancel: "Cancel",
   dismiss: "Dismiss",
   clear: "Clear",
+  browse: "Browse…",
   retry: "Retry",
   delete: "Delete",
   confirm: "Click again to confirm",
