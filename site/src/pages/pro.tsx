@@ -717,7 +717,7 @@ export const pages: PageDef[] = [
           aria-label="soulwindow/runtime"
           headers={["In soulwindow/runtime", "What it does"]}
           rows={[
-            [<code>formatTime(seconds)</code>, "1:23, or 1:02:03 from an hour on"],
+            [<code>formatTime(seconds)</code>, "1:23; minutes go on past the hour"],
             [<code>sectionAt(sections, t)</code>, "The last section that starts at or before t"],
             [<code>TRANSPORT_ICONS</code>, "SVG text for .daw-tbtn: start, prev, next, frameBack, frameFwd, play, pause, loop, vol, mute, fsOn, fsOff"],
           ]}

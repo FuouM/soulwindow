@@ -205,7 +205,7 @@ function withDom(fn) {
 }
 
 test("player parts: time text, the section at a time, an icon for every button", () => {
-  assert.deepEqual([0, 9.99, 83.4, 3723, -1, NaN].map(formatTime), ["0:00", "0:09", "1:23", "1:02:03", "0:00", "0:00"]);
+  assert.deepEqual([0, 9.99, 83.4, 3723, -1, NaN].map(formatTime), ["0:00", "0:09", "1:23", "62:03", "0:00", "0:00"]);
   const s = [{ start: 5, name: "a" }, { start: 10, name: "b" }];
   assert.deepEqual([4, 5, 9.9, 10, 99].map((t) => sectionAt(s, t)?.name), [undefined, "a", "a", "b", "b"]);
   for (const [k, v] of Object.entries(TRANSPORT_ICONS)) assert.match(v, /^<svg [^>]*>(<path [^>]*\/>)+<\/svg>$/, k);

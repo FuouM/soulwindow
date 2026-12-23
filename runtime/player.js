@@ -1,12 +1,9 @@
 // Parts of a media player that need no DOM: time text, sections of a song or movie, button pictures.
 
-/** 83.4 -> "1:23"; an hour and more -> "1:02:03". */
+/** 83.4 -> "1:23"; minutes go on past the hour ("62:03"). */
 export function formatTime(seconds) {
-  var s = Math.max(0, Math.floor(seconds) || 0), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
-  var two = function (n) {
-    return (n < 10 ? "0" : "") + n;
-  };
-  return (h ? h + ":" + two(m) : String(m)) + ":" + two(s % 60);
+  var s = Math.max(0, Math.floor(seconds) || 0), rest = s % 60;
+  return Math.floor(s / 60) + ":" + (rest < 10 ? "0" : "") + rest;
 }
 
 /** The section that holds time `t`: the last that starts at or before it. */
