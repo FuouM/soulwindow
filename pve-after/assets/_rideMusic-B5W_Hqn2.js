@@ -1,0 +1,1 @@
+function e(e,t,n=.035){let r=0,i=0,a=t.length;for(;i<a;){let n=i+a>>1;t[n]<e-.6?i=n+1:a=n}for(let a=i;a<t.length&&t[a]<=e;a++){let i=e-t[a];r-=n*Math.exp(-18*i)*Math.cos(45*i)}return r}export{e as t};

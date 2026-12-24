@@ -1,0 +1,1 @@
+export{t as VerseFx}from"./_versefx-D22xJzz5.js";

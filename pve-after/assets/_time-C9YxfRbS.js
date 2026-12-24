@@ -1,0 +1,1 @@
+var e=240/170,t=60/170,n=(t,n)=>t.downbeats[0]+n*e,r=e=>(r,i)=>n(e,r-1)+(i-1)*t;function i(t,n,r=1){let i=e*r,a=t.downbeats[0]??0,o=Math.floor((n-a)/i+1e-6);return{i:o,at:a+o*i,u:(n-a-o*i)/i}}export{i as a,r as i,t as n,n as r,e as t};

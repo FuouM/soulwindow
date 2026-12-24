@@ -1,0 +1,1 @@
+export{t as Shakyo}from"./original-shakyo-C1GoVEgY.js";

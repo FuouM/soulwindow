@@ -1,0 +1,1 @@
+export{t as WINDOW,n as candidates,r as reading}from"./parrot-ime-CyphE7_2.js";

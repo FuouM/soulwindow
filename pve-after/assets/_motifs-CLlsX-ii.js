@@ -1,0 +1,1 @@
+export{t as CREASE_W,n as FIRST_I,r as I_CELLS,i as I_SIZE,a as LEDGER,o as PAGE,s as ceilingGrid,c as ceilingProj,l as drawFirstI,u as headOffset,d as ledgerRules,f as pageCreases,p as pagePt,m as tesseract,h as vortex}from"./_motifs-CEg_DeVj.js";

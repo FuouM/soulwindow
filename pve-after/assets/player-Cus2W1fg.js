@@ -1,0 +1,1 @@
+var e=[],t=!1,n={fonts:[{family:`Silkscreen`,asset:`silkscreen-regular`},{family:`DotGothic16`,asset:`dot-gothic16-regular`}],family:`'Silkscreen', 'DotGothic16', monospace`,size:8,row:12,bottom:26,upper:!0,ink:`#f4efe2`,edge:`#0c0c14`,back:`#0a0c14`,on:!0,jaWords:!0};export{t as motionBlur,e as options,n as subtitles};

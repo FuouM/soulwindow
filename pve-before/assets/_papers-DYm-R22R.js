@@ -1,0 +1,1 @@
+export{t as bakePassportPhoto,n as boothShutter,r as drawPapersPlease}from"./_papers-DvXUdR_U.js";

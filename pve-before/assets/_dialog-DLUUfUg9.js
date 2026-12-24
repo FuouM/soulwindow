@@ -1,0 +1,1 @@
+import{t as e}from"./_kit-Ch_1XL8a.js";import{i as t,u as n}from"./gl-okQCt6kw.js";var r={x:120,y:t-e-300,w:n/2,h:220},i={x:r.x+36,y:r.y+104,w:r.w-72,h:36},a=.99;export{r as n,a as r,i as t};

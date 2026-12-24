@@ -1,0 +1,1 @@
+export{t as PARROT}from"./_era_parrot-CpmDClwQ.js";

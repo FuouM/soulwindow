@@ -1,0 +1,1 @@
+export{t as C2Script}from"./_c2script-DGXAJqYu.js";

@@ -1,0 +1,31 @@
+import{a as e,i as t,m as n,r,u as i}from"./gl-okQCt6kw.js";import{Lt as a}from"./three.core-xn72rMvi.js";import{p as o}from"./util-Dhhm2zbT.js";import{S as s,b as c,d as l,i as u,j as d,l as f,m as p,p as m,s as h,u as g,v as _,w as v,x as y}from"./_page-DKr8VcYd.js";import{t as b}from"./_era_modern-Cj5Ta5Fk.js";import{t as x}from"./_era_textish-25syjZZu.js";import{r as S,t as C}from"./voice-call-BDuNJ9ug.js";import{u as w}from"./lyrics-CubJYGBD.js";var T=2/12+1e-6,E=[...`神っぽいなもういいぜ逆に興奮してきたおっきいね夢`],D=[`♡ 1.2K`,`↻ 384`,`@kami_ppoi`,`#神っぽい`,`save_08.jpg`,`(=^・^=)ノ`,`既読`,`w`,`…`],O=96,k=`
+uniform sampler2D uVoice;
+uniform sampler2D uNext;
+uniform sampler2D uMask;
+uniform sampler2D uDebris;
+uniform sampler2D uSortMask;
+vec3 toLin(vec3 c) {
+  return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c));
+}
+// The next page shows through the letters of the call and the closing page; the debris lies over everything
+// with 4-tap rotated-grid supersampling (RGSS) antialiasing so rotating chips have silky smooth edges.
+vec4 sampleDebris(vec2 uv) {
+  vec2 texel = vec2(1.0 / 3840.0, 1.0 / 2160.0);
+  vec4 center = texture(uDebris, uv);
+  vec4 s0 = texture(uDebris, uv + vec2(-0.75, -0.75) * texel);
+  vec4 s1 = texture(uDebris, uv + vec2( 0.75, -0.75) * texel);
+  vec4 s2 = texture(uDebris, uv + vec2(-0.75,  0.75) * texel);
+  vec4 s3 = texture(uDebris, uv + vec2( 0.75,  0.75) * texel);
+  return center * 0.4 + (s0 + s1 + s2 + s3) * 0.15;
+}
+void main() {
+  vec2 uvFlip = vec2(vUv.x, 1.0 - vUv.y);
+  float inCallOrClose = texture(uMask, uvFlip).a;
+  float hasSort = texture(uSortMask, vUv).a; // the page layer: a gpu layer, the right way up
+  float showNext = inCallOrClose * (1.0 - hasSort);
+  vec3 base = mix(texture(uVoice, vUv).rgb, texture(uNext, vUv).rgb, showNext);
+  vec4 d = sampleDebris(uvFlip);
+  vec3 dc = toLin(d.rgb);
+  fragColor = vec4(mix(base, dc, d.a), 1.0);
+}
+`,A=class extends l{copies=[];text=`Gott ist tot`;nextId=`entries`;era=b;set={x:O,y:0,size:0};words=[];voiceRT=n();nextRT=n();maskLayer=new e;maskKey=``;debrisLayer;debrisKey=``;lastNextStep=-1;wholeAt=0;compPass;async init(){await super.init();let n=this.ctx.params;this.text=String(n.call??this.text),this.nextId=String(n.next??`entries`),this.era=this.nextId===`epigone`?x:b,await this.warm([this.era],this.era===x),await this.ctx.ensureClip(this.nextId),this.debrisLayer=new e(i,t,this.era===x?2:1/960),this.maskLayer.texture.flipY=!1,this.debrisLayer.texture.flipY=!1,this.debrisLayer.texture.premultiplyAlpha=!1,this.debrisLayer.texture.colorSpace=``,this.maskLayer.texture.premultiplyAlpha=!0,this.compPass=new r(k,{uVoice:{value:this.voiceRT.texture},uNext:{value:this.nextRT.texture},uMask:{value:this.maskLayer.texture},uDebris:{value:this.debrisLayer.texture},uSortMask:{value:this.layer.texture}});let o=new a(1,1);this.maskLayer.upload(),this.debrisLayer.upload(),this.compPass.render(this.ctx.renderer,o),o.dispose(),v(this.ctx,()=>this.ctx.renderClip(this.nextId,this.ctx.start,this.nextRT)),this.lastNextStep=Math.floor(this.ctx.start*24),this.copies=c(this.ctx.lyrics),this.set=S(this.layer.ctx,this.text,O,i-O,900);let s=_.reduce((e,t)=>Math.abs(t.start-this.ctx.start)<Math.abs(e.start-this.ctx.start)?t:e).end;this.wholeAt=this.ctx.end;for(let e of this.ctx.lyrics.lines){let t=w(e)[0];t&&t.start>=s&&t.start<this.wholeAt&&(this.wholeAt=t.start)}let l=_.reduce((e,t)=>Math.abs(t.start-this.ctx.start)<Math.abs(e.start-this.ctx.start)?t:e),u=this.text.split(` `),d=Math.min(l.end,this.ctx.end-.4)-l.start,f=``;this.words=u.map((e,t)=>(f=f?`${f} ${e}`:e,{text:f,t:l.start+d*t/u.length}))}word(e){let t=null;for(let n of this.words)n.t<=e&&(t=n);return t}debris(e,n){let r=Math.floor((n-this.ctx.start)*12)/12;if(r<0)return;let a=this.era===x;e.save();for(let n=0;n<26;n++){let s=o(n,3,this.ctx.start)*Math.PI*2,c=500+1100*o(n,4,this.ctx.start),l=i/2+Math.cos(s)*c*r,u=t*.4+Math.sin(s)*c*r+900*r*r;if(!(l<-200||l>2120||u>1280)){if(e.save(),e.translate(l,u),e.rotate((o(n,5)-.5)*6*r),a){let t=D[n%D.length];e.font=y(m,34,700);let r=e.measureText(t).width+28;e.fillStyle=f,e.beginPath(),e.roundRect(-r/2,-26,r,52,6),e.fill(),e.strokeStyle=f,e.lineWidth=1.5,e.stroke(),e.fillStyle=h,e.textAlign=`center`,e.textBaseline=`middle`,e.fillText(t,0,0)}else{let t=60+50*o(n,6);e.fillStyle=d(.35),e.beginPath(),e.roundRect(-t/2,-t/2,t,t,3),e.fill(),e.strokeStyle=d(.35),e.lineWidth=1.5,e.stroke(),e.scale(-1,1),e.fillStyle=f,e.font=y(p,t*.8,700),e.textAlign=`center`,e.textBaseline=`middle`,e.fillText(E[n%E.length],0,0)}e.restore()}}e.restore()}draw(e,n){let r=n.t,a=s(this.copies,this.ctx.lyrics,r);if(this.era===b){let n=C(r,this.wholeAt,T);n<1&&(e.save(),e.beginPath(),e.rect(0,0,i,Math.round(t*(1-n))),e.clip(),this.debris(e,r),e.restore())}return this.era===x?{era:this.era,gen:a,p:[.8,1,.8,46],jpeg:{quality:74,passes:1}}:{era:this.era,gen:a,p:[.9,.9,.8,55]}}render(e,n){let r=C(e.t,this.wholeAt,T);if(r>=1)return this.ctx.renderClip(this.nextId,e.t,n,e.dt),g;let a=Math.floor(e.t*24);a!==this.lastNextStep&&(this.lastNextStep=a,this.ctx.renderClip(this.nextId,e.t,this.nextRT,e.dt)),super.render(e,this.voiceRT);let o=this.word(e.t)?.text??``,s=`${o}|${r}`;if(s!==this.maskKey){this.maskKey=s;let e=this.maskLayer.ctx;this.maskLayer.clear(),e.fillStyle=`#000`,r>0&&e.fillRect(0,Math.round(t*(1-r)),i,t),o&&(e.font=y(u,this.set.size),e.textAlign=this.set.align??`left`,e.textBaseline=`alphabetic`,e.fillText(o,this.set.x,this.set.y)),this.maskLayer.upload()}if(this.era===x){let n=`${Math.floor((e.t-this.ctx.start)*12)}|${r}`;if(n!==this.debrisKey){this.debrisKey=n;let a=this.debrisLayer.ctx;this.debrisLayer.clear(),r<1&&(a.save(),a.beginPath(),a.rect(0,0,i,Math.round(t*(1-r))),a.clip(),this.debris(a,e.t),a.restore()),this.debrisLayer.upload()}}else this.debrisKey!==`empty`&&(this.debrisKey=`empty`,this.debrisLayer.clear(),this.debrisLayer.upload());return this.compPass.render(this.ctx.renderer,n),g}dispose(){super.dispose(),this.voiceRT.dispose(),this.nextRT.dispose(),this.maskLayer.dispose(),this.debrisLayer?.dispose(),this.compPass?.dispose()}};export{A as default};

@@ -1,0 +1,1 @@
+export{t as speckled}from"./_paint-CFZZjFnG.js";

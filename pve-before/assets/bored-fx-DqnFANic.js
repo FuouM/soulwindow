@@ -1,0 +1,1 @@
+export{t as FPS,n as HATS,r as KAOS,i as PILLS,a as SPAM,o as SPRAY_LIFE,s as age,c as spray,l as squiggle,u as sticker,d as typo}from"./bored-fx-UbzoGMOo.js";

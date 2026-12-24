@@ -1,0 +1,1 @@
+export{t as ATLAS_CELL,n as ATLAS_COLS,r as ATLAS_N,i as ATLAS_SEED,a as DENS0,o as FOOT,s as cellGlyph,c as drawFoot,l as drawMargins,u as footLeft,d as footRight,f as marginCells}from"./epigone-page-C1_bs8hf.js";

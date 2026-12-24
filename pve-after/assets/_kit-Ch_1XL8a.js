@@ -1,0 +1,74 @@
+import{a as e,i as t,p as n,r,u as i}from"./gl-okQCt6kw.js";import{Ft as a,It as o}from"./three.core-xn72rMvi.js";import{n as s}from"./common-TM8wKvZD.js";import{n as c}from"./print-BzwvM2cm.js";import{B as l,V as u}from"./util-Dhhm2zbT.js";import{u as d}from"./lyrics-CubJYGBD.js";import{n as f}from"./scene-Ceg4NvNz.js";import{a as p,r as m}from"./marks-Fws7UG1l.js";import{s as h,t as g}from"./type-ntSXTVii.js";import{s as _,t as v}from"./_machine-CrvWb66S.js";var y=`#f3f0ea`,b=`#000000`,x=`#2a1fff`,S=(e,t=1)=>{let n=Math.round(243*Math.max(0,Math.min(1,e)));return`rgba(${n},${n},${n},${t})`},C={bloom:0,halation:0,ca:0,vignette:0,grain:0},w=Math.round(i/2.39),T=Math.round((t-w)/2),E=.3,ee=.296,D={a:[`###`,`#.#`,`###`,`#.#`,`#.#`],b:[`##.`,`#.#`,`##.`,`#.#`,`##.`],c:[`###`,`#..`,`#..`,`#..`,`###`],d:[`##.`,`#.#`,`#.#`,`#.#`,`##.`],e:[`###`,`#..`,`##.`,`#..`,`###`],f:[`###`,`#..`,`##.`,`#..`,`#..`],g:[`###`,`#..`,`#.#`,`#.#`,`###`],h:[`#.#`,`#.#`,`###`,`#.#`,`#.#`],i:[`#`,`#`,`#`,`#`,`#`],j:[`..#`,`..#`,`..#`,`#.#`,`###`],k:[`#.#`,`#.#`,`##.`,`#.#`,`#.#`],l:[`#..`,`#..`,`#..`,`#..`,`###`],m:[`#...#`,`##.##`,`#.#.#`,`#...#`,`#...#`],n:[`#..#`,`##.#`,`#.##`,`#..#`,`#..#`],o:[`###`,`#.#`,`#.#`,`#.#`,`###`],p:[`###`,`#.#`,`###`,`#..`,`#..`],q:[`###`,`#.#`,`#.#`,`###`,`..#`],r:[`###`,`#.#`,`##.`,`#.#`,`#.#`],s:[`###`,`#..`,`###`,`..#`,`###`],t:[`###`,`.#.`,`.#.`,`.#.`,`.#.`],u:[`#.#`,`#.#`,`#.#`,`#.#`,`###`],v:[`#.#`,`#.#`,`#.#`,`#.#`,`.#.`],w:[`#...#`,`#...#`,`#.#.#`,`##.##`,`#...#`],x:[`#.#`,`#.#`,`.#.`,`#.#`,`#.#`],y:[`#.#`,`#.#`,`###`,`.#.`,`.#.`],z:[`###`,`..#`,`.#.`,`#..`,`###`],"'":[`#`,`#`,`.`,`.`,`.`],"’":[`#`,`#`,`.`,`.`,`.`],"(":[`.#`,`#.`,`#.`,`#.`,`.#`],")":[`#.`,`.#`,`.#`,`.#`,`#.`],0:[`###`,`#.#`,`#.#`,`#.#`,`###`],1:[`##`,`.#`,`.#`,`.#`,`.#`],2:[`###`,`..#`,`###`,`#..`,`###`],3:[`###`,`..#`,`.##`,`..#`,`###`],4:[`#.#`,`#.#`,`###`,`..#`,`..#`],5:[`###`,`#..`,`###`,`..#`,`###`],6:[`###`,`#..`,`###`,`#.#`,`###`],7:[`###`,`..#`,`..#`,`..#`,`..#`],8:[`###`,`#.#`,`###`,`#.#`,`###`],9:[`###`,`#.#`,`###`,`..#`,`###`],":":[`.`,`#`,`.`,`#`,`.`],"+":[`...`,`.#.`,`###`,`.#.`,`...`],".":[`.`,`.`,`.`,`.`,`#`]},O=10,k=6,A=2;function j(e,t){let n=e[0].length,r=(t,r)=>t>=0&&r>=0&&t<n&&r<5&&e[r][t]===`#`,i=Array.from({length:10},()=>Array(n*2).fill(!1));for(let e=0;e<5;e++)for(let a=0;a<n;a++)if(r(a,e))for(let[n,o]of[[-1,-1],[1,-1],[-1,1],[1,1]])(t===`+`||n!==1||r(a+1,e)||r(a,e+o)||r(a+1,e+o))&&(i[2*e+ +(o>0)][2*a+ +(n>0)]=!0);return i}var M=new Map;function N(e){let t=M.get(e);if(t)return t;let n=[],r=[],i=[],a=0,o=0,s=e.toLowerCase();for(let e=0;e<s.length;e++){let t=D[s[e]];if(!t){r.push(a),i.push(k),a+=k;continue}let c=j(t,s[e]),l=c[0].length;r.push(a),i.push(l);for(let t=0;t<10;t++){let r=c[t],i=0;for(;i<l;){if(!r[i]){i++;continue}let s=i;for(;s<l&&r[s];)s++;n.push({cx:a+i,cy:t,len:s-i,ci:e}),o+=s-i,i=s}}a+=l+A}let c={text:e,cols:Math.max(0,a-A),bricks:n,charX:r,charW:i,cells:o};return M.set(e,c),c}function P(e,t,n,r,i,a=.14){let o=i*a;e.fillRect(t+o*.5,n+o*.5,r*i-o,i-o)}function F(e,t,n,r,i,a,o,s=.14){let c=X(a,913);if(c<o*.08)return!1;let l=i*s,u=t+l*.5,d=n+l*.5,f=r*i-l,p=i-l;if(c<o*.65){let t=Math.floor(X(a,7)*4),n=Math.min(f,p)*(.35+.5*X(a,8));e.beginPath(),t===0?(e.moveTo(u+n,d),e.lineTo(u+f,d),e.lineTo(u+f,d+p),e.lineTo(u,d+p),e.lineTo(u,d+n)):t===1?(e.moveTo(u,d),e.lineTo(u+f-n,d),e.lineTo(u+f,d+n),e.lineTo(u+f,d+p),e.lineTo(u,d+p)):t===2?(e.moveTo(u,d),e.lineTo(u+f,d),e.lineTo(u+f,d+p-n),e.lineTo(u+f-n,d+p),e.lineTo(u,d+p)):(e.moveTo(u,d),e.lineTo(u+f,d),e.lineTo(u+f,d+p),e.lineTo(u+n,d+p),e.lineTo(u,d+p-n)),e.closePath(),e.fill()}else e.fillRect(u,d,f,p);return!0}function I(e,t,n,r,i,a,o=.14){let s=e.fillStyle;t.bricks.forEach((t,c)=>{let l=!a||a(t,c);l!==!1&&(e.fillStyle=typeof l==`string`?l:s,P(e,n+t.cx*i,r+t.cy*i,t.len,i,o))}),e.fillStyle=s}function L(e,t,n=0){let r=typeof t==`string`?e.get(t,n):t,i=d(r),a=``,o=[];return i.forEach((e,t)=>{t>0&&e.wi!==i[t-1].wi&&(a+=` `),o.push([a.length,a.length+e.text.length]),a+=e.text}),{line:r,syls:i,bt:N(a),ranges:o}}function R(e,t){for(let n=0;n<e.ranges.length;n++)if(t>=e.ranges[n][0]&&t<e.ranges[n][1])return n;return-1}function z(e,t,n=14){let r=e.bt.text,i=[],a=0;for(let e=0;e<=r.length;e++)(e===r.length||r[e]===` `)&&(e>a&&i.push([a,e]),a=e+1);let{charX:o,charW:s}=e.bt,c=[],l=[],u=0,d=0;for(let[r,a]of i){let i=o[a-1]+s[a-1]-o[r];d>0&&d+i>t&&(l.push(d-k),u++,d=0);let f=d-o[r];for(let t of e.bt.bricks)t.ci>=r&&t.ci<a&&c.push({b:t,si:R(e,t.ci),x:t.cx+f,y:t.cy+u*n});d+=i+k}return l.push(Math.max(0,d-k)),{placed:c,rows:u+1,widths:l}}var B=class{cell;color;mortar;glyphs=new Map;constructor(e,t,n=.14){this.cell=e,this.color=t,this.mortar=n}get(e){let t=this.glyphs.get(e);if(!t){let r=N(e),i=Math.max(1,r.cols)*this.cell,a=10*this.cell,{cv:o,c:s}=n(i,a);s.fillStyle=this.color,I(s,r,0,0,this.cell,void 0,this.mortar),t={canvas:o,w:i},this.glyphs.set(e,t)}return t}draw(e,t,n,r){if(t===` `)return k*this.cell;let i=this.get(t);return e.drawImage(i.canvas,n,r,i.w,10*this.cell),i.w+A*this.cell}};function V(e,t,n,r,i=15){let a=u(e,i);if(a<=t)return 0;let o=1.2,s=0,c=0,l=t;for(;l+o<=a;)s+=4*n[Math.floor(X(c,r)*n.length)],l+=o,c++;return s+=(a-l)/.3*n[Math.floor(X(c,r)*n.length)],Math.floor(s+1e-6)}function H(e){let t=2166136261;for(let n=0;n<e.length;n++)t=Math.imul(t^e.charCodeAt(n),16777619);return t>>>0}var U=class extends f{layer=new e(i,t,s,{gpu:!0});print=new $;plane={};planeBoard=null;lastDrawKey=null;lastPrintOpts={};cachedMarks=[];drawKey(e){return`${u(e.t,10)}:${u(e.t,12)}:${u(e.t,15)}:${u(e.t,24)}:${u(e.t,30)}`}render(e,t){let n=this.drawKey(e);if(n!==null&&n===this.lastDrawKey)return this.cachedMarks.length&&p(this.cachedMarks),this.printOut(this.layer.texture,t,e,this.lastPrintOpts),C;this.lastDrawKey=n;let r=m().length;this.layer.clear();let i=this.draw(this.layer.ctx,e)??{};return this.lastPrintOpts=i,this.cachedMarks=m().slice(r),this.printOut(this.layer.upload(),t,e,i),C}printOut(e,t,n,r){let i=this.ctx.renderer,a=this.plane,o=a.of??this.ctx.id;this.planeBoard??=new v(640,360,_(a.seed??H(o),{guns:a.guns,osc:a.osc}));let s=Math.max(0,n.t-(a.t0??this.ctx.start)),c=this.planeBoard.at(i,240+Math.max(0,l(s,a.rate??12)));this.print.render(i,e,t,n.t,r,{life:c})}dispose(){this.layer.dispose(),this.planeBoard?.dispose()}},W=g.mono(400);function G(e,t,n,r,i=`left`,a=1){e.font=h(W,12),e.textAlign=i,e.textBaseline=`middle`,e.fillStyle=S(a),e.fillText(t,n,r)}var K=72;function q(e,n,r,a=!1,o=0){let s=r===`left`?72:i-72,c=(a?T/2:t-T/2)+o;e.font=h(W,12);let l=e.measureText(n).width;e.fillStyle=b,e.fillRect(r===`left`?s-6:s-l-6,c-10,l+12,20),G(e,n,s,c,r,1)}function J(e,n=[T,T,0,0]){let[r,a,o,s]=n;e.fillStyle=b,e.fillRect(0,0,i,r),e.fillRect(0,t-a,i,a),e.fillRect(0,r,o,t-r-a),e.fillRect(i-s,r,s,t-r-a)}var Y=class{w;h;seed;cur;nxt;gens=-1;constructor(e,t){this.w=e,this.h=t,this.seed=new Uint8Array(e*t),this.cur=new Uint8Array(e*t),this.nxt=new Uint8Array(e*t)}seedText(e,t,n){for(let r of e.bricks)for(let e=0;e<r.len;e++){let i=(t+r.cx+e)%this.w,a=(n+r.cy)%this.h;i>=0&&a>=0&&(this.seed[a*this.w+i]=1)}this.gens=-1}reseed(){this.gens=-1}step(){let e=this.cur,t=this.nxt,n=this.w,r=this.h;for(let i=0;i<r;i++){let a=(i>0?i-1:r-1)*n,o=i*n,s=(i+1<r?i+1:0)*n;{let r=n-1,i=e[a+r]+e[a]+e[a+1]+e[o+r]+e[o+1]+e[s+r]+e[s]+e[s+1],c=e[o];t[o]=+(i===3||c===1&&i===2)}for(let r=1;r<n-1;r++){let n=e[a+r-1]+e[a+r]+e[a+r+1]+e[o+r-1]+e[o+r+1]+e[s+r-1]+e[s+r]+e[s+r+1],i=e[o+r];t[o+r]=+(n===3||i===1&&n===2)}{let r=n-1,i=n-2,c=e[a+i]+e[a+r]+e[a+0]+e[o+i]+e[o+0]+e[s+i]+e[s+r]+e[s+0],l=e[o+r];t[o+r]=+(c===3||l===1&&c===2)}}this.cur=t,this.nxt=e,this.gens++}at(e){let t=Math.max(0,Math.floor(e));for((t<this.gens||this.gens<0)&&(this.cur.set(this.seed),this.gens=0);this.gens<t;)this.step();return this.cur}};function X(e,t,n=0){let r=Math.imul(e|0,374761393)+Math.imul(t|0,668265263)+Math.imul(n|0,2147483647)|0;return r=Math.imul(r^r>>>13,1274126177),((r^r>>>16)>>>0)/4294967296}var Z=`
+uniform sampler2D src;
+uniform sampler2D uLife;  // the plate's plane board (640x360 cells, row 0 at the top)
+uniform sampler2D uUnder; // Over mode: what is under this layer
+uniform float uOver;      // 1: Over mode (no blue ground, no overlays)
+uniform vec3 uView;       // plane offset px (x, y down) and cell size px
+uniform float uFull;      // 1: plane, grain and clumps over the whole frame
+uniform float uSeed;     // boil seed (stepped)
+uniform float uNoise;    // noise frame (17 fps), wrapped for hashing
+uniform float uGrainF;   // grain frame (8 fps), wrapped
+uniform float uDrift;    // noise frame (17 fps), unwrapped, for motion
+uniform float uCoarse;   // 0..1 halftone cell growth
+uniform float uBleed;    // px of ink-edge wander
+uniform vec4 uAmt;       // grain, plane, ships, scratches (each times the master amount)
+uniform float uClumpAmt;
+uniform float uClumpKill; // 0..1: how far the clumps' fade-out has come
+${c}
+void main() {
+  vec2 px = FRAG_PX;
+  vec2 sp = vec2(px.x, 1080.0 - px.y); // y down, as the canvas layers are drawn
+  float s = uSeed;
+  vec2 off = printWander(px, s, uBleed);
+  vec4 c = texture(src, vUv + off / vec2(1920.0, 1080.0));
+  float cell = mix(4.0, 13.0, uCoarse);
+  float soft = 0.06;
+  // coverage: halftone screen on partial alpha, solid at full alpha
+  float a = remap(c.a, 0.06, 0.94, -0.08, 1.08);
+  float cov = smoothstep(-soft, soft, a - screenAt(px, cell, 0.785));
+  // tone: perceptual luma through a second screen
+  vec3 rgb = c.a > 0.0 ? c.rgb : vec3(0.0);
+  float lum = sat(luma(rgb));
+  // only true black (INK #000) is clean: dark grays screen as paper dots again, they must not vanish on black
+  float isDark = step(lum, 0.005);
+  float L = remap(pow(lum, 1.0 / 2.2), 0.12, 0.9, -0.08, 1.08);
+  float paper = (1.0 - isDark) * smoothstep(-soft, soft, L - screenAt(px, cell, 0.26));
+  vec3 paperCol = C_BONE * (0.93 + 0.07 * fbm(px * 0.013 + 4.0, 2));
+  vec3 inkCol = vec3(0.0);
+  vec3 blue = C_SIGNAL * (0.88 + 0.12 * fbm(px * 0.006 + 2.0, 3));
+  float isBlue = step(0.35, rgb.b - max(rgb.r, rgb.g));
+  vec3 fgCol = mix(mix(inkCol, paperCol, paper), blue, isBlue);
+  vec3 col = mix(uOver > 0.5 ? texture(uUnder, vUv).rgb : blue, fgCol, cov);
+  // Over mode without overlays (tiles, laser): the layer only covers what is under it
+  if (uOver > 0.5 && uAmt.x + uAmt.y + uAmt.w + uClumpAmt <= 0.0) { fragColor = vec4(col, 1.0); return; }
+  // overlays: several kinds at once, all small: no windows, no blocks, no feathered patches
+  float inBox = max(uFull, step(138.0, sp.y) * step(sp.y, 942.0));
+  float ns = uNoise;
+  // 1 · grain: sparse 2 px specks, a new field 8 times a second
+  float grain = step(0.9995, hash12(floor(px / 2.0) + uGrainF * 7.31)) * inBox;
+  // 2 · plane: the plate's Life board, moving with its camera (a cell size other than 3 scales it about the
+  // frame centre, offset by the view: a camera zooming about a point keeps the board anchored there)
+  vec2 lc = mod(floor((sp - vec2(960.0, 540.0) + uView.xy) / uView.z), vec2(640.0, 360.0));
+  float life = texelFetch(uLife, ivec2(lc.x, 359.0 - lc.y), 0).r * inBox;
+  // 4 · scratches: rare short vertical hairlines that live a few frames (they may cross the bars)
+  float colB = floor(px.x / 2.0);
+  float scr = step(0.9994, hash12(vec2(colB, floor(ns / 3.0)))) * step(0.8, hash12(vec2(colB, floor(px.y / 140.0) + ns)));
+  // 5 · clumps: small groups of 6 px blocks (30 px across) riding right, each 30 px row at its own speed
+  float row = floor(px.y / 30.0);
+  float spd = 8.0 + 10.0 * hash12(vec2(row, 3.0));
+  vec2 q = vec2(px.x - uDrift * spd, px.y);
+  vec2 grp = floor(q / 30.0), blk = floor(mod(q, 30.0) / 6.0);
+  // each clump has its own moment to fade: its fade takes half of the kill range, starting at its own hash;
+  // at kill 1 every clump is at 0
+  float alive = clamp(1.0 - (uClumpKill * 1.5 - hash12(grp + 53.0)) / 0.5, 0.0, 1.0);
+  float clumpInBox = step(138.0, sp.y) * step(sp.y, 942.0);
+  float clump = step(0.992, hash12(grp + 19.0)) * step(0.5, hash13(vec3(grp, blk.x * 5.0 + blk.y))) * clumpInBox * alive;
+  // the plane and the clumps lie behind the drawing: only on the bare ground and on pure black fills, never on an item
+  float ground = (1.0 - cov) + cov * isDark * (1.0 - isBlue);
+  float n = max(max(grain * uAmt.x, life * uAmt.y * ground), max(scr * uAmt.w, clump * uClumpAmt * ground));
+  // Over mode: the overlays are only on the pixels this layer covers, the rest keeps what is under it
+  if (uOver > 0.5) n *= cov;
+  vec3 flip = cov < 0.5 ? inkCol : (paper > 0.5 ? inkCol : paperCol);
+  col = mix(col, flip, n * 0.9);
+  fragColor = vec4(col, 1.0);
+}`,Q=17,te=8,$=class{pass=new r(Z,{src:{value:null},uLife:{value:null},uUnder:{value:null},uOver:{value:0},uView:{value:new a(0,0,3)},uFull:{value:0},uSeed:{value:0},uNoise:{value:0},uGrainF:{value:0},uDrift:{value:0},uCoarse:{value:0},uBleed:{value:2.2},uAmt:{value:new o(1,1,1,1)},uClumpAmt:{value:1},uClumpKill:{value:0}});render(e,t,n,r,i,a){let o=this.pass.u,s=Math.max(0,l(r,17));o.src.value=t,o.uSeed.value=l(r,12)%997,o.uCoarse.value=i.coarse??0,o.uBleed.value=i.bleed??2.2,`under`in a?(o.uOver.value=1,o.uUnder.value=a.under,o.uLife.value=`life`in a?a.life:a.under):(o.uOver.value=0,o.uUnder.value=t,o.uLife.value=a.life);let c=i.noise??1;o.uNoise.value=s%997,o.uGrainF.value=l(r,8)%997,o.uDrift.value=s,o.uClumpKill.value=i.clumpKill??0,o.uView.value.set(i.view?.x??0,i.view?.y??0,i.view?.cell??3),o.uFull.value=+!!i.full;let u=`under`in a&&!i.overlays?0:1;o.uAmt.value.set((i.grain??1)*c*u,(i.plane??c)*u,0,(i.scratches??1)*c*u),o.uClumpAmt.value=(i.clumps??1)*c*u,this.pass.render(e,n,!1,i.scissor)}},ne=class extends f{handlesTransition=!0;layer=new e(i,t,s,{gpu:!0});print=new $;plane={};planeBoard=null;lastDrawKey=null;lastPrintOpts={};cachedMarks=[];drawKey(e){return`${u(e.t,10)}:${u(e.t,12)}:${u(e.t,15)}:${u(e.t,24)}:${u(e.t,30)}`}render(e,t){if(!e.under)throw Error(`Over transition ${this.ctx.id} has nothing under it`);let n=this.drawKey(e);if(n!==null&&n===this.lastDrawKey)return this.cachedMarks.length&&p(this.cachedMarks),this.printOut(this.layer.texture,t,e,this.lastPrintOpts),C;this.lastDrawKey=n;let r=m().length;this.layer.clear();let i=this.draw(this.layer.ctx,e)??{};return this.lastPrintOpts=i,this.cachedMarks=m().slice(r),this.printOut(this.layer.upload(),t,e,i),C}printOut(e,t,n,r){let i=this.ctx.renderer,a=this.plane,o=a.of??this.ctx.id;this.planeBoard??=new v(640,360,_(a.seed??H(o),{guns:a.guns,osc:a.osc}));let s=Math.max(0,n.t-(a.t0??this.ctx.start)),c=this.planeBoard.at(i,240+Math.max(0,l(s,a.rate??12)));this.print.render(i,e,t,n.t,r,{life:c,under:n.under})}dispose(){this.layer.dispose(),this.planeBoard?.dispose()}};export{L as A,I as C,H as D,X as E,z as M,q as O,J as S,S as T,W as _,w as a,N as b,b as c,ne as d,y as f,K as g,U as h,x as i,R as j,G as k,Y as l,$ as m,E as n,te as o,C as p,ee as r,B as s,T as t,Q as u,O as v,V as w,F as x,P as y};

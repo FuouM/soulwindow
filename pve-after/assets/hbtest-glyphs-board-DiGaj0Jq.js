@@ -1,0 +1,1 @@
+import{t as e}from"./hbtest-board-C9ezIUdA.js";var t=class extends e{T(e){return e.lt}};export{t as default};

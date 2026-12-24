@@ -1,0 +1,1 @@
+import{a as e}from"./util-Dhhm2zbT.js";var t=t=>1-(1-e(t))**3;function n(t){let n=e(t);return n*n*(3-2*n)*.5+n*.5}export{t as n,n as t};

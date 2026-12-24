@@ -1,0 +1,1 @@
+export{t as TRAY_BOX,n as Tray}from"./carbons-tray-CacMjh7M.js";

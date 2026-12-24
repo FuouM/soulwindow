@@ -1,0 +1,1 @@
+function e(e,t,n,r,i,a){return e.paint(t,n,e=>{e.fill(r);for(let[t,n,r]of i)e.speckle(t,n,r);a&&a(e)})}export{e as t};

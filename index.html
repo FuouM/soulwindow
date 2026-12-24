@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>Phone preview</title>
+<style>body{margin:12px;background:#777;font:14px system-ui;color:#000}#r{display:flex;gap:24px;align-items:flex-start}figure{margin:0}figcaption{font-weight:600;margin-bottom:6px;color:#fff;font-size:16px}iframe{border:0;background:#000;display:block;box-shadow:0 0 0 6px #111;border-radius:2px}button{margin-right:8px}pre{color:#fff}</style>
+<p id="bar"><button id="rot">Rotate</button><button id="log">Log</button></p><div id="r"></div><pre id="out"></pre>
+<script>
+// ?p=<page>&p=<page>&l=<label>&l=<label>&w=390&h=844: each page in a phone-sized frame. &nobar hides the buttons
+const q = new URLSearchParams(location.search); if (q.has("col")) document.getElementById("r").style.flexDirection = "column"; let w = +(q.get('w') || 390), h = +(q.get('h') || 844);
+const f = q.getAll('p').map((p, i) => { const g = document.createElement('figure'), c = document.createElement('figcaption'), x = document.createElement('iframe'); c.textContent = q.getAll('l')[i] || ''; x.name = 'phone' + i; x.title = 'phone' + i; if (q.has('fs')) x.allow = 'fullscreen'; x.src = p; g.append(c, x); document.getElementById('r').append(g); return x; });
+const size = () => f.forEach((x) => { x.width = w; x.height = h; }); size();
+if (q.has('nobar')) document.getElementById('bar').remove(); else {
+rot.onclick = () => { [w, h] = [h, w]; size(); };
+log.onclick = () => { out.textContent = f.map((x) => { const d = x.contentDocument, fr = d.querySelector('.daw-player'), c = d.querySelector('.daw-player-controls'), v = d.querySelector('.daw-player-view').getBoundingClientRect(); const small = [...d.querySelectorAll('button,select,a')].filter((e) => { const r = e.getBoundingClientRect(); return r.height && (r.height < 44 || r.width < 36); }).map((e) => (e.id || e.textContent.trim().slice(0, 12)) + ' ' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height)); return JSON.stringify({ frame: fr.className, controls: c.className, opacity: getComputedStyle(c).opacity, picture: [v.x, v.y, v.width, v.height].map(Math.round), controlsH: Math.round(c.getBoundingClientRect().height), play: d.querySelector('.daw-tbtn-play').getAttribute('aria-label'), full: (d.getElementById('btn-full')||{}).ariaLabel, time: (d.querySelector('.daw-player-time')||{}).textContent, awake: x.contentWindow.previewLog, wider: d.documentElement.scrollWidth > w || d.querySelector('.daw-app').scrollWidth > w, small }, null, 0); }).join('\n'); };
+}
+</script>

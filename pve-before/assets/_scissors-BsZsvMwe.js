@@ -1,0 +1,1 @@
+export{t as Scissors}from"./_scissors-EJeb76wO.js";

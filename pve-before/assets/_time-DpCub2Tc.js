@@ -1,0 +1,1 @@
+var e=60/135,t=4*e,n=e=>(e-1)*t,r=36,i=1/36;export{n as a,e as i,r as n,i as r,t};

@@ -1,0 +1,1 @@
+export{t as copyWorld}from"./_c3copy-C5Wv7bJc.js";

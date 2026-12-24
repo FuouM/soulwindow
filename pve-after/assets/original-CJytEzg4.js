@@ -1,0 +1,1 @@
+export{t as default,n as manuscriptPage}from"./original-BH9dUcqr.js";

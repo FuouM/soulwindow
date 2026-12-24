@@ -1,0 +1,14 @@
+import{n as e,r as t}from"./palette-BZyMhlzY.js";import{n,p as r}from"./util-Dhhm2zbT.js";function i(t,i,a,o={}){let s=o.life??.45,c=o.speed??260,l=o.gravity??520,u=o.intensity??1,d=o.seed??1,f=typeof o.rate==`function`?o.rate:null,p=f?o.rateMax:o.rate??90;if(!(p>0))return;let m=Math.floor((i-s)*p),h=Math.floor(i*p);for(let g=m;g<=h;g++){let m=g/p;if(m>i||f&&r(g,d+3)*p>=f(m))continue;let h=i-m,_=a(m);if(!_)continue;let v=r(g,d)*n,y=c*(.25+r(g,d+1)**2*1.2),b=s*(.35+.65*r(g,d+2));if(h>b)continue;let x=Math.cos(v)*y,S=Math.sin(v)*y-c*.3,C=_.x+x*h,w=_.y+S*h+.5*l*h*h,T=.018,E=_.x+x*Math.max(0,h-T),D=_.y+S*Math.max(0,h-T)+.5*l*Math.max(0,h-T)**2,O=1-h/b,k=O*O,A=[(e.signal[0]+(1-e.signal[0])*k)*2.2*u,(e.signal[1]+(.8-e.signal[1])*k)*2.2*u,(e.signal[2]+(.5-e.signal[2])*k)*2.2*u];t.seg2(E,D,C,w,(o.width??1.6)*(.5+O*.7),A,Math.min(1,O*1.4))}}function a(t,i,a,o,s=1,c=1){let l=c*(.85+.15*Math.sin(o*91.7)*Math.sin(o*57.3));t.seg2(i,a,i+.01,a,26*s,[e.signal[0]*.5*l,e.signal[1]*.5*l,e.signal[2]*.5*l],.35),t.seg2(i,a,i+.01,a,12*s,[e.ember[0]*2.5*l,e.ember[1]*2.5*l,e.ember[2]*2.5*l],.8),t.seg2(i,a,i+.01,a,5*s,[6*l,5*l,4*l],1);for(let e=0;e<4;e++){let c=n/4*e+o*3+.4,u=(9+5*r(Math.floor(o*30),e))*s;t.seg2(i,a,i+Math.cos(c)*u,a+Math.sin(c)*u,1.2*s,[3*l,1.2*l,.4*l],.8)}}function o(e,r,i,a,o=1){let s=e.createRadialGradient(r,i,0,r,i,22*o);s.addColorStop(0,`rgba(255,250,240,1)`),s.addColorStop(.18,`rgba(255,170,90,0.95)`),s.addColorStop(.45,t(`signal`,.45)),s.addColorStop(1,t(`signal`,0)),e.fillStyle=s,e.beginPath(),e.arc(r,i,22*o,0,n),e.fill()}var s={eyeX:.3,eyeY:-.16,eyeR:.075,smileCY:-.08,smileR:.5,smileA0:25*Math.PI/180,smileA1:155*Math.PI/180,smileW:.06};function c(e,r,i,a,o=0,c={}){e.save(),e.translate(r,i),e.rotate(o),e.globalAlpha*=c.alpha??1,e.fillStyle=c.face??t(`bone`),e.beginPath(),e.arc(0,0,a,0,n),e.fill(),e.fillStyle=c.ink??t(`ink`);for(let t of[-1,1])e.beginPath(),e.arc(t*s.eyeX*a,s.eyeY*a,s.eyeR*a,0,n),e.fill();e.strokeStyle=c.ink??t(`ink`),e.lineWidth=s.smileW*a,e.lineCap=`round`,e.beginPath(),e.arc(0,s.smileCY*a,s.smileR*a,s.smileA0,s.smileA1),e.stroke(),e.restore()}var l=`
+float sdMaskInk(vec2 p) {
+  float e = min(length(p - vec2(-${s.eyeX}, ${s.eyeY})), length(p - vec2(${s.eyeX}, ${s.eyeY}))) - ${s.eyeR};
+  vec2 q = p - vec2(0.0, ${s.smileCY});
+  float a = atan(q.y, q.x);
+  float a0 = ${s.smileA0.toFixed(5)}, a1 = ${s.smileA1.toFixed(5)};
+  float s;
+  if (a > a0 && a < a1) s = abs(length(q) - ${s.smileR}) - ${(s.smileW/2).toFixed(4)};
+  else {
+    vec2 c0 = vec2(cos(a0), sin(a0)) * ${s.smileR}, c1 = vec2(cos(a1), sin(a1)) * ${s.smileR};
+    s = min(length(q - c0), length(q - c1)) - ${(s.smileW/2).toFixed(4)};
+  }
+  return min(e, s);
+}`;export{o as a,a as i,s as n,i as o,c as r,l as t};

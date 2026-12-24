@@ -1,0 +1,1 @@
+export{t as FarRanges}from"./_ranges-jFoIlTeb.js";

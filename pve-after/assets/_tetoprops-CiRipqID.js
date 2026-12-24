@@ -1,0 +1,1 @@
+export{t as MIC_HAND,n as PHONE_GRIP,r as PHONE_HAND,i as heldProps,a as micFrame,o as phoneFrame,s as phoneHand}from"./_tetoprops-CM9f9bER.js";

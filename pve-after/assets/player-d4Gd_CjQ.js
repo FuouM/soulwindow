@@ -1,0 +1,1 @@
+import{O as e,o as t}from"./_page-DKr8VcYd.js";var n=[`original`,`feed`,`parrot`,`new`],r=[{id:`gloss`,label:`EN FONT`,values:Object.entries(t).map(([e,t])=>({id:e,label:t.label})),default:`fraktur`,async apply(r,i){if(!(r in t))throw Error(`gloss: unknown face "${r}"`);return await e(i,r),n}}];export{r as options};

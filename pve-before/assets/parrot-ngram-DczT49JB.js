@@ -1,0 +1,1 @@
+export{t as Bigram,n as START,r as clean}from"./parrot-ngram-C23Vx0vS.js";

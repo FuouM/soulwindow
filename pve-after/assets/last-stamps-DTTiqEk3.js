@@ -1,0 +1,1 @@
+import{p as e}from"./util-Dhhm2zbT.js";import{m as t,p as n}from"./_page-DKr8VcYd.js";var r={と:`てこ`,ぅ:`らつ`,る:`られ`,ぽ:`まも`,い:`てく`,じ:`ぐく`,ゃ:`ャせ`,ん:`われ`,っ:`ら`,な:`ねぬ`};function i(i,a,o){let s=[...r[i]??i],c=s[Math.floor(e(o,1)*s.length)];return{a:i,b:c,mode:`lr`,cut:.44+e(o,2)*.14,famA:a,famB:c===i?a===`GodSerif`?n:t:a}}export{i as t};

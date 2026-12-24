@@ -1,0 +1,1 @@
+import{h as e}from"./_kit-Ch_1XL8a.js";import{t}from"./_cnn-D2ys0Uec.js";var n=class extends e{diag;init(){this.diag=new t(this.ctx.lyrics,this.ctx.audio,this.ctx.start,this.ctx.end)}draw(e,t){return this.diag.draw(e,t.t)}};export{n as default};

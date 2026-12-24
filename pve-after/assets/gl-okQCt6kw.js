@@ -1,0 +1,42 @@
+import{C as e,D as t,Ft as n,G as r,It as i,Lt as a,U as o,X as s,Y as c,a as l,bt as u,ft as d,i as f,k as p,mt as m,ot as h,rt as g,u as _,yt as v}from"./three.core-xn72rMvi.js";import{n as y,t as b}from"./common-TM8wKvZD.js";var x=1920,S=1080,C=x*y,w=S*y,T={value:-1},E=`
+uniform int ssTap;
+int ssK0() { return ssTap < 0 ? 0 : ssTap; }
+int ssK1() { return ssTap < 0 ? 4 : ssTap + 1; }
+float ssWeight() { return ssTap < 0 ? 0.25 : 1.0; }`,D=new WeakMap;function O(e){return e?D.get(e)??1:y}function k(e=x,t=S,n={}){let{pxScale:r=y,...i}=n,s=new a(Math.max(1,Math.round(e*r)),Math.max(1,Math.round(t*r)),{type:p,format:d,minFilter:o,magFilter:o,depthBuffer:!0,...i});return D.set(s,r),s}var A=`
+out vec2 vUv;
+void main() {
+  vUv = position.xy * 0.5 + 0.5;
+  gl_Position = vec4(position.xy, 0.0, 1.0);
+}`,j=null;function M(){return j||(j=new f,j.setAttribute(`position`,new e([-1,-1,0,3,-1,0,-1,3,0],3))),j}var N=null;function P(){return N??=new a(1,1)}var F=null,I=class{mat;mesh;scene=new u;cam=new h(-1,1,1,-1,0,1);constructor(e,n={},r={}){this.mat=new m({glslVersion:t,vertexShader:`precision highp float;\nin vec3 position;\n${A}`,fragmentShader:`precision highp float;\nprecision highp int;\nin vec2 vUv;\nout vec4 fragColor;\n${b}\n${e}`,uniforms:n,depthTest:!1,depthWrite:!1,blending:r.blending??0,transparent:r.transparent??!1}),this.mesh=new c(M(),this.mat),this.mesh.frustumCulled=!1,this.scene.add(this.mesh),F?.push(this)}get u(){return this.mat.uniforms}warm(e){let t=e.getRenderTarget();this.render(e,P()),e.setRenderTarget(t)}render(e,t,n=!1,r){e.setRenderTarget(t),r&&(e.setScissorTest(!0),e.setScissor(r.x,r.y,r.w,r.h)),n&&e.clear(),e.render(this.scene,this.cam),r&&e.setScissorTest(!1)}dispose(){this.mat.dispose()}},L=`uniform sampler2D src; void main(){ fragColor = texture(src, vUv); }`;function R(e=`uniform float opacity;`,t=`opacity`){return`
+    uniform sampler2D tex; ${e} uniform vec3 tint; uniform vec4 uvXform; uniform bool premult;
+    void main() {
+      vec2 uv = (vUv - 0.5) * uvXform.xy + 0.5 + uvXform.zw;
+      if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) discard;
+      vec4 c = texture(tex, uv);
+      c.rgb *= tint;
+      if (premult) c.rgb *= c.a;
+      fragColor = vec4(c.rgb, c.a) * ${t};
+    }`}var z=class{passes=new Map;frag=R();get(e){let t=this.passes.get(e);if(!t){let r={tex:{value:null},opacity:{value:1},tint:{value:new n(1,1,1)},uvXform:{value:new i(1,1,0,0)},premult:{value:!0}};t=new I(this.frag,r,{blending:5,transparent:!0});let a=t.mat;a.blendEquation=100,e===`normal`&&(a.blendSrc=201,a.blendDst=205,a.blendSrcAlpha=201,a.blendDstAlpha=205),e===`add`&&(a.blendSrc=201,a.blendDst=201,a.blendSrcAlpha=200,a.blendDstAlpha=201),e===`screen`&&(a.blendSrc=201,a.blendDst=203,a.blendSrcAlpha=200,a.blendDstAlpha=201),e===`multiply`&&(a.blendSrc=208,a.blendDst=205,a.blendSrcAlpha=200,a.blendDstAlpha=201),e===`max`&&(a.blendEquation=104,a.blendSrc=201,a.blendDst=201),e===`replace`&&(a.blending=0),this.passes.set(e,t)}return t}draw(e,t,n,r={}){let i=this.get(r.mode??`normal`);i.u.tex.value=t,i.u.opacity.value=r.opacity??1,i.u.tint.value.set(...r.tint??[1,1,1]),i.u.uvXform.value.set(r.scale?.[0]??1,r.scale?.[1]??1,r.offset?.[0]??0,r.offset?.[1]??0),i.u.premult.value=r.premult??r.mode!==`multiply`,i.render(e,n,!1,r.scissor)}dispose(){for(let e of this.passes.values())e.dispose();this.passes.clear()}};function B(e,t){if(t===1)return e;let n=CanvasRenderingContext2D.prototype,r=n.setTransform,i=n.getTransform;e.setTransform=function(e,n,i,a,o,s){if(typeof e==`number`)return r.call(this,e*t,n*t,i*t,a*t,o*t,s*t);let c=new DOMMatrix([e?.a??e?.m11??1,e?.b??e?.m12??0,e?.c??e?.m21??0,e?.d??e?.m22??1,e?.e??e?.m41??0,e?.f??e?.m42??0]);return r.call(this,c.a*t,c.b*t,c.c*t,c.d*t,c.e*t,c.f*t)},e.resetTransform=function(){r.call(this,t,0,0,t,0,0)},e.getTransform=function(){let e=i.call(this);return new DOMMatrix([e.a/t,e.b/t,e.c/t,e.d/t,e.e/t,e.f/t])};for(let r of[`shadowBlur`,`shadowOffsetX`,`shadowOffsetY`]){let i=Object.getOwnPropertyDescriptor(n,r);Object.defineProperty(e,r,{configurable:!0,get(){return i.get.call(this)/t},set(e){i.set.call(this,e*t)}})}let a=Object.getOwnPropertyDescriptor(n,`filter`),o=(e,t)=>e.replace(/(-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)px/gi,(e,n)=>`${+n*t}px`);return a&&Object.defineProperty(e,"filter",{configurable:!0,get(){return o(a.get.call(this),1/t)},set(e){a.set.call(this,o(String(e),t))}}),r.call(e,t,0,0,t,0,0),e}var V=`
+uniform sampler2D raw;
+void main() {
+  vec4 v = texture(raw, vec2(vUv.x, 1.0 - vUv.y));
+#ifdef PREMUL
+  vec3 c = v.rgb;
+#else
+  vec3 c = v.a > 0.0 ? clamp(v.rgb / v.a, 0.0, 1.0) : vec3(0.0);
+#endif
+  c = mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c));
+  fragColor = vec4(c, v.a);
+}`,H=class{w;h;canvas;ctx;texture;gpu=null;constructor(e=x,t=S,n=y,r={}){if(this.w=e,this.h=t,this.canvas=document.createElement(`canvas`),this.canvas.width=Math.round(e*n),this.canvas.height=Math.round(t*n),this.ctx=B(this.canvas.getContext(`2d`,{willReadFrequently:!r.gpu&&(r.readback??!0)}),n),r.premultiplied&&!r.gpu)throw Error(`Layer2D: premultiplied is an option of a gpu layer`);if(r.gpu){let e=new l(this.canvas);e.premultiplyAlpha=!0,e.flipY=!1,e.minFilter=g,e.magFilter=g,e.generateMipmaps=!1;let t=new a(this.canvas.width,this.canvas.height,{type:p,depthBuffer:!1,minFilter:o,magFilter:o});this.gpu={raw:e,rt:t,pass:new I((r.premultiplied?`#define PREMUL
+`:``)+V,{raw:{value:e}})},this.texture=t.texture;return}let i=new l(this.canvas);i.colorSpace=v,i.minFilter=o,i.generateMipmaps=!1,i.flipY=!0,this.texture=i}clear(e){let t=this.ctx;t.setTransform(1,0,0,1,0,0),t.globalAlpha=1,t.globalCompositeOperation=`source-over`,t.filter=`none`,t.shadowBlur=0,e?(t.fillStyle=e,t.fillRect(0,0,this.w,this.h)):t.clearRect(0,0,this.w,this.h)}upload(){if(!this.gpu)return this.texture.needsUpdate=!0,this.texture;throw Error(`Layer2D: a gpu layer needs the engine renderer (setLayerRenderer)`)}dispose(){this.texture.dispose(),this.gpu&&(this.gpu.raw.dispose(),this.gpu.rt.dispose(),this.gpu.pass.dispose())}};function U(e=x,t=S,n=y,r={}){let i=document.createElement(`canvas`);return i.width=Math.round(e*n),i.height=Math.round(t*n),{cv:i,c:B(i.getContext(`2d`,{willReadFrequently:r.readback??!0}),n)}}function W(e,t,n,r={}){let i=document.createElement(`canvas`);i.width=e,i.height=t,n(i.getContext(`2d`));let a=new l(i);return a.colorSpace=v,r.anisotropy!==void 0&&(a.anisotropy=r.anisotropy),r.wrapS!==void 0&&(a.wrapS=r.wrapS),r.repeat&&a.repeat.set(r.repeat[0],r.repeat[1]),r.offset&&a.offset.set(r.offset[0],r.offset[1]),a}function G(e,t,n=[0,0,0],i=1){let a=e.getClearColor(new _).clone(),o=e.getClearAlpha();e.setRenderTarget(t),e.setClearColor(new _().setRGB(n[0],n[1],n[2],r),i),e.clear(!0,!0,!0),e.setClearColor(a,o)}var K=`vec3(1.0, 0.0, 1.0)`,q=new Map;function J(e,t=0){if(!(e>0))throw Error(`missing: the cell size must be positive, got ${e}`);let n=`${e.toPrecision(5)}|${t}`,r=q.get(n);return r||(r=new s({side:t,fog:!1}),r.onBeforeCompile=t=>{t.uniforms.uMsCell={value:e},t.vertexShader=t.vertexShader.replace(`#include <common>`,`#include <common>
+varying vec3 vMsP;
+varying vec3 vMsN;`).replace(`#include <begin_vertex>`,`#include <begin_vertex>
+vMsP = position;
+vMsN = normal;`),t.fragmentShader=t.fragmentShader.replace(`#include <common>`,`#include <common>
+uniform float uMsCell;
+varying vec3 vMsP;
+varying vec3 vMsN;`).replace(`#include <color_fragment>`,`
+vec3 msA = abs(vMsN);
+vec2 msUv = (msA.y >= msA.x && msA.y >= msA.z) ? vMsP.xz : (msA.x >= msA.z ? vMsP.zy : vMsP.xy);
+vec2 msCell = floor(msUv / uMsCell);
+diffuseColor.rgb = mod(msCell.x + msCell.y, 2.0) < 0.5 ? vec3(0.0) : ${K};`)},r.customProgramCacheKey=()=>`pve-missing`,q.set(n,r)),r}var Y=new WeakMap,X=new n;function Z(e){let t=e.geometry;t.boundingBox||t.computeBoundingBox(),t.boundingBox.getSize(X);let n=Math.max(X.x,X.y,X.z);if(!(n>0))throw Error(`missing: a mesh with an empty geometry has no checker`);return n/8}function Q(e,t,n){e.traverse(e=>{if(!(e instanceof c))return;if(!t){let t=Y.get(e);t&&(e.material=t,Y.delete(e));return}if(Y.has(e))return;Y.set(e,e.material);let r=Array.isArray(e.material)?e.material[0]:e.material,i=J(n??Z(e),r?.side??0);e.material=Array.isArray(e.material)?e.material.map(()=>i):i})}export{B as _,H as a,T as c,W as d,G as f,O as g,J as h,S as i,E as l,k as m,z as n,w as o,U as p,I as r,C as s,L as t,x as u,Q as v,P as y};

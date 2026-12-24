@@ -1,0 +1,1 @@
+import{V as e}from"./util-Dhhm2zbT.js";import{d as t}from"./_kit-Ch_1XL8a.js";import{t as n}from"./_ceiling-B-QkeL9v.js";var r=class extends t{fall;init(){let e=this.ctx.params.at;this.fall=new n(this.ctx.lyrics,e-20,e)}draw(t,n){return this.fall.draw(t,e(n.t,15)),this.fall.drawFallingLyrics(t,n.t),{}}};export{r as default};

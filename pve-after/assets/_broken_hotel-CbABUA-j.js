@@ -1,0 +1,1 @@
+export{t as renderHotel}from"./_broken_hotel-D8QlEDmA.js";

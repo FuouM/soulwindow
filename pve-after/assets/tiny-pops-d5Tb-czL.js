@@ -1,0 +1,1 @@
+export{t as chatter}from"./tiny-pops-Bo6qm_H8.js";

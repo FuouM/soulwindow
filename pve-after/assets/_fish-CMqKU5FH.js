@@ -1,0 +1,1 @@
+export{t as Fish,n as Shoal,r as SwimPath}from"./_fish-CUs6GADM.js";

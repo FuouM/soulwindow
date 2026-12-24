@@ -1,0 +1,1 @@
+function e(e){let t=null,n=null;return r=>(t&&n===r.renderer||(n=r.renderer,t=e(r)),t)}var t=class{ctx;stateful=!1;prerollMax=6;handlesTransition=!1;tileMasked=[];constructor(e){this.ctx=e}init(){}reset(){}dispose(){}},n=class{ctx;constructor(e){this.ctx=e}init(){}};export{t as n,e as r,n as t};

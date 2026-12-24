@@ -1,0 +1,1 @@
+import{d as e}from"./_kit-Ch_1XL8a.js";import{t}from"./_cnn-D2ys0Uec.js";var n=class extends e{diag;init(){let e=this.ctx.params.at,n=e-19.2;this.diag=new t(this.ctx.lyrics,this.ctx.audio,n,e)}draw(e,t){return this.diag.drawShards(e,t.t),{overlays:!0,full:!0}}};export{n as default};

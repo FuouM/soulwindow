@@ -1,0 +1,1 @@
+export{t as Ticket,n as carriedPass}from"./_ticket-CzGdd4mO.js";
