@@ -10,3 +10,4 @@ export * from "./piano.js";
 export * from "./splitter.js";
 export * from "./theme-menu.js";
 export * from "./player.js";
+export * from "./player-frame.js";

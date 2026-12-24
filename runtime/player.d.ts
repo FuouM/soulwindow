@@ -4,5 +4,5 @@ export function formatTime(seconds: number): string;
 export function sectionAt<S extends { start: number }>(sections: readonly S[], t: number): S | undefined;
 /** SVG text (`innerHTML`) for `.daw-tbtn` buttons, for apps that do not load an icon font. */
 export const TRANSPORT_ICONS: Readonly<
-  Record<"start" | "prev" | "next" | "frameBack" | "frameFwd" | "play" | "pause" | "loop" | "vol" | "mute" | "fsOn" | "fsOff", string>
+  Record<"start" | "prev" | "next" | "frameBack" | "frameFwd" | "play" | "pause" | "loop" | "vol" | "mute" | "more" | "fsOn" | "fsOff", string>
 >;

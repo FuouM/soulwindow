@@ -5,7 +5,7 @@ import { dbToLevel, Fader, Knob, LcdDigits, LevelMeter, MenuBar, PianoKeys, Seek
 import { Daw } from "../../../showcase/src/App";
 import "../../../showcase/src/showcase.css";
 import showcaseSource from "../../../showcase/src/App.tsx?raw";
-import { formatTime, readTokens, sectionAt, themeMenuItems, TRANSPORT_ICONS } from "../../../runtime/index.js";
+import { attachPlayer, formatTime, readTokens, sectionAt, themeMenuItems, TRANSPORT_ICONS, type PlayerFrame } from "../../../runtime/index.js";
 import { sw } from "../sw";
 import { ClassTable, CodeBlock, DocTable, Example, P, PropsTable, type PageDef } from "../ui";
 import { regions } from "../snippet";
@@ -206,25 +206,29 @@ function SeekBarDemo() {
 const SONG = [{ name: "Intro", start: 0 }, { name: "Verse", start: 14 }, { name: "Chorus", start: 41 }, { name: "Outro", start: 78 }];
 function PlayerDemo() {
   let frame!: HTMLDivElement;
+  let fullButton!: HTMLButtonElement;
+  let player: PlayerFrame | undefined;
+  const s = useSoulWindow(sw);
   const [playing, setPlaying] = createSignal(false);
   const [time, setTime] = createSignal(22);
-  const [full, setFull] = createSignal(false);
-  const [shown, setShown] = createSignal(false);
+  const toggle = () => {
+    const next = !playing();
+    setPlaying(next);
+    player?.setPlaying(next);
+  };
   onSettled(() => {
+    const attached = (player = attachPlayer(frame, { fullButton, onToggle: toggle }));
     const timer = setInterval(() => playing() && setTime((t) => (t + 0.1) % 95), 100);
-    const onFull = () => setFull(document.fullscreenElement === frame);
-    document.addEventListener("fullscreenchange", onFull);
     return () => {
       clearInterval(timer);
-      document.removeEventListener("fullscreenchange", onFull);
+      attached.destroy();
     };
   });
   return (
-    <div class="daw-app site-daw-frame" data-density="compact" style={{ height: "260px" }}>
+    <div class="daw-app site-daw-frame" data-density={s.isMobile() ? undefined : "compact"} style={{ height: s.isMobile() ? "auto" : "260px" }}>
       <div class="daw-player" ref={frame}>
-        {/* On a touch screen a tap on the picture shows the controls in fullscreen. */}
-        <div class="daw-player-view" onClick={() => setShown(!shown())} />
-        <div class={["daw-player-controls", { "is-shown": shown() }]}>
+        <div class="daw-player-view" />
+        <div class="daw-player-controls">
           <SeekBar
             aria-label="Seek"
             value={Math.round(time() * 10)}
@@ -234,14 +238,14 @@ function PlayerDemo() {
             onInput={(v) => setTime(v / 10)}
           />
           <div class="daw-transport">
-            <div class="daw-transport-group">
+            <div class="daw-transport-group daw-player-main">
               <button class="daw-tbtn" title="To start" aria-label="To start" innerHTML={TRANSPORT_ICONS.start} onClick={() => setTime(0)} />
               <button
                 class={["daw-tbtn daw-tbtn-play", { "daw-on": playing() }]}
                 title="Play"
                 aria-label={playing() ? "Pause" : "Play"}
                 innerHTML={playing() ? TRANSPORT_ICONS.pause : TRANSPORT_ICONS.play}
-                onClick={() => setPlaying(!playing())}
+                onClick={toggle}
               />
             </div>
             <span class="daw-player-time">
@@ -250,20 +254,20 @@ function PlayerDemo() {
             <span class="daw-player-stat">1920×1080 · 60 FPS</span>
             <div class="daw-transport-spacer" />
             <input class="daw-range daw-player-vol" type="range" min="0" max="1" step="0.05" value="0.8" aria-label="Volume" />
-            <label class="daw-player-field">
-              <span class="sw-muted">SPEED:</span>
-              <select class="input-field ds-select" aria-label="Playback speed">
-                <option>1×</option>
-                <option>2×</option>
-              </select>
-            </label>
-            <button
-              class="daw-tbtn"
-              title="Fullscreen"
-              aria-label={full() ? "Exit fullscreen" : "Fullscreen"}
-              innerHTML={full() ? TRANSPORT_ICONS.fsOff : TRANSPORT_ICONS.fsOn}
-              onClick={() => void (full() ? document.exitFullscreen() : frame.requestFullscreen?.())}
-            />
+            {/* In the mobile layout a sheet that the next button opens. */}
+            <div class="daw-player-more">
+              <label class="daw-player-field">
+                <span class="sw-muted">SPEED:</span>
+                <select class="input-field ds-select" aria-label="Playback speed">
+                  <option>1×</option>
+                  <option>2×</option>
+                </select>
+              </label>
+            </div>
+            <div class="daw-transport-group">
+              <button class="daw-tbtn daw-player-more-btn" title="Settings" />
+              <button class="daw-tbtn" ref={fullButton} title="Fullscreen" />
+            </div>
           </div>
         </div>
       </div>
@@ -697,18 +701,20 @@ export const pages: PageDef[] = [
     group: "pro",
     icon: "collection-play",
     summary: "Frame of a film or movie player: picture, seek bar and transport, with controls that float over the picture in fullscreen.",
-    imports: `import "soulwindow/css/pro/daw.css";\nimport { SeekBar } from "soulwindow/solid/pro";\nimport { formatTime, sectionAt, TRANSPORT_ICONS } from "soulwindow/runtime";`,
+    imports: `import "soulwindow/css/pro/daw.css";\nimport { SeekBar } from "soulwindow/solid/pro";\nimport { attachPlayer, formatTime, sectionAt, TRANSPORT_ICONS } from "soulwindow/runtime";`,
     render: () => (
       <>
-        <Example title="Player" desc="The app draws the picture and keeps the time. Fullscreen takes the whole frame; the controls hide until the pointer reaches the foot of the screen." code={code("player")}>
+        <Example title="Player" desc="The app draws the picture and keeps the time; attachPlayer does the clicks, taps and fullscreen. In fullscreen the controls hide until the pointer reaches the foot of the screen, or a tap shows them. In the mobile layout the settings are a bottom sheet." code={code("player")}>
           <PlayerDemo />
         </Example>
         <ClassTable
           rows={[
-            ["daw-player", "The frame. .is-full covers the window where the browser has no element fullscreen (iPhone)."],
+            ["daw-player", "The frame. .is-full covers the window where the browser has no element fullscreen (iPhone). --sw-player-aspect is the shape of the picture in the mobile layout (16 / 9)."],
             ["daw-player--overlay", "Only the floating controls: for a frame that has its own layout, and its own transport outside fullscreen."],
             ["daw-player-view", "The picture: a canvas or video in it is fitted whole, on --sw-picture-bg."],
             ["daw-player-controls (.is-active, .is-shown)", "Seek bar and .daw-transport. In fullscreen shown while hovered or focused, or with one of these classes."],
+            ["daw-player-main", "The .daw-transport-group with the buttons that move and play: a wide row of its own on a phone held upright."],
+            ["daw-player-more, daw-player-more-btn", "The settings: part of the bar on desktop, a bottom sheet that the button opens in the mobile layout."],
             ["daw-player-time, daw-player-field, daw-player-vol", "Time text, a labelled select, the width of a .daw-range volume."],
             ["daw-player-stat", "Live numbers, shown only in fullscreen."],
           ]}
@@ -717,9 +723,10 @@ export const pages: PageDef[] = [
           aria-label="soulwindow/runtime"
           headers={["In soulwindow/runtime", "What it does"]}
           rows={[
+            [<code>attachPlayer(frame, opts)</code>, "Clicks and taps on the picture, fullscreen, the phone turned sideways, the settings sheet, and a screen that stays on while it plays. Call setPlaying() when the player starts or stops."],
             [<code>formatTime(seconds)</code>, "1:23; minutes go on past the hour"],
             [<code>sectionAt(sections, t)</code>, "The last section that starts at or before t"],
-            [<code>TRANSPORT_ICONS</code>, "SVG text for .daw-tbtn: start, prev, next, frameBack, frameFwd, play, pause, loop, vol, mute, fsOn, fsOff"],
+            [<code>TRANSPORT_ICONS</code>, "SVG text for .daw-tbtn: start, prev, next, frameBack, frameFwd, play, pause, loop, vol, mute, more, fsOn, fsOff"],
           ]}
         />
         <P>

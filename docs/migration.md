@@ -143,3 +143,17 @@ Copies that two or more apps carried. Delete the copy and use the shared part:
 | `ICON`, `fmtTime`, `sectionAt`, `timeSeek` in `fs-controls.ts` (both players) | `TRANSPORT_ICONS`, `formatTime`, `sectionAt` (`soulwindow/runtime`), `timeSeek()` (`soulwindow/vanilla`; returns the bar itself, not `{ el }`) |
 | `.pl-frame`, `.pl-view`, `.pl-controls`, `.pl-seek`, `.pl-bar`, `.pl-time`, `.pl-field`, `.pl-vol`, `.pl-stat`, `.pl-muted` (both players) | `.daw-player`, `.daw-player-view`, `.daw-player-controls`, nothing, nothing, `.daw-player-time`, `.daw-player-field`, `.daw-player-vol`, `.daw-player-stat`, `.sw-muted` |
 | `.daw-menu-label { white-space: nowrap }` | Not needed: menu rows no longer wrap |
+
+## The media player on a phone (v1.3.0)
+
+v1.3.0 only adds. `attachPlayer(frame, { fullButton, onToggle })` (`soulwindow/runtime`) wires a `.daw-player` for mouse and touch, in Solid or plain DOM. Call its `setPlaying()` when the player starts or stops. In the app:
+
+| In the app | With v1.3.0 |
+|---|---|
+| The click, double click, `fullscreenchange` and `requestFullscreen` code of the player; swfkit's `showControls`, `.is-full` and Escape code | Delete it: `attachPlayer()`. `toggleFull()` is there for a key or a menu item |
+| The transport group with play | Add `.daw-player-main`: on a phone held upright it is a wide row of its own |
+| The labelled selects of the transport | Put them in one `.daw-player-more`, and an empty `<button class="daw-tbtn daw-player-more-btn">` beside the fullscreen button. On desktop nothing changes; in the mobile layout they are a bottom sheet |
+| `aspect-ratio` and `max-height` on `.daw-player-view` in the mobile layout | Not needed: set `--sw-player-aspect` if the picture is not 16 / 9 |
+| Hiding the volume, the labels or the chips on a phone | Not needed |
+
+The player needs the layout switch (`layout: "auto"`) and `viewport-fit=cover` in the page's viewport tag. Also fixed in the `mobile` layout: parts put straight in a `.group-box`, without a `.group-box-body`, stand under each other again instead of side by side.
