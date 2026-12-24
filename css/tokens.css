@@ -222,6 +222,7 @@
     /* ── component tokens ───────────────────────────────────── */
     --sw-backdrop: rgba(0, 0, 0, 0.4);
     --sw-picture-bg: #000;     /* pro: behind a picture or film (.daw-player-view), black in every theme */
+    --sw-player-aspect: 16 / 9; /* pro: shape of the picture of a .daw-player in the mobile layout; the app sets it for another film */
     --sw-modal-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
     --sw-menu-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
     --sw-groupbox-bg: var(--sys-window-bg);

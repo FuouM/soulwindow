@@ -371,6 +371,10 @@
      * scrolling settings page) the box would shrink and clip its body. */
     flex-shrink: 0;
   }
+  /* An app can put its parts straight in the box, without a .group-box-body: each takes the whole width. */
+  [data-layout="mobile"] .group-box > * {
+    grid-column: 1 / -1;
+  }
   [data-layout="mobile"] .group-box-title {
     position: static;
     grid-column: 1 / -1;

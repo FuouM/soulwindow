@@ -10,3 +10,4 @@ export { pianoLayout } from "./piano.js";
 export { clampSize, splitterKeySize } from "./splitter.js";
 export { themeMenuItems } from "./theme-menu.js";
 export { formatTime, sectionAt, TRANSPORT_ICONS } from "./player.js";
+export { attachPlayer } from "./player-frame.js";

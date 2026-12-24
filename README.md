@@ -13,7 +13,7 @@ Explore the live components and props in the **[Component Showcase](https://fuou
 ### 1. Install
 
 ```sh
-npm install github:FuouM/soulwindow#v1.2.0     # or: bun add github:FuouM/soulwindow#v1.2.0
+npm install github:FuouM/soulwindow#v1.3.0     # or: bun add github:FuouM/soulwindow#v1.3.0
 ```
 
 > **Note:** Solid components target **Solid 2** (`solid-js` and `@solidjs/web` ^2.0, Vite 8+). Apps still on Solid 1.x can pin `v0.5.2`. CSS, `runtime/`, and `vanilla/` are framework-free. See [docs/migration.md](docs/migration.md) for upgrade notes.
@@ -174,7 +174,7 @@ Pass the same `themes` and `themeAliases` to the `soulwindow()` Vite plugin so t
 ```
 css/          Framework-free styles (tokens, themes, density, base, layout, components, mobile)
 css/pro/      DAW / NLE editor styles (daw.css)
-runtime/      Theme / accent / density / layout controller, pre-paint boot script, Vite plugin, readTokens(), themeMenuItems()
+runtime/      Theme / accent / density / layout controller, pre-paint boot script, Vite plugin, readTokens(), themeMenuItems(), attachPlayer()
 solid/        Solid 2 components (Button, GroupBox, InputField, FormControls, SubTabs, Modal, ListItem, SettingsRow, Mobile…)
 solid/pro/    MenuBar, LcdDigits, SeekBar, Splitter, Knob, LevelMeter, TrackToggle
 vanilla/      Plain-DOM factories outputting identical markup
