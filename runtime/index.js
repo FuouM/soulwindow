@@ -11,3 +11,4 @@ export { clampSize, splitterKeySize } from "./splitter.js";
 export { themeMenuItems } from "./theme-menu.js";
 export { formatTime, sectionAt, TRANSPORT_ICONS } from "./player.js";
 export { attachPlayer } from "./player-frame.js";
+export { playerKey } from "./player-keys.js";

@@ -151,6 +151,7 @@ v1.3.0 only adds. `attachPlayer(frame, { fullButton, onToggle })` (`soulwindow/r
 | In the app | With v1.3.0 |
 |---|---|
 | The click, double click, `fullscreenchange` and `requestFullscreen` code of the player; swfkit's `showControls`, `.is-full` and Escape code | Delete it: `attachPlayer()`. `toggleFull()` is there for a key or a menu item |
+| The `keydown` code of the player: play, seek, volume, speed, sections, fullscreen | `playerKey(ev, { toggle, time, duration, seek, ... })` in the app's listener, after the keys that go first there. A held key acts once for play, mute, fullscreen and loop |
 | The transport group with play | Add `.daw-player-main`: on a phone held upright it is a wide row of its own |
 | The labelled selects of the transport | Put them in one `.daw-player-more`, and an empty `<button class="daw-tbtn daw-player-more-btn">` beside the fullscreen button. On desktop nothing changes; in the mobile layout they are a bottom sheet |
 | `aspect-ratio` and `max-height` on `.daw-player-view` in the mobile layout | Not needed: set `--sw-player-aspect` if the picture is not 16 / 9 |

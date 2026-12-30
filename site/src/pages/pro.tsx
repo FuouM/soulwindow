@@ -724,6 +724,7 @@ export const pages: PageDef[] = [
           headers={["In soulwindow/runtime", "What it does"]}
           rows={[
             [<code>attachPlayer(frame, opts)</code>, "Clicks and taps on the picture, fullscreen, the phone turned sideways, the settings sheet, and a screen that stays on while it plays. Call setPlaying() when the player starts or stops."],
+            [<code>playerKey(ev, player)</code>, "The keys of a player, in the app's keydown listener: space and K play, arrows seek and set the volume, J goes back 10 s, Home, End and 0 to 9 jump, PageUp and PageDown skip, comma and full stop step a frame, < and > change the speed, M, F and L switch. The app gives the actions."],
             [<code>formatTime(seconds)</code>, "1:23; minutes go on past the hour"],
             [<code>sectionAt(sections, t)</code>, "The last section that starts at or before t"],
             [<code>TRANSPORT_ICONS</code>, "SVG text for .daw-tbtn: start, prev, next, frameBack, frameFwd, play, pause, loop, vol, mute, more, fsOn, fsOff"],
